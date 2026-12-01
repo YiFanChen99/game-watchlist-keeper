@@ -126,7 +126,12 @@ export function startSheetWriter(): void {
         try {
             const result = await withApi(api =>
                 refreshGame(appId!, { fetchText, store: sheetApiRowStore(api), ...sources, openStorePage: document }));
-            const lines = ['已更新。', ...result.changes.map(formatChange), ...lowestOffNotes('refresh', sources, result)];
+            const lines = [
+                '已更新。',
+                ...result.changes.map(formatChange),
+                ...result.tagRuleProblems,
+                ...lowestOffNotes('refresh', sources, result),
+            ];
             panel.setState({ kind: 'update' }, lines.join('\n'));
         } catch (error) {
             if (!isSheetError(error, 'not-found')) {

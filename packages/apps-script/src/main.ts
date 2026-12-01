@@ -10,6 +10,7 @@ import {
     type RowResponse,
     type SheetApiErrorBody,
     type TagRuleCells,
+    type TagRulesResponse,
     type WriteRequest,
     type WriteResponse,
 } from '@watchlist/sheet-api';
@@ -366,6 +367,8 @@ export function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Cont
                 return jsonOutput(readDump());
             case 'find':
                 return jsonOutput(JSON.stringify(find(body)));
+            case 'tagRules':
+                return jsonOutput(JSON.stringify({ tagRules: readTagRules() } satisfies TagRulesResponse));
             case 'row':
                 return jsonOutput(JSON.stringify(readRow(body)));
             case 'update':

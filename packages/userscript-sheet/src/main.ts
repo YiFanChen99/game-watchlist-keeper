@@ -58,6 +58,7 @@ function selectedRowStore(api: SheetApi, target: NumberedRowResponse): SheetRowS
             await api.updateRowByNumber(target.row, appId, values);
         },
         append: () => Promise.reject(new Error('Sheet 上只刷新已有的列')),
+        readTagRules: () => api.readTagRules(),
     };
 }
 
@@ -95,7 +96,7 @@ async function refreshSelectedRow(page: SheetLocation): Promise<string> {
             isItadApiKeyRefused: itadApiKey.forgetIfRefused(result.itadError),
             hasSteamDb: false,
         });
-        return [`已更新第 ${row} 列 ${name}。`, ...result.changes.map(formatChange), ...notes].join('\n');
+        return [`已更新第 ${row} 列 ${name}。`, ...result.changes.map(formatChange), ...result.tagRuleProblems, ...notes].join('\n');
     });
 }
 

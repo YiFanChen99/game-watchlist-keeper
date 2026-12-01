@@ -153,6 +153,16 @@ describe('find', () => {
         expect(post({ token, action: 'find', appId: 1 })).toEqual({ row: null, tagRules: null });
     });
 
+    it('sends the tag rules alone, from the same cache, for a refresh filling a blank 模式', () => {
+        expect(post({ token, action: 'tagRules' })).toEqual({ tagRules });
+        expect(post({ token, action: 'find', appId: 1 })).toEqual({ row: null, tagRules });
+        expect(readTagRuleSheet).toHaveBeenCalledTimes(1);
+
+        hasTagRuleSheet = false;
+        onEdit();
+        expect(post({ token, action: 'tagRules' })).toEqual({ tagRules: null });
+    });
+
     it('refuses a bad app id', () => {
         expect(post({ token, action: 'find', appId: 'x' })).toMatchObject({ error: 'invalid' });
     });

@@ -42,6 +42,7 @@
 規則見 COLUMNS.md「標籤規則」。
 - 放在 Sheet 分頁：規則常改，使用者要能直接 review / 編輯，改規則不用發版本。
 - 不多送請求：Steam 頁開頁時本來就要判斷新增或更新，`find` 在 Sheet 沒有這款時順便帶回規則。
+- 更新時模式空白才另外送 `tagRules` 讀規則：大多數列模式已經有值，不值得每次更新都多讀；三個更新入口（Steam 頁、Sheet、SteamGifts）都走 `refreshGame`，由它判斷。
 - 否決：規則寫在程式碼（每改一條就要發版）；repo 的 JSON 經 Pages 讀（要 commit + push，不如 Sheet 好編輯）；拿 Steam 標籤清單檢查打錯字（先不做）；「排除 User Tags」（要在策略列重列回合列的所有標籤，改用「排除輸出」）。
 
 ### 憑證

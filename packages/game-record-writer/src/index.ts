@@ -17,12 +17,13 @@ export {
     type LowestOffPlan,
     type LowestOffSources,
 } from './lowestOff';
-export { buildDetail, extractPlaytime, formatPlaytime, mergeDetail } from './detail';
+export { buildDetail, extractPlaytime, formatPlaytime, mergeDetail, prependFeatures } from './detail';
 export { mergeSpecial } from './special';
 export {
     delistedMark,
     formatChange,
     formatPrice,
+    isModeBlank,
     planRefresh,
     refreshReadColumns,
     reviewScore,

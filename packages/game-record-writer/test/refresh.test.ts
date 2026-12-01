@@ -249,6 +249,44 @@ describe('planRefresh', () => {
         expect(changes).toEqual([]);
     });
 
+    describe('blank 模式 (COLUMNS.md 標籤規則)', () => {
+        const tagMatch = { [Column.mode]: ['多人', '動作'], [Column.detail]: ['俯視角', '砍殺'] };
+        const oldDetail = `手寫。中位1H，${percentRank} 2H。`;
+
+        it('fills 模式, reported, and puts the feature words in front of 備註', () => {
+            const { updates, changes } = planRefresh(snapshot, { [Column.mode]: ' ', [Column.detail]: oldDetail }, today, { tagMatch });
+
+            expect(updates[Column.mode]).toBe('多人 動作');
+            expect(updates[Column.detail]).toBe(`俯視角 砍殺。手寫。26/03EA。中位125H，${percentRank} 725H。`);
+            expect(changes).toContainEqual({ column: Column.mode, oldValue: null, newValue: '多人 動作', delta: null });
+        });
+
+        it('builds a blank 備註 from the feature words, as a new row does', () => {
+            const { updates } = planRefresh(snapshot, {}, today, { tagMatch });
+
+            expect(updates[Column.detail]).toBe(`俯視角 砍殺。26/03EA。中位125H，${percentRank} 725H。`);
+        });
+
+        it('writes TODO without matched rules, leaving 備註 without feature words', () => {
+            const none = { [Column.mode]: [], [Column.detail]: [] };
+            const { updates } = planRefresh(snapshot, { [Column.detail]: oldDetail }, today, { tagMatch: none });
+
+            expect(updates[Column.mode]).toBe('TODO');
+            expect(updates[Column.detail]).toBe(`手寫。26/03EA。中位125H，${percentRank} 725H。`);
+        });
+
+        it('leaves a filled 模式 and its 備註 alone, and a blank one without the tag rules', () => {
+            const filled = planRefresh(snapshot, { [Column.mode]: '單人', [Column.detail]: oldDetail }, today, { tagMatch });
+            const withoutRules = planRefresh(snapshot, { [Column.detail]: oldDetail }, today);
+
+            for (const { updates, changes } of [filled, withoutRules]) {
+                expect(updates).not.toHaveProperty(Column.mode);
+                expect(updates[Column.detail]).toBe(`手寫。26/03EA。中位125H，${percentRank} 725H。`);
+                expect(changes.map(change => change.column)).not.toContain(Column.mode);
+            }
+        });
+    });
+
     it('reports price and release date changes with their deltas', () => {
         const oldRow = { [Column.originalPrice]: '459', [Column.releaseDate]: '2026/2/2' };
 

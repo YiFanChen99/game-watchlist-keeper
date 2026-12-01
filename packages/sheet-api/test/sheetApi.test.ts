@@ -64,6 +64,14 @@ describe('createSheetApi() single rows', () => {
             .toEqual({ row: null, tagRules: [['輸出']] });
     });
 
+    it('reads the tag rules alone', async () => {
+        const postText = vi.fn(respond('{"tagRules":[["輸出"]]}'));
+
+        expect(await createSheetApi({ webAppUrl, token, postText }).readTagRules()).toEqual([['輸出']]);
+        expect(sentBodies(postText)).toEqual([{ token, action: 'tagRules' }]);
+        expect(await createSheetApi({ webAppUrl, token, postText: respond('{"tagRules":null}') }).readTagRules()).toBeNull();
+    });
+
     it('throws errors from findRow', async () => {
         const postText = respond('{"error":"unauthorized"}');
 

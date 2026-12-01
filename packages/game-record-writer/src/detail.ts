@@ -50,6 +50,17 @@ export function buildDetail(page: StorePageInfo, playtime: PlaytimeStats, featur
 }
 
 /**
+ * An existing detail cell with the game feature description put in front, for a refresh that
+ * fills a blank 模式; unchanged without any words.
+ *
+ * @param features The feature description's words, from the tag rules (`matchTagRules`).
+ * @returns e.g. `俯視角 砍殺。手寫內容。中位12H，PR84 30H。`
+ */
+export function prependFeatures(detail: string, features: readonly string[]): string {
+    return features.length > 0 ? `${features.join(' ')}。${detail}` : detail;
+}
+
+/**
  * @returns The playtime part of a detail cell, e.g. `中位12H，PR84 30H。` or the older
  *   `中位12H，3rd.高85H。`; `null` when it has none.
  */

@@ -97,6 +97,19 @@ export type TagRuleCells = string[][] | null;
 /** Response of the `find` action: the 1-based sheet row, or the tag rules without one. */
 export type FindResponse = { row: number } | { row: null; tagRules: TagRuleCells };
 
+/**
+ * POST body `{ action: 'tagRules' }`: the tag rules alone (`TagRulesResponse`), for a refresh that
+ * fills a blank 模式.
+ */
+export interface TagRulesRequest {
+    action: 'tagRules';
+}
+
+/** Response of the `tagRules` action. */
+export interface TagRulesResponse {
+    tagRules: TagRuleCells;
+}
+
 /** POST body `{ action: 'dump' }`: the whole-sheet dump (`SheetDump`). */
 export interface DumpRequest {
     action: 'dump';
@@ -139,7 +152,7 @@ export interface WriteResponse {
 }
 
 /** Every request is a POST of one of these, with the token added (`SheetApiRequestBody`). */
-export type SheetApiRequest = DumpRequest | FindRequest | RowRequest | WriteRequest;
+export type SheetApiRequest = DumpRequest | FindRequest | TagRulesRequest | RowRequest | WriteRequest;
 
 /**
  * The JSON body of every request. The token rides in the body, never in the URL, so it stays
@@ -202,6 +215,8 @@ export interface SheetApi {
     readRowByNumber(row: number, columns: readonly string[]): Promise<NumberedRowResponse>;
     /** The row with `appId`; without one, the tag rules a new row for it is built with. */
     findRow(appId: number): Promise<FindResponse>;
+    /** The tag rules worksheet's cells; rejects with code `invalid` from web app versions before the action. */
+    readTagRules(): Promise<TagRuleCells>;
     /** Write only the given cells of the row with `appId`. */
     updateRow(appId: number, values: RowValues): Promise<WriteResponse>;
     /**
@@ -243,6 +258,7 @@ export function createSheetApi({ webAppUrl, token, postText }: SheetApiOptions):
         readRowByNumber: (row, columns) => send<NumberedRowResponse>({ action: 'row', row, columns }),
 
         findRow: appId => send<FindResponse>({ action: 'find', appId }),
+        readTagRules: async () => (await send<TagRulesResponse>({ action: 'tagRules' })).tagRules,
 
         updateRow: (appId, values) => send<WriteResponse>({ action: 'update', appId, values }),
         updateRowByNumber: (row, appId, values) => send<WriteResponse>({ action: 'update', appId, values, row }),

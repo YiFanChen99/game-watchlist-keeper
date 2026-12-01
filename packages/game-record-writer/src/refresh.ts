@@ -1,15 +1,16 @@
 import type { AppReviewsInfo, ReleaseDate, SteamSnapshot } from '@watchlist/steam-info-scraper';
 
-import { Column, type CellValue, type ColumnName, type SheetRowValues } from './columns';
+import { Column, todoPlaceholder, type CellValue, type ColumnName, type SheetRowValues } from './columns';
 import { formatReleaseDate, formatSheetDate, parseSheetDate } from './date';
-import { buildDetail, extractPlaytime, mergeDetail } from './detail';
+import { buildDetail, extractPlaytime, mergeDetail, prependFeatures } from './detail';
 import { computePlaytimeStats } from './playtime';
 import { mergeSpecial } from './special';
+import type { TagMatch } from './tagRules';
 
 /** A value the refresh changed, worth showing to the user. */
 export interface ValueChange {
     column: ColumnName;
-    /** 備註: only the playtime part; `null` when the old cell had none. */
+    /** 備註: only the playtime part; `null` when the old cell had none, e.g. a filled 模式. */
     oldValue: CellValue | null;
     /** 備註: only the playtime part. */
     newValue: CellValue;
@@ -36,8 +37,8 @@ export interface RefreshPlan {
     /** Only the cells to write. */
     updates: SheetRowValues;
     /**
-     * Changed price, release date (moved over 30 days), special and detail playtime.
-     * Filling a blank cell is not a change.
+     * Changed price, release date (moved over 30 days), special and detail playtime, and 模式
+     * filled by the tag rules. Filling any other blank cell is not a change.
      */
     changes: ValueChange[];
 }
@@ -48,6 +49,7 @@ export const refreshReadColumns: readonly ColumnName[] = [
     Column.lowestOff,
     Column.releaseDate,
     Column.reviewScore,
+    Column.mode,
     Column.special,
     Column.detail,
 ];
@@ -64,8 +66,11 @@ export const delistedMark = '-';
 export interface RefreshOptions {
     /** The 最低off cell from `planLowestOff`; `null` or absent leaves it alone. */
     lowestOff?: CellValue | null;
-    /** The feature description's words for a blank 備註; see `buildDetail`. */
-    features?: readonly string[];
+    /**
+     * What the tag rules give the game (`matchTagRules`), used only when the old 模式 is blank
+     * (`isModeBlank`): it fills 模式 and puts the feature description in front of 備註.
+     */
+    tagMatch?: TagMatch;
 }
 
 const msPerDay = 24 * 60 * 60 * 1000;
@@ -123,6 +128,11 @@ function planReviewScore(
 
 function isBlank(value: CellValue | undefined): value is undefined {
     return value === undefined || String(value).trim() === '';
+}
+
+/** Whether a refresh of `oldRow` fills 模式 from the tag rules, so they need reading. */
+export function isModeBlank(oldRow: SheetRowValues): boolean {
+    return isBlank(oldRow[Column.mode]);
 }
 
 function priceChange(oldValue: CellValue | undefined, newValue: number): ValueChange | null {
@@ -207,7 +217,10 @@ export function formatPrice(price: number): number {
  * - The detail cell only gets its playtime part replaced, and a missing early access part added;
  *   see `mergeDetail`.
  * - Changes to the special cell and the detail cell's playtime part are reported too.
- * - Name, want level and mode are never touched.
+ * - A blank mode gets `options.tagMatch`'s outputs (`todoPlaceholder` without any), reported as a
+ *   change, and its feature words go in front of the detail cell; without `options.tagMatch` it is
+ *   left alone. A filled mode is never touched.
+ * - Name and want level are never touched.
  *
  * @param oldRow The row's current values for `refreshReadColumns`.
  */
@@ -247,14 +260,23 @@ export function planRefresh(
     }
     updates[Column.updatedOn] = formatSheetDate(today);
 
+    const tagMatch = isModeBlank(oldRow) ? options.tagMatch : undefined;
+    if (tagMatch) {
+        const outputs = tagMatch[Column.mode];
+        const mode = outputs.length > 0 ? outputs.join(' ') : todoPlaceholder;
+        updates[Column.mode] = mode;
+        changes.push({ column: Column.mode, oldValue: null, newValue: mode, delta: null });
+    }
+
     const oldSpecial = oldRow[Column.special];
     const special = mergeSpecial(String(oldSpecial ?? ''), page);
     updates[Column.special] = special;
 
     const oldDetail = oldRow[Column.detail];
+    const features = tagMatch?.[Column.detail] ?? [];
     const detail = isBlank(oldDetail)
-        ? buildDetail(page, playtime, options.features)
-        : mergeDetail(String(oldDetail).trim(), page, playtime);
+        ? buildDetail(page, playtime, features)
+        : prependFeatures(mergeDetail(String(oldDetail).trim(), page, playtime), features);
     updates[Column.detail] = detail;
 
     for (const change of [specialChange(oldSpecial, special), detailChange(oldDetail, detail)]) {

@@ -1,5 +1,5 @@
 import type { FetchText } from '@watchlist/core';
-import type { SheetApi } from '@watchlist/sheet-api';
+import type { SheetApi, TagRuleCells } from '@watchlist/sheet-api';
 import {
     fetchItadPriceHistory,
     fetchPlaytimeSample,
@@ -14,8 +14,8 @@ import { formatPlaytime } from './detail';
 import { defaultLowestOff, planLowestOff } from './lowestOff';
 import { computePlaytimeStats } from './playtime';
 import { planNewRow } from './newRow';
-import { planRefresh, refreshReadColumns, type RefreshPlan } from './refresh';
-import { matchTagRules, type TagRule } from './tagRules';
+import { isModeBlank, planRefresh, refreshReadColumns, type RefreshPlan } from './refresh';
+import { matchTagRules, parseTagRules, type TagRule, type TagRules } from './tagRules';
 
 /**
  * Where refreshed rows are read from and written to, keyed by Steam app id.
@@ -29,6 +29,8 @@ export interface SheetRowStore {
     write(appId: number, values: SheetRowValues): Promise<void>;
     /** Add a row for `appId`. Rejects when a row already has it. */
     append(appId: number, values: SheetRowValues): Promise<void>;
+    /** The tag rules worksheet's cells (`parseTagRules`); read only for a row whose 模式 is blank. */
+    readTagRules(): Promise<TagRuleCells>;
 }
 
 /** A `SheetRowStore` backed by the web app. */
@@ -41,6 +43,7 @@ export function sheetApiRowStore(api: SheetApi): SheetRowStore {
         append: async (appId, values) => {
             await api.appendRow(appId, values);
         },
+        readTagRules: () => api.readTagRules(),
     };
 }
 
@@ -137,24 +140,37 @@ export function formatLowestOffNotes(outcome: LowestOffOutcome, context: LowestO
     return [noItad, doubts].filter(note => note !== null);
 }
 
-export interface RefreshResult extends RefreshPlan, LowestOffOutcome {}
+export interface RefreshResult extends RefreshPlan, LowestOffOutcome {
+    /** What is wrong with the tag rules worksheet (`TagRules`); empty when 模式 was not blank. */
+    tagRuleProblems: string[];
+}
+
+/** The row's `refreshReadColumns`, and the tag rules when its 模式 is blank: only then are they used. */
+async function readOldRow(appId: number, store: SheetRowStore): Promise<{ oldRow: SheetRowValues; tagRules: TagRules | null }> {
+    const oldRow = await store.read(appId, refreshReadColumns);
+    return { oldRow, tagRules: isModeBlank(oldRow) ? parseTagRules(await store.readTagRules()) : null };
+}
 
 /**
- * Refresh one game's sheet row from Steam and ITAD.
+ * Refresh one game's sheet row from Steam and ITAD; a blank 模式 is filled from the tag rules.
  *
- * @returns The written cells, the price / release date changes to show the user, ITAD's answer, and why 最低off has `!`.
+ * @returns The written cells, the changes to show the user, ITAD's answer, why 最低off has `!`,
+ *   and what is wrong with the tag rules.
  */
 export async function refreshGame(appId: number, deps: RefreshDeps): Promise<RefreshResult> {
-    const [snapshot, oldRow, itad] = await Promise.all([
+    const [snapshot, { oldRow, tagRules }, itad] = await Promise.all([
         fetchSteamSnapshot(appId, deps.fetchText, deps.parseHtml, deps.openStorePage),
-        deps.store.read(appId, refreshReadColumns),
+        readOldRow(appId, deps.store),
         fetchItad(appId, deps),
     ]);
     const today = deps.now?.() ?? new Date();
     const lowestOff = planLowestOff(snapshot.page, { itadHistory: itad.itadHistory, steamDb: deps.steamDb ?? null }, oldRow, today);
-    const plan = planRefresh(snapshot, oldRow, today, { lowestOff: lowestOff.cell });
+    const plan = planRefresh(snapshot, oldRow, today, {
+        lowestOff: lowestOff.cell,
+        ...tagRules && { tagMatch: matchTagRules(tagRules.rules, snapshot.page) },
+    });
     await deps.store.write(appId, plan.updates);
-    return { ...plan, ...itad, lowestOffDoubts: lowestOff.doubts };
+    return { ...plan, ...itad, lowestOffDoubts: lowestOff.doubts, tagRuleProblems: tagRules?.problems ?? [] };
 }
 
 export interface AddDeps extends RefreshDeps {

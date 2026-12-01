@@ -30,7 +30,8 @@ const today = new Date(2026, 9, 17);
 
 /**
  * Old row for the update case: placeholder price, a review score to mark when Steam has no reviews,
- * an English-only mark, and a hand-typed feature description to keep.
+ * a blank 模式 to fill from the tag rules, an English-only mark, and a hand-typed feature
+ * description to keep.
  */
 const oldRow: SheetRowValues = {
     [Column.originalPrice]: 10000,
@@ -41,14 +42,15 @@ const oldRow: SheetRowValues = {
 };
 
 /** The user's sample tag rules worksheet (2026-10-21), with `Rouge` spelled `Rogue`. */
-const { rules: tagRules } = parseTagRules([
+const tagRuleCells = [
     ['', '輸出', '目標欄', 'User Tags', 'Categories', 'Genres'],
     ['', '多人', '模式', '合作、多人、玩家合作', '線上合作、分割螢幕、多人連線', ''],
     ['', '動作', '模式', '動作類 Rogue', '', '動作'],
     ['', '砍殺', '模式', '砍殺', '', ''],
     ['', 'RL', '模式', '輕度 Rogue、動作類 Rogue', '', ''],
     ['', '俯視角', '備註', '俯視視角', '', ''],
-]);
+];
+const { rules: tagRules } = parseTagRules(tagRuleCells);
 
 /** Columns in sheet order; formula columns are copied by the web app, not sent. */
 const columns = Object.values(Column).filter(column => column !== Column.lowestPrice);
@@ -59,7 +61,12 @@ function recordingStore() {
         sent.push(values);
         return Promise.resolve();
     };
-    const store: SheetRowStore = { read: () => Promise.resolve(oldRow), write: record, append: record };
+    const store: SheetRowStore = {
+        read: () => Promise.resolve(oldRow),
+        write: record,
+        append: record,
+        readTagRules: () => Promise.resolve(tagRuleCells),
+    };
     return { store, sent };
 }
 

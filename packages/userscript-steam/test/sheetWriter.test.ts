@@ -11,6 +11,7 @@ const api = {
     readRow: vi.fn<SheetApi['readRow']>(),
     updateRow: vi.fn<SheetApi['updateRow']>(),
     appendRow: vi.fn<SheetApi['appendRow']>(),
+    readTagRules: vi.fn<SheetApi['readTagRules']>(),
 };
 
 /** Steam and ITAD requests; serves the saved fixtures unless a test says otherwise. */
@@ -110,6 +111,7 @@ const existingRow: Awaited<ReturnType<SheetApi['readRow']>> = {
     values: {
         [Column.originalPrice]: 459,
         [Column.lowestOff]: 20,
+        [Column.mode]: '單人',
         [Column.special]: '英',
         [Column.detail]: '手寫的遊戲特點。26/03EA。中位1H，3rd.高2H。',
     },
@@ -240,6 +242,20 @@ describe('update', () => {
         expect(status()).toBeNull();
     });
 
+    it('fills a blank 模式 from the tag rules, which it reads only then', async () => {
+        await start();
+        expect(api.readTagRules).not.toHaveBeenCalled();
+        api.readRow.mockResolvedValue({ ...existingRow, values: { ...existingRow.values, [Column.mode]: '' } });
+        api.readTagRules.mockResolvedValue(noRow.tagRules);
+
+        sheetButton().click();
+        await settle();
+
+        expect(api.readTagRules).toHaveBeenCalledOnce();
+        expect(api.updateRow).toHaveBeenCalledWith(appId, expect.objectContaining({ [Column.mode]: '多人' }));
+        expect(status()?.split('\n')).toContain('模式 （無） → 多人');
+    });
+
     it('marks a numeric 最低off as possibly outdated without ITAD or a SteamDB block', async () => {
         await start();
 
@@ -304,7 +320,7 @@ describe('update', () => {
         await start();
         sheetButton().click();
         await settle();
-        api.readRow.mockResolvedValue({ row: 7, values: api.updateRow.mock.calls[0]![1] });
+        api.readRow.mockResolvedValue({ row: 7, values: { ...existingRow.values, ...api.updateRow.mock.calls[0]![1] } });
 
         sheetButton().click();
         await settle();

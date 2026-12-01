@@ -13,7 +13,10 @@ export interface RefreshResult {
     /** The row's whole name cell, aliases included, as the dump's `B` has it. */
     name: string;
     changes: ValueChange[];
-    /** What 最低off went by when ITAD gave nothing, and why it has `!`. */
+    /**
+     * What is wrong with the tag rules a blank 模式 was filled from, what 最低off went by when ITAD
+     * gave nothing, and why it has `!`.
+     */
     notes: string[];
 }
 
@@ -46,5 +49,5 @@ export async function refreshRow(appId: number, today: Date): Promise<RefreshRes
         isItadApiKeyRefused: itadApiKey.forgetIfRefused(result.itadError),
         hasSteamDb: false,
     });
-    return { name, changes: result.changes, notes };
+    return { name, changes: result.changes, notes: [...result.tagRuleProblems, ...notes] };
 }

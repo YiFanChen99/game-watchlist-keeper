@@ -1,4 +1,4 @@
-import type { SheetApi } from '@watchlist/sheet-api';
+import type { SheetApi, TagRuleCells } from '@watchlist/sheet-api';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureFetchText, fixtureItadApiKey, loadStorePage, reviewsApiUrl } from '../../steam-info-scraper/test/fixtures';
@@ -15,18 +15,20 @@ import {
     type SheetRowValues,
 } from '../src';
 
-function fakeStore(row: SheetRowValues) {
+function fakeStore(row: SheetRowValues, tagRuleCells: TagRuleCells = null) {
     const read = vi.fn<SheetRowStore['read']>(() => Promise.resolve(row));
     const write = vi.fn<SheetRowStore['write']>(() => Promise.resolve());
     const append = vi.fn<SheetRowStore['append']>(() => Promise.resolve());
-    const store: SheetRowStore = { read, write, append };
-    return { store, read, write, append };
+    const readTagRules = vi.fn<SheetRowStore['readTagRules']>(() => Promise.resolve(tagRuleCells));
+    const store: SheetRowStore = { read, write, append, readTagRules };
+    return { store, read, write, append, readTagRules };
 }
 
 describe('refreshGame', () => {
     it('writes merged updates back to the same app id and reports changes', async () => {
-        const { store, read, write } = fakeStore({
+        const { store, read, write, readTagRules } = fakeStore({
             [Column.originalPrice]: 459,
+            [Column.mode]: '動作',
             [Column.special]: '英',
             [Column.detail]: '手寫的遊戲特點。26/03EA。中位1H，3rd.高2H。',
         });
@@ -38,7 +40,9 @@ describe('refreshGame', () => {
         });
 
         expect(read).toHaveBeenCalledWith(2868840, refreshReadColumns);
+        expect(readTagRules).not.toHaveBeenCalled();
         expect(write).toHaveBeenCalledWith(2868840, updates);
+        expect(updates).not.toHaveProperty(Column.mode);
         expect(updates).toMatchObject({
             [Column.originalPrice]: 499,
             [Column.releaseDate]: '2026/3/5',
@@ -49,6 +53,34 @@ describe('refreshGame', () => {
         expect(updates[Column.detail]).toMatch(/^手寫的遊戲特點。26\/03EA。中位\d+H，PR\d+ \d+H。$/);
         expect(changes.map(change => change.column)).toEqual([Column.originalPrice, Column.special, Column.detail]);
         expect(changes[0]).toEqual({ column: Column.originalPrice, oldValue: 459, newValue: 499, delta: 40 });
+    });
+
+    it('fills a blank 模式 from the tag rules and puts the feature words in front of 備註', async () => {
+        const cells = [
+            ['輸出', '目標欄', 'User Tags', 'Categories', 'Genres'],
+            ['卡牌', '模式', '類 Rogue', '', ''],
+            ['Roguelike', '備註', '類 Rogue', '', ''],
+            ['飛行', '模式', '', '', '飛行模擬'],
+        ];
+        const { store, readTagRules } = fakeStore({ [Column.mode]: ' ', [Column.detail]: '手寫。中位1H，PR84 2H。' }, cells);
+
+        const { updates, changes, tagRuleProblems } = await refreshGame(2868840, { fetchText: fixtureFetchText, store });
+
+        expect(readTagRules).toHaveBeenCalledOnce();
+        expect(updates[Column.mode]).toBe('卡牌');
+        expect(updates[Column.detail]).toMatch(/^Roguelike。手寫。26\/03EA。中位\d+H，PR\d+ \d+H。$/);
+        expect(changes).toContainEqual({ column: Column.mode, oldValue: null, newValue: '卡牌', delta: null });
+        expect(tagRuleProblems).toEqual([]);
+    });
+
+    it('writes TODO as a blank 模式 without the tag rules worksheet, and tells why', async () => {
+        const { store } = fakeStore({ [Column.detail]: '手寫。' });
+
+        const { updates, tagRuleProblems } = await refreshGame(2868840, { fetchText: fixtureFetchText, store });
+
+        expect(updates[Column.mode]).toBe('TODO');
+        expect(updates[Column.detail]).toMatch(/^手寫。26\/03EA。/);
+        expect(tagRuleProblems).toEqual(['Sheet 沒有標籤規則的分頁（gid 143895865），模式和遊戲特點寫 TODO。']);
     });
 
     it('uses the open store page instead of fetching it, with the same result', async () => {
@@ -140,6 +172,7 @@ describe('sheetApiRowStore', () => {
             readRow: vi.fn(() => Promise.resolve({ row: 9, values: { [Column.special]: '英' } })),
             updateRow: vi.fn(() => Promise.resolve({ row: 9 })),
             appendRow: vi.fn(() => Promise.resolve({ row: 10 })),
+            readTagRules: vi.fn(() => Promise.resolve([['輸出']])),
         };
         const store = sheetApiRowStore(api as unknown as SheetApi);
 
@@ -150,6 +183,7 @@ describe('sheetApiRowStore', () => {
         expect(api.readRow).toHaveBeenCalledWith(570, [Column.special]);
         expect(api.updateRow).toHaveBeenCalledWith(570, { [Column.special]: '繁' });
         expect(api.appendRow).toHaveBeenCalledWith(571, { [Column.special]: 'X' });
+        expect(await store.readTagRules()).toEqual([['輸出']]);
     });
 });
 
