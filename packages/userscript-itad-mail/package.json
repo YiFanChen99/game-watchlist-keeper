@@ -1,8 +1,8 @@
 {
   "name": "@watchlist/userscript-itad-mail",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "In Gmail, show the games of each mail from ITAD with their sheet row's 購買/期待度, and prices for those in your Waitlist",
+  "description": "In Gmail, show the games of each mail from ITAD with their sheet row's 購買/期待度, prices for those in your Waitlist, and a bundle's cheapest tier price",
   "author": "YiFanChen99",
   "license": "MIT",
   "type": "module",
@@ -16,6 +16,7 @@
     "esbuild": "^0.25.0"
   },
   "dependencies": {
+    "@watchlist/bundle-price-scraper": "workspace:*",
     "@watchlist/core": "workspace:*",
     "@watchlist/game-record-writer": "workspace:*",
     "@watchlist/price-lookup": "workspace:*",

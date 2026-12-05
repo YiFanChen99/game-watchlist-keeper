@@ -1,0 +1,50 @@
+{
+  "_id": "6b115607cb25df547cf22ebb",
+  "name": "Prestige Collection XL Edition - Build your own Bundle (BundleFestive 2026)",
+  "sku": "PNM0766",
+  "slug": "prestige-collection-build-your-own-bundle",
+  "type": "bundle",
+  "valid_from": "2026-12-04T14:00:00.000Z",
+  "valid_until": "2027-01-08T08:00:00.000Z",
+  "tiers": [
+    {
+      "quantity": 2,
+      "price": {
+        "GBP": 1499,
+        "EUR": 1499,
+        "USD": 1499,
+        "CAD": 2140,
+        "AUD": 2480,
+        "RUB": 147000,
+        "JPY": 266000
+      },
+      "_id": "6b115607cb25df547cf22ebd"
+    },
+    {
+      "quantity": 3,
+      "price": {
+        "GBP": 2175,
+        "EUR": 2175,
+        "USD": 2175,
+        "CAD": 3090,
+        "AUD": 3599,
+        "RUB": 213000,
+        "JPY": 386100
+      },
+      "_id": "6b115607cb25df547cf22ebe"
+    },
+    {
+      "quantity": 5,
+      "price": {
+        "GBP": 3499,
+        "EUR": 3499,
+        "USD": 3499,
+        "CAD": 4975,
+        "AUD": 5799,
+        "RUB": 343000,
+        "JPY": 620000
+      },
+      "_id": "6b115607cb25df547cf22ebf"
+    }
+  ]
+}

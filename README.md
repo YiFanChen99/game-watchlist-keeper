@@ -10,6 +10,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 |---|---|---|
 | [`core`](packages/core/) | library | 共用的小工具：名稱正規化與比對、AppID 與商店網址、fetch 函式型別 |
 | [`steam-info-scraper`](packages/steam-info-scraper/) | library | 抓 Steam 與 IsThereAnyDeal 並解析成原始資料（商店頁、評論、SteamDB 區塊、ITAD 價格紀錄），不含 Sheet 格式 |
+| [`bundle-price-scraper`](packages/bundle-price-scraper/) | library | 抓商店的 bundle 分級價格（目前只有 Fanatical 的 pick-and-mix），算成每款的台幣價格 |
 | [`sheet-api`](packages/sheet-api/) | library | Sheet Web App 的協定（請求 / 回應型別、錯誤碼、傾印列規則 `toDumpRow`、部署 URL）與 client；`apps-script` 也引用它，兩端共用同一份定義 |
 | [`tampermonkey-requests`](packages/tampermonkey-requests/) | library | 給 userscript 用：`GM_xmlhttpRequest` 的 fetch 函式，以及 token 存在 Tampermonkey 的 `sheet-api` client |
 | [`game-record-writer`](packages/game-record-writer/) | library | 新增 / 更新 Sheet 遊戲列的所有規則與流程；欄位對照表在它的 [`COLUMNS.md`](packages/game-record-writer/COLUMNS.md) |
@@ -17,7 +18,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 | [`apps-script`](packages/apps-script/) | Apps Script | Sheet Web App 本身（server）：實作 `sheet-api` 定義的協定，綁在 Sheet 上，用 clasp 部署 |
 | [`userscript-steam`](packages/userscript-steam/) | userscript | Steam 商店頁：把遊戲新增到 Sheet，或更新它那一列 |
 | [`userscript-steamgifts`](packages/userscript-steamgifts/) | userscript | SteamGifts：想要程度標註、查價、區域限制計數、資料刷新 |
-| [`userscript-itad-mail`](packages/userscript-itad-mail/) | userscript | Gmail 的 ITAD 通知信：Waitlist 遊戲旁顯示 Sheet 的購買/期待度與價格 |
+| [`userscript-itad-mail`](packages/userscript-itad-mail/) | userscript | Gmail 的 ITAD 通知信：Waitlist 遊戲旁顯示 Sheet 的購買/期待度與價格，bundle 旁顯示最低一級的每款價格 |
 | [`userscript-sheet`](packages/userscript-sheet/) | userscript | Google Sheet：用 Steam 的資料刷新選取的那一列遊戲，給 Steam 商店頁與 SteamGifts 的 ↻ 都用不上時備援 |
 
 Web App 只有一個：協定在 `sheet-api`，實作在 `apps-script`，改協定時兩邊一起改。

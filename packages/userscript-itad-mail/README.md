@@ -1,6 +1,6 @@
 # Ekko ITAD Mail Annotator
 
-在 Gmail 打開 IsThereAnyDeal（ITAD）寄來的信時，信裡標了 `in Waitlist` 的遊戲，後面會加上 Sheet 裡這款遊戲的購買/期待度和價格，例如 `Smile For Me in Waitlist (W4 $50, 史$90)`；其他遊戲只要 Sheet 有，就加上購買/期待度，例如 `Tacoma (W3)`。點一下標註會在新分頁開啟 Sheet，並選取這款遊戲那一列。
+在 Gmail 打開 IsThereAnyDeal（ITAD）寄來的信時，信裡標了 `in Waitlist` 的遊戲，後面會加上 Sheet 裡這款遊戲的購買/期待度和價格，例如 `Smile For Me in Waitlist (W4 $50, 史$90)`；其他遊戲只要 Sheet 有，就加上購買/期待度，例如 `Tacoma (W3)`。點一下標註會在新分頁開啟 Sheet，並選取這款遊戲那一列。bundle 的信會在 bundle 連結後面加上最低一級的每款價格，例如 `Fanatical (2+ 款，每款 NT$247.91)`。
 
 ## Installation
 
@@ -24,6 +24,10 @@
   - 只在 Sheet 對得到時，在連結後面顯示購買/期待度，例如 `Tacoma (W3)`；AnyDeal 是「已有」的遊戲顯示 `W3-已有`（跟 SteamGifts 的標註一樣）。多款用 ` / ` 隔開，超過 3 款只顯示筆數。
   - 讀取中、對不到、讀取失敗都不顯示（失敗記在 console）。
   - 有 AppID 的列，點一下才用 AppID 讀那一列的連結，再用 `GM_openInTab` 開新分頁；名稱不是 HYPERLINK 的列只顯示文字。
+- bundle：ITAD 的 bundle 信開頭的標題連結到商店的 bundle 頁，用 `@watchlist/bundle-price-scraper` 讀分級價格，在連結後面顯示最低一級，例如 `(2+ 款，每款 NT$247.91)`。
+  - 支援哪些商店、哪種 bundle、價格怎麼算，見 [bundle-price-scraper](../bundle-price-scraper/README.md)。目前只有 Fanatical 的 pick-and-mix，其他 bundle 不標。
+  - ITAD 的 Fanatical 連結包在 Awin 的聯盟轉址裡（`awin1.com/cread.php?…&ued=<商店網址>`），直接從 `ued` 參數取出商店網址，不跟著轉址。
+  - 寄件者判斷跟遊戲一樣。讀取中顯示 `(讀取 bundle…)`，失敗顯示 `(讀取失敗)`，滑鼠移上去看錯誤訊息。同一次頁面載入中同一個 bundle 只讀一次。
 
 ## Development
 
@@ -35,6 +39,6 @@ pnpm --filter @watchlist/userscript-itad-mail test    # vitest + happy-dom
 pnpm --filter @watchlist/userscript-itad-mail build   # 產出 dist/Script.user.js
 ```
 
-測試用的 `test/fixtures/specials-mail.html` 是一封真的 ITAD Specials 信的 HTML（取消訂閱 token 換成假值、拿掉追蹤圖片），外面包的 Gmail 結構是手寫的，寄件者標題取自 Gmail 的 DevTools。
+測試用的 `test/fixtures/specials-mail.html` 是一封真的 ITAD Specials 信的 HTML（取消訂閱 token 換成假值、拿掉追蹤圖片），外面包的 Gmail 結構是手寫的，寄件者標題取自 Gmail 的 DevTools。`test/fixtures/bundle-mail.html` 是一封 Fanatical pick-and-mix 的 Specials 信，取自 Gmail 顯示出來的內文（已拿掉這支腳本插入的標註、取消訂閱 token、追蹤圖片、Gmail 的圖片代理和轉址網址），外面的 Gmail 結構沿用 `specials-mail.html`。
 
 `dist/` 不進版控。push 到 `main` 後由根目錄的 `.github/workflows/pages.yml` 發佈到 GitHub Pages 的 `/itad-mail/`。版本號照根目錄的 `version-bump` skill 調整。

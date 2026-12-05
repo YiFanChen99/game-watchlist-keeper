@@ -29,6 +29,8 @@ export const metadata = {
         'script.google.com',
         // Apps Script web apps 302-redirect /exec responses here.
         'script.googleusercontent.com',
+        // The bundle pages' APIs (@watchlist/bundle-price-scraper).
+        'www.fanatical.com',
     ],
     // Gmail's own favicon, where the script runs; this URL redirects to the current one.
     icon: 'https://mail.google.com/favicon.ico',

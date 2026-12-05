@@ -1,12 +1,13 @@
-import { runSetupPage, tokenKey } from '@watchlist/tampermonkey-requests';
+import { fetchText, runSetupPage, tokenKey } from '@watchlist/tampermonkey-requests';
 
 import { annotate, findGames } from './annotator';
+import { annotateBundle, createBundleLookup, findBundles } from './bundle';
 import { SheetLookup } from './sheet';
 import { scriptName } from './tampermonkey';
 
 /**
- * Gmail renders each opened mail on the fly, so watch the page and annotate the games of every
- * mail from ITAD as it appears.
+ * Gmail renders each opened mail on the fly, so watch the page and annotate the games and bundles
+ * of every mail from ITAD as it appears.
  *
  * Tampermonkey storage keys:
  *  sheetApiToken: the token the Apps Script web app checks
@@ -14,9 +15,13 @@ import { scriptName } from './tampermonkey';
  */
 function main(): void {
     const lookup = new SheetLookup();
+    const bundleLookup = createBundleLookup(fetchText);
     const scan = () => {
         for (const game of findGames(document)) {
             void annotate(game, lookup);
+        }
+        for (const bundle of findBundles(document)) {
+            void annotateBundle(bundle, bundleLookup);
         }
     };
 

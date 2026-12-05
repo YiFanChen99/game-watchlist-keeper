@@ -1,0 +1,22 @@
+{
+  "name": "@watchlist/bundle-price-scraper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fetch a store's bundle page data (Fanatical pick-and-mix for now) and give each tier's per-item price in TWD",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@watchlist/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5"
+  }
+}

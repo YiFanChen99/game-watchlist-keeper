@@ -45,6 +45,14 @@
 - 更新時模式空白才另外送 `tagRules` 讀規則：大多數列模式已經有值，不值得每次更新都多讀；三個更新入口（Steam 頁、Sheet、SteamGifts）都走 `refreshGame`，由它判斷。
 - 否決：規則寫在程式碼（每改一條就要發版）；repo 的 JSON 經 Pages 讀（要 commit + push，不如 Sheet 好編輯）；拿 Steam 標籤清單檢查打錯字（先不做）；「排除 User Tags」（要在策略列重列回合列的所有標籤，改用「排除輸出」）。
 
+### bundle 價格
+做法見 bundle-price-scraper 的 README，這裡只記理由。
+- 讀商店自己的 API（頁面用的那兩支），價格和算法跟商店頁一致。否決改用 ITAD 的 bundle 資料：要另存 ITAD API key，幣別和 pick-and-mix 的表示方式不一定跟商店頁一樣。Fanatical 擋掉 `GM_xmlhttpRequest` 時再考慮。
+- 抓取和計算放在獨立的 library，依商店分檔：以後別的商店或別支腳本要用，只要多一個檔案。
+- 否決跟著 Awin 轉址拿最後的網址：多一個請求，而且 `ued` 參數裡本來就有商店網址。
+- 幣別固定 TWD，不讀使用者在 Fanatical 選的幣別：它存在 Fanatical 網站的 localStorage，Gmail 上讀不到。
+- **未驗證**：用 curl 打 Fanatical 的 API 會被擋（403），在瀏覽器頁面裡 `fetch` 讀得到；`GM_xmlhttpRequest` 會不會被擋，要等真實瀏覽器實測。
+
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 
