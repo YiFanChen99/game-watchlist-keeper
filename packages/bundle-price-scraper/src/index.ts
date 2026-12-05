@@ -5,9 +5,9 @@ import type { BundleTiers } from './tier';
 
 export { formatBundleTier, type BundleTier, type BundleTiers } from './tier';
 export {
+    fanaticalCatalogUrl,
     fanaticalConversionRateUrl,
     fanaticalPickAndMixSlug,
-    fanaticalPickAndMixUrl,
     parsePickAndMixTiers,
 } from './fanatical';
 

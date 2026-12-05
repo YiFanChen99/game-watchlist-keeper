@@ -1,0 +1,1623 @@
+{
+  "pickandmix": [
+    {
+      "_id": "6aec6fd543c349b2120759dc",
+      "name": "Ultimate Cloud Computing Build Your Own Bundle 3rd Ed",
+      "sku": "PNM0748",
+      "slug": "ultimate-cloud-computing-build-your-own-bundle-3rd-ed",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aec6fd543c349b2120759de"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aec6fd543c349b2120759df"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 1520,
+            "EUR": 1820,
+            "USD": 1698.9999999999998,
+            "CAD": 2395,
+            "AUD": 2705,
+            "RUB": 164500,
+            "JPY": 295500
+          },
+          "_id": "6aec6fd543c349b2120759e0"
+        },
+        {
+          "quantity": 30,
+          "price": {
+            "GBP": 2685,
+            "EUR": 3215,
+            "USD": 2999,
+            "CAD": 4225,
+            "AUD": 4775,
+            "RUB": 290500,
+            "JPY": 521500
+          },
+          "_id": "6aec6fd543c349b2120759e1"
+        }
+      ]
+    },
+    {
+      "_id": "6aecbd311b711ddb7fb1016c",
+      "name": "Essential Programming Languages Build Your Own Bundle 2nd Edition",
+      "sku": "PNM0750",
+      "slug": "essential-programming-languages-build-your-own-bundle-2nd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aecbd311b711ddb7fb1016e"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 716,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aecbd311b711ddb7fb1016f"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 1530,
+            "EUR": 1825,
+            "USD": 1698.9999999999998,
+            "CAD": 2385,
+            "AUD": 2660,
+            "RUB": 162000,
+            "JPY": 294500
+          },
+          "_id": "6aecbd311b711ddb7fb10170"
+        },
+        {
+          "quantity": 32,
+          "price": {
+            "GBP": 2785,
+            "EUR": 3325,
+            "USD": 3099,
+            "CAD": 4345,
+            "AUD": 4855,
+            "RUB": 295500,
+            "JPY": 536500
+          },
+          "_id": "6aecbd311b711ddb7fb10171"
+        }
+      ]
+    },
+    {
+      "_id": "6aedbf18f8d03da5d2f1b5ef",
+      "name": "Security and Cloud Certification Build Your Own Bundle 3rd Edition",
+      "sku": "PNM0751",
+      "slug": "security-and-cloud-certification-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aedbf18f8d03da5d2f1b5f1"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aedbf18f8d03da5d2f1b5f2"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6aedbf18f8d03da5d2f1b5f3"
+        },
+        {
+          "quantity": 25,
+          "price": {
+            "GBP": 2155,
+            "EUR": 2575,
+            "USD": 2399,
+            "CAD": 3365,
+            "AUD": 3760,
+            "RUB": 229000,
+            "JPY": 415500
+          },
+          "_id": "6aedbf18f8d03da5d2f1b5f4"
+        }
+      ]
+    },
+    {
+      "_id": "6aedc969259bdbb46d5d9c34",
+      "name": "Ultimate Graphics and Design Build Your Own Bundle 3rd Edition",
+      "sku": "PNM0752",
+      "slug": "ultimate-graphics-and-design-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aedc969259bdbb46d5d9c36"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aedc969259bdbb46d5d9c37"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 1530,
+            "EUR": 1825,
+            "USD": 1698.9999999999998,
+            "CAD": 2385,
+            "AUD": 2660,
+            "RUB": 162000,
+            "JPY": 294500
+          },
+          "_id": "6aedc969259bdbb46d5d9c38"
+        },
+        {
+          "quantity": 34,
+          "price": {
+            "GBP": 2965,
+            "EUR": 3540,
+            "USD": 3299,
+            "CAD": 4625,
+            "AUD": 5170,
+            "RUB": 314500,
+            "JPY": 571500
+          },
+          "_id": "6aedc969259bdbb46d5d9c39"
+        }
+      ]
+    },
+    {
+      "_id": "6aedd37d8489ec47d0055e4f",
+      "name": "Ultimate Business Security/Testing Build Your Own Bundle 3rd Edition",
+      "sku": "PNM0753",
+      "slug": "ultimate-business-securitytesting-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aedd37d8489ec47d0055e51"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aedd37d8489ec47d0055e52"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 1530,
+            "EUR": 1825,
+            "USD": 1698.9999999999998,
+            "CAD": 2385,
+            "AUD": 2660,
+            "RUB": 162000,
+            "JPY": 294500
+          },
+          "_id": "6aedd37d8489ec47d0055e53"
+        },
+        {
+          "quantity": 34,
+          "price": {
+            "GBP": 2965,
+            "EUR": 3540,
+            "USD": 3299,
+            "CAD": 4625,
+            "AUD": 5170,
+            "RUB": 314500,
+            "JPY": 571500
+          },
+          "_id": "6aedd37d8489ec47d0055e54"
+        }
+      ]
+    },
+    {
+      "_id": "6aec5e1cfe82021dd3c8493c",
+      "name": "Ultimate Game Devs Build Your Own Bundle 3rd Edition",
+      "sku": "PNM0749",
+      "slug": "ultimate-game-devs-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-11-10T08:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6aec5e1dfe82021dd3c8493e"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6aec5e1dfe82021dd3c8493f"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6aec5e1dfe82021dd3c84940"
+        },
+        {
+          "quantity": 29,
+          "price": {
+            "GBP": 2515,
+            "EUR": 3000,
+            "USD": 2799,
+            "CAD": 3925,
+            "AUD": 4385,
+            "RUB": 267000,
+            "JPY": 485000
+          },
+          "_id": "6aec5e1dfe82021dd3c84941"
+        }
+      ]
+    },
+    {
+      "_id": "6ad89e983eb3acb37147d882",
+      "name": "Ultimate Python Computing Build your own Bundle 3rd Edition",
+      "sku": "PNM0739",
+      "slug": "ultimate-python-computing-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-10-28T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6ad89e983eb3acb37147d884"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6ad89e983eb3acb37147d885"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6ad89e983eb3acb37147d886"
+        },
+        {
+          "quantity": 18,
+          "price": {
+            "GBP": 1610.0000000000002,
+            "EUR": 1925,
+            "USD": 1798.9999999999998,
+            "CAD": 2530,
+            "AUD": 2815,
+            "RUB": 174500,
+            "JPY": 313000
+          },
+          "_id": "6ad89e983eb3acb37147d887"
+        }
+      ]
+    },
+    {
+      "_id": "6ad8a5153eb3acb37147eba1",
+      "name": "Generative AI and LLM Build your own Bundle 3rd Edition",
+      "sku": "PNM0740",
+      "slug": "generative-ai-and-llm-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-10-28T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 168,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6ad8a5153eb3acb37147eba3"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6ad8a5153eb3acb37147eba4"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6ad8a5153eb3acb37147eba5"
+        },
+        {
+          "quantity": 21,
+          "price": {
+            "GBP": 1880,
+            "EUR": 2245,
+            "USD": 2099,
+            "CAD": 2950,
+            "AUD": 3285,
+            "RUB": 203500,
+            "JPY": 365000
+          },
+          "_id": "6ad8a5153eb3acb37147eba6"
+        }
+      ]
+    },
+    {
+      "_id": "6ad8abb728c505fd1cdae94d",
+      "name": "Ultimate C# and .NET Development Build your own Bundle 3rd Edition",
+      "sku": "PNM0741",
+      "slug": "ultimate-c-and-net-development-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-10-28T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6ad8abb728c505fd1cdae94f"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6ad8abb728c505fd1cdae950"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6ad8abb728c505fd1cdae951"
+        },
+        {
+          "quantity": 27,
+          "price": {
+            "GBP": 2415,
+            "EUR": 2885,
+            "USD": 2699,
+            "CAD": 3795.0000000000005,
+            "AUD": 4225,
+            "RUB": 262000,
+            "JPY": 469500
+          },
+          "_id": "6ad8abb728c505fd1cdae952"
+        }
+      ]
+    },
+    {
+      "_id": "6ad8af57024e1b06ac30e3b3",
+      "name": "Ultimate Machine Learning and AI Build your own Bundle 3rd Edition",
+      "sku": "PNM0742",
+      "slug": "ultimate-machine-learning-and-ai-build-your-own-bundle-3rd-edition",
+      "type": "book-bundle",
+      "valid_from": "2026-10-28T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 160,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 235,
+            "RUB": 14500,
+            "JPY": 26000
+          },
+          "_id": "6ad8af57024e1b06ac30e3b5"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 715,
+            "EUR": 855.0000000000001,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1250,
+            "RUB": 77500,
+            "JPY": 139000
+          },
+          "_id": "6ad8af57024e1b06ac30e3b6"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1255,
+            "EUR": 1495,
+            "USD": 1399,
+            "CAD": 1964.9999999999998,
+            "AUD": 2190,
+            "RUB": 136000,
+            "JPY": 243500
+          },
+          "_id": "6ad8af57024e1b06ac30e3b7"
+        },
+        {
+          "quantity": 29,
+          "price": {
+            "GBP": 2685,
+            "EUR": 3210,
+            "USD": 2999,
+            "CAD": 4215,
+            "AUD": 4695,
+            "RUB": 291000,
+            "JPY": 521500
+          },
+          "_id": "6ad8af57024e1b06ac30e3b8"
+        }
+      ]
+    },
+    {
+      "_id": "69b988b2f81825e4eb7071ca",
+      "name": "Your Digital Life: The Complete Manuals Build your own Bundle",
+      "sku": "BUN3954",
+      "slug": "your-digital-life-the-complete-manuals-build-your-own-bundle",
+      "type": "book-bundle",
+      "valid_from": "2026-03-27T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 175,
+            "EUR": 204.99999999999997,
+            "USD": 199,
+            "CAD": 265,
+            "AUD": 310,
+            "RUB": 18500,
+            "JPY": 34500
+          },
+          "_id": "69b988b2f81825e4eb7071cc"
+        },
+        {
+          "quantity": 8,
+          "price": {
+            "GBP": 450,
+            "EUR": 515,
+            "USD": 499,
+            "CAD": 675,
+            "AUD": 780,
+            "RUB": 46000,
+            "JPY": 87000
+          },
+          "_id": "69b988b2f81825e4eb7071cd"
+        },
+        {
+          "quantity": 18,
+          "price": {
+            "GBP": 805.0000000000001,
+            "EUR": 935,
+            "USD": 899,
+            "CAD": 1215,
+            "AUD": 1410,
+            "RUB": 83000,
+            "JPY": 157000
+          },
+          "_id": "69b988b2f81825e4eb7071ce"
+        },
+        {
+          "quantity": 28,
+          "price": {
+            "GBP": 1075,
+            "EUR": 1245,
+            "USD": 1199,
+            "CAD": 1620,
+            "AUD": 1880,
+            "RUB": 111000,
+            "JPY": 209000
+          },
+          "_id": "69b988d1f81825e4eb707219"
+        }
+      ]
+    },
+    {
+      "_id": "694291f97b5b78ce39398529",
+      "name": "New Skills New You Build your own eLearning Bundle 3rd Edition",
+      "sku": "PNM0620",
+      "slug": "new-skills-new-you-build-your-own-elearning-bundle-3rd-edition",
+      "type": "elearning-bundle",
+      "valid_from": "2026-01-02T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 180,
+            "EUR": 200,
+            "USD": 199,
+            "CAD": 275,
+            "AUD": 325,
+            "RUB": 19000,
+            "JPY": 34000
+          },
+          "_id": "694291f97b5b78ce3939852b"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 360,
+            "EUR": 405,
+            "USD": 399,
+            "CAD": 550,
+            "AUD": 660,
+            "RUB": 37500,
+            "JPY": 68000
+          },
+          "_id": "694291f97b5b78ce3939852c"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 535,
+            "EUR": 610,
+            "USD": 599,
+            "CAD": 825,
+            "AUD": 990,
+            "RUB": 56500,
+            "JPY": 102500
+          },
+          "_id": "694291f97b5b78ce3939852d"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 715,
+            "EUR": 815,
+            "USD": 799,
+            "CAD": 1100,
+            "AUD": 1320,
+            "RUB": 75000,
+            "JPY": 136500
+          },
+          "_id": "694291f97b5b78ce3939852e"
+        }
+      ]
+    },
+    {
+      "_id": "6900f67d9eacdadf51e2d87e",
+      "name": "Puzzle Palooza 2 Build your own Bundle",
+      "sku": "PNM0591",
+      "slug": "puzzle-palooza-2-build-your-own-bundle",
+      "type": "book-bundle",
+      "valid_from": "2025-11-13T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 155,
+            "USD": 149,
+            "CAD": 210,
+            "AUD": 250,
+            "RUB": 14300,
+            "JPY": 25000
+          },
+          "_id": "6900f67d9eacdadf51e2d880"
+        },
+        {
+          "quantity": 4,
+          "price": {
+            "GBP": 360,
+            "EUR": 409.99999999999994,
+            "USD": 399,
+            "CAD": 560,
+            "AUD": 675,
+            "RUB": 38300,
+            "JPY": 67000
+          },
+          "_id": "6900f67d9eacdadf51e2d881"
+        },
+        {
+          "quantity": 8,
+          "price": {
+            "GBP": 540,
+            "EUR": 625,
+            "USD": 599,
+            "CAD": 840,
+            "AUD": 1010,
+            "RUB": 57600,
+            "JPY": 100600
+          },
+          "_id": "6900f67d9eacdadf51e2d882"
+        }
+      ]
+    },
+    {
+      "_id": "689b5206a1f5b44c24f2f6ce",
+      "name": "Ultimate Robotics Build your own Bundle 2nd Edition",
+      "sku": "PNM0549",
+      "slug": "ultimate-robotics-build-your-own-bundle",
+      "type": "book-bundle",
+      "valid_from": "2025-08-27T09:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 155,
+            "USD": 149,
+            "CAD": 204.99999999999997,
+            "AUD": 250,
+            "RUB": 14000,
+            "JPY": 24000
+          },
+          "_id": "689b5206a1f5b44c24f2f6d0"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 630,
+            "EUR": 725,
+            "USD": 699,
+            "CAD": 965,
+            "AUD": 1185,
+            "RUB": 66000,
+            "JPY": 113500
+          },
+          "_id": "689b5206a1f5b44c24f2f6d1"
+        },
+        {
+          "quantity": 15,
+          "price": {
+            "GBP": 1445,
+            "EUR": 1660.0000000000002,
+            "USD": 1599,
+            "CAD": 2205,
+            "AUD": 2715,
+            "RUB": 151000,
+            "JPY": 260000
+          },
+          "_id": "689b5206a1f5b44c24f2f6d2"
+        }
+      ]
+    },
+    {
+      "_id": "68653f946abbe4730016ed57",
+      "name": "CompTIA Certification Training Build your own Bundle 2025 Edition",
+      "sku": "PNM0521",
+      "slug": "comptia-certification-training-build-your-own-bundle-2025-edition",
+      "type": "elearning-bundle",
+      "valid_from": "2025-07-15T09:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 265,
+            "EUR": 310,
+            "USD": 299,
+            "CAD": 409.99999999999994,
+            "AUD": 505,
+            "RUB": 27700,
+            "JPY": 48000
+          },
+          "_id": "68653f946abbe4730016ed59"
+        },
+        {
+          "quantity": 6,
+          "price": {
+            "GBP": 705,
+            "EUR": 825,
+            "USD": 799,
+            "CAD": 1099,
+            "AUD": 1355,
+            "RUB": 74000,
+            "JPY": 128300
+          },
+          "_id": "68653f946abbe4730016ed5a"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 1059,
+            "EUR": 1240,
+            "USD": 1199,
+            "CAD": 1648.9999999999998,
+            "AUD": 2030,
+            "RUB": 111100,
+            "JPY": 192400
+          },
+          "_id": "68653f946abbe4730016ed5b"
+        }
+      ]
+    },
+    {
+      "_id": "664344636055b755ab384b46",
+      "name": "Coding and Game Development Build your own eLearning Bundle",
+      "sku": "PNM0361",
+      "slug": "coding-and-game-development-build-your-own-elearning-bundle-2024-edition",
+      "type": "elearning-bundle",
+      "valid_from": "2024-05-17T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 135,
+            "EUR": 159,
+            "USD": 149,
+            "CAD": 204.99999999999997,
+            "AUD": 259,
+            "RUB": 14400,
+            "JPY": 23700
+          },
+          "_id": "664344636055b755ab384b48"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 540,
+            "EUR": 635,
+            "USD": 599,
+            "CAD": 828.9999999999999,
+            "AUD": 1035,
+            "RUB": 57800,
+            "JPY": 95100
+          },
+          "_id": "664344636055b755ab384b49"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 990,
+            "EUR": 1165,
+            "USD": 1099,
+            "CAD": 1520,
+            "AUD": 1895,
+            "RUB": 106100,
+            "JPY": 174500
+          },
+          "_id": "664344636055b755ab384b4a"
+        },
+        {
+          "quantity": 25,
+          "price": {
+            "GBP": 2250,
+            "EUR": 2650,
+            "USD": 2499,
+            "CAD": 3454.9999999999995,
+            "AUD": 4310,
+            "RUB": 241300,
+            "JPY": 396700
+          },
+          "_id": "664344636055b755ab384b4b"
+        }
+      ]
+    },
+    {
+      "_id": "662a233ae0b7f270b200d150",
+      "name": "Cisco Network Certification Training Build Your Own Bundle",
+      "sku": "PNM0356",
+      "slug": "cisco-network-certification-training-build-your-own-bundle",
+      "type": "elearning-bundle",
+      "valid_from": "2024-05-03T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 1,
+          "price": {
+            "GBP": 285,
+            "EUR": 330,
+            "USD": 299,
+            "CAD": 405,
+            "AUD": 500,
+            "RUB": 32600,
+            "JPY": 49800
+          },
+          "_id": "662a233ae0b7f270b200d152"
+        },
+        {
+          "quantity": 4,
+          "price": {
+            "GBP": 855.0000000000001,
+            "EUR": 994.9999999999999,
+            "USD": 899,
+            "CAD": 1219,
+            "AUD": 1505,
+            "RUB": 98100,
+            "JPY": 149700
+          },
+          "_id": "662a233ae0b7f270b200d153"
+        },
+        {
+          "quantity": 8,
+          "price": {
+            "GBP": 1235,
+            "EUR": 1439,
+            "USD": 1299,
+            "CAD": 1760.0000000000002,
+            "AUD": 2170,
+            "RUB": 141700,
+            "JPY": 216300
+          },
+          "_id": "662a233ae0b7f270b200d154"
+        }
+      ]
+    },
+    {
+      "_id": "5ea832591b79690085a6b676",
+      "name": "Excel Build your own Bundle with Zenva",
+      "sku": "PNM0056",
+      "slug": "excel-build-your-own-bundle-with-zenva",
+      "type": "software-bundle",
+      "valid_from": "2020-09-04T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 225,
+            "EUR": 254.99999999999997,
+            "USD": 249.00000000000003,
+            "CAD": 325,
+            "AUD": 375,
+            "RUB": 22000,
+            "JPY": 29000
+          },
+          "invisible": false,
+          "_id": "5ea832591b79690085a6b679"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 455,
+            "EUR": 505,
+            "USD": 499,
+            "CAD": 655,
+            "AUD": 755,
+            "RUB": 44000,
+            "JPY": 58500
+          },
+          "invisible": false,
+          "_id": "5ea832591b79690085a6b678"
+        },
+        {
+          "quantity": 12,
+          "price": {
+            "GBP": 905.0000000000001,
+            "EUR": 1010,
+            "USD": 999,
+            "CAD": 1310,
+            "AUD": 1510,
+            "RUB": 88000,
+            "JPY": 117000
+          },
+          "invisible": false,
+          "_id": "5ea832591b79690085a6b677"
+        }
+      ]
+    },
+    {
+      "_id": "6b095fa48e7f3ed4242d153a",
+      "name": "Build your own Killer Bundle (BundleFestive 2026)",
+      "sku": "PNM0761",
+      "slug": "build-your-own-killer-bundle",
+      "type": "bundle",
+      "valid_from": "2026-11-30T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 599,
+            "EUR": 599,
+            "USD": 599,
+            "CAD": 855.0000000000001,
+            "AUD": 994.9999999999999,
+            "RUB": 61500,
+            "JPY": 105000
+          },
+          "_id": "6b095fa48e7f3ed4242d153c"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 999,
+            "EUR": 999,
+            "USD": 999,
+            "CAD": 1425,
+            "AUD": 1659,
+            "RUB": 102500,
+            "JPY": 175000
+          },
+          "_id": "6b095fa48e7f3ed4242d153d"
+        },
+        {
+          "quantity": 20,
+          "price": {
+            "GBP": 1898.9999999999998,
+            "EUR": 1898.9999999999998,
+            "USD": 1898.9999999999998,
+            "CAD": 2709,
+            "AUD": 3159,
+            "RUB": 184500,
+            "JPY": 332000
+          },
+          "_id": "6b095fa48e7f3ed4242d153e"
+        }
+      ]
+    },
+    {
+      "_id": "6b115607cb25df547cf22ebb",
+      "name": "Prestige Collection XL Edition - Build your own Bundle (BundleFestive 2026)",
+      "sku": "PNM0766",
+      "slug": "prestige-collection-build-your-own-bundle",
+      "type": "bundle",
+      "valid_from": "2026-12-04T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 1499,
+            "EUR": 1499,
+            "USD": 1499,
+            "CAD": 2140,
+            "AUD": 2480,
+            "RUB": 147000,
+            "JPY": 266000
+          },
+          "_id": "6b115607cb25df547cf22ebd"
+        },
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 2175,
+            "EUR": 2175,
+            "USD": 2175,
+            "CAD": 3090,
+            "AUD": 3599,
+            "RUB": 213000,
+            "JPY": 386100
+          },
+          "_id": "6b115607cb25df547cf22ebe"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 3499,
+            "EUR": 3499,
+            "USD": 3499,
+            "CAD": 4975,
+            "AUD": 5799,
+            "RUB": 343000,
+            "JPY": 620000
+          },
+          "_id": "6b115607cb25df547cf22ebf"
+        }
+      ]
+    },
+    {
+      "_id": "6b1002afa85e04636c3be820",
+      "name": "Platinum Collection - Build your own Bundle (December 2026)",
+      "sku": "PNM0764",
+      "slug": "platinum-collection-build-your-own-bundle",
+      "type": "bundle",
+      "valid_from": "2026-12-03T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 999,
+            "EUR": 999,
+            "USD": 999,
+            "CAD": 1425,
+            "AUD": 1655,
+            "RUB": 98000,
+            "JPY": 175500
+          },
+          "_id": "6b1002afa85e04636c3be822"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 1499,
+            "EUR": 1499,
+            "USD": 1499,
+            "CAD": 2135,
+            "AUD": 2485,
+            "RUB": 146500,
+            "JPY": 264000
+          },
+          "_id": "6b1002afa85e04636c3be823"
+        },
+        {
+          "quantity": 7,
+          "price": {
+            "GBP": 1995,
+            "EUR": 1995,
+            "USD": 1995,
+            "CAD": 2849,
+            "AUD": 3309.0000000000005,
+            "RUB": 195500,
+            "JPY": 352000
+          },
+          "_id": "6b1002afa85e04636c3be824"
+        }
+      ]
+    },
+    {
+      "_id": "6b06f7078b624e79c6ede3fd",
+      "name": "Build your own Mega Bento Bundle",
+      "sku": "PNM0760",
+      "slug": "build-your-own-mega-bento-bundle",
+      "type": "bundle",
+      "valid_from": "2026-12-02T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 599,
+            "EUR": 599,
+            "USD": 599,
+            "CAD": 855.0000000000001,
+            "AUD": 994.9999999999999,
+            "RUB": 58200,
+            "JPY": 105200
+          },
+          "_id": "6b06f7078b624e79c6ede3ff"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 999,
+            "EUR": 999,
+            "USD": 999,
+            "CAD": 1425,
+            "AUD": 1659,
+            "RUB": 102500,
+            "JPY": 175000
+          },
+          "_id": "6b06f7078b624e79c6ede400"
+        },
+        {
+          "quantity": 20,
+          "price": {
+            "GBP": 1898.9999999999998,
+            "EUR": 1898.9999999999998,
+            "USD": 1898.9999999999998,
+            "CAD": 2709,
+            "AUD": 3159,
+            "RUB": 184500,
+            "JPY": 332000
+          },
+          "_id": "6b06f7078b624e79c6ede401"
+        }
+      ]
+    },
+    {
+      "_id": "6b0d985cea32bcc6a9c9e172",
+      "name": "Build your own Quest and Conquer Bundle",
+      "sku": "PNM0762",
+      "slug": "build-your-own-quest-and-conquer-bundle",
+      "type": "bundle",
+      "valid_from": "2026-12-01T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 795,
+            "EUR": 795,
+            "USD": 795,
+            "CAD": 1135,
+            "AUD": 1319,
+            "RUB": 77200,
+            "JPY": 139300
+          },
+          "_id": "6b0d985cea32bcc6a9c9e174"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 1199,
+            "EUR": 1199,
+            "USD": 1199,
+            "CAD": 1714.9999999999998,
+            "AUD": 1995,
+            "RUB": 116500,
+            "JPY": 210700
+          },
+          "_id": "6b0d985cea32bcc6a9c9e175"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 1998.9999999999998,
+            "EUR": 1998.9999999999998,
+            "USD": 1998.9999999999998,
+            "CAD": 2855,
+            "AUD": 3329,
+            "RUB": 194200,
+            "JPY": 351200
+          },
+          "_id": "6b0d985cea32bcc6a9c9e176"
+        }
+      ]
+    },
+    {
+      "_id": "699728c212daad390ebb0da2",
+      "name": "Mass Effect and Dragon Age Build your own BioWare Book Bundle",
+      "sku": "PNM0651",
+      "slug": "mass-effect-and-dragon-age-build-your-own-bioware-book-bundle",
+      "type": "book-bundle",
+      "valid_from": "2026-11-12T10:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 180,
+            "EUR": 215,
+            "USD": 199,
+            "CAD": 275,
+            "AUD": 315,
+            "RUB": 19500,
+            "JPY": 35000
+          },
+          "_id": "699728c212daad390ebb0da4"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 625,
+            "EUR": 745,
+            "USD": 699,
+            "CAD": 975,
+            "AUD": 1095,
+            "RUB": 68000,
+            "JPY": 122000
+          },
+          "_id": "699728c212daad390ebb0da5"
+        },
+        {
+          "quantity": 24,
+          "price": {
+            "GBP": 1065,
+            "EUR": 1275,
+            "USD": 1199,
+            "CAD": 1675,
+            "AUD": 1875,
+            "RUB": 116000,
+            "JPY": 209000
+          },
+          "_id": "699728c212daad390ebb0da6"
+        }
+      ]
+    },
+    {
+      "_id": "6b06b7d0f1dc858ce3183dab",
+      "name": "Build your own Boomer Shooter Bundle",
+      "sku": "PNM0759",
+      "slug": "build-your-own-boomer-shooter-bundle",
+      "type": "bundle",
+      "valid_from": "2026-11-26T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 999,
+            "EUR": 999,
+            "USD": 999,
+            "CAD": 1429,
+            "AUD": 1659,
+            "RUB": 97000,
+            "JPY": 175000
+          },
+          "_id": "6b06b7d0f1dc858ce3183dad"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 1499,
+            "EUR": 1499,
+            "USD": 1499,
+            "CAD": 2145,
+            "AUD": 2485,
+            "RUB": 146000,
+            "JPY": 262500
+          },
+          "_id": "6b06b7d0f1dc858ce3183dae"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 1998.9999999999998,
+            "EUR": 1998.9999999999998,
+            "USD": 1998.9999999999998,
+            "CAD": 2859,
+            "AUD": 3315,
+            "RUB": 194000,
+            "JPY": 350000
+          },
+          "_id": "6b06b7d0f1dc858ce3183daf"
+        },
+        {
+          "quantity": 20,
+          "price": {
+            "GBP": 2999,
+            "EUR": 2999,
+            "USD": 2999,
+            "CAD": 4279,
+            "AUD": 5019,
+            "RUB": 291500,
+            "JPY": 526000
+          },
+          "_id": "6b06b7d0f1dc858ce3183db0"
+        }
+      ]
+    },
+    {
+      "_id": "6b002f20dff0ae5c0bcc0b78",
+      "name": "Build your own Casual Bundle",
+      "sku": "PNM0758",
+      "slug": "build-your-own-casual-bundle",
+      "type": "bundle",
+      "valid_from": "2026-11-24T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 495,
+            "EUR": 495,
+            "USD": 495,
+            "CAD": 709,
+            "AUD": 819,
+            "RUB": 48000,
+            "JPY": 86500
+          },
+          "_id": "6b002f20dff0ae5c0bcc0b7a"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 799,
+            "EUR": 799,
+            "USD": 799,
+            "CAD": 1145,
+            "AUD": 1325,
+            "RUB": 77500,
+            "JPY": 139500
+          },
+          "_id": "6b002f20dff0ae5c0bcc0b7b"
+        },
+        {
+          "quantity": 7,
+          "price": {
+            "GBP": 1049,
+            "EUR": 1049,
+            "USD": 1049,
+            "CAD": 1505,
+            "AUD": 1739,
+            "RUB": 101500,
+            "JPY": 183000
+          },
+          "_id": "6b002f20dff0ae5c0bcc0b7c"
+        }
+      ]
+    },
+    {
+      "_id": "6af4586c9c45edcb93c63ed8",
+      "name": "Build your own Play on the Go Elite Collection (Fall 2026)",
+      "sku": "PNM0756",
+      "slug": "build-your-own-play-on-the-go-elite-collection",
+      "type": "bundle",
+      "valid_from": "2026-11-13T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 1499,
+            "EUR": 1499,
+            "USD": 1499,
+            "CAD": 2125,
+            "AUD": 2395,
+            "RUB": 147000,
+            "JPY": 262000
+          },
+          "_id": "6af4586c9c45edcb93c63eda"
+        },
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 2175,
+            "EUR": 2175,
+            "USD": 2175,
+            "CAD": 3079,
+            "AUD": 3479,
+            "RUB": 213000,
+            "JPY": 379500
+          },
+          "_id": "6af4586c9c45edcb93c63edb"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 3499,
+            "EUR": 3499,
+            "USD": 3499,
+            "CAD": 4955,
+            "AUD": 5595,
+            "RUB": 343000,
+            "JPY": 610000
+          },
+          "_id": "6af4586c9c45edcb93c63edc"
+        }
+      ]
+    },
+    {
+      "_id": "6af43e7a923844a55efe4dc7",
+      "name": "Build your own Idler Bundle",
+      "sku": "PNM0755",
+      "slug": "build-your-own-idler-bundle",
+      "type": "bundle",
+      "valid_from": "2026-11-12T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 495,
+            "EUR": 495,
+            "USD": 495,
+            "CAD": 695,
+            "AUD": 795,
+            "RUB": 47800,
+            "JPY": 86200
+          },
+          "_id": "6af43e7a923844a55efe4dc9"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 799,
+            "EUR": 799,
+            "USD": 799,
+            "CAD": 1125,
+            "AUD": 1279,
+            "RUB": 77200,
+            "JPY": 139100
+          },
+          "_id": "6af43e7a923844a55efe4dca"
+        },
+        {
+          "quantity": 7,
+          "price": {
+            "GBP": 1049,
+            "EUR": 1049,
+            "USD": 1049,
+            "CAD": 1475,
+            "AUD": 1679,
+            "RUB": 101400,
+            "JPY": 182600
+          },
+          "_id": "6af43e7a923844a55efe4dcb"
+        }
+      ]
+    },
+    {
+      "_id": "6aec602831c42e5ce48bd73c",
+      "name": "Build your own Birthday Bonanza Bundle",
+      "sku": "PNM0747",
+      "slug": "build-your-own-birthday-bonanza-bundle",
+      "type": "bundle",
+      "valid_from": "2026-11-06T14:00:00.000Z",
+      "tiers": [
+        {
+          "quantity": 2,
+          "price": {
+            "GBP": 699,
+            "EUR": 699,
+            "USD": 699,
+            "CAD": 978.9999999999999,
+            "AUD": 1099,
+            "RUB": 67500,
+            "JPY": 122000
+          },
+          "_id": "6aec602831c42e5ce48bd73e"
+        },
+        {
+          "quantity": 3,
+          "price": {
+            "GBP": 999,
+            "EUR": 999,
+            "USD": 999,
+            "CAD": 1399,
+            "AUD": 1575,
+            "RUB": 96000,
+            "JPY": 174000
+          },
+          "_id": "6aec602831c42e5ce48bd73f"
+        },
+        {
+          "quantity": 5,
+          "price": {
+            "GBP": 1499,
+            "EUR": 1499,
+            "USD": 1499,
+            "CAD": 2099,
+            "AUD": 2365,
+            "RUB": 144500,
+            "JPY": 261000
+          },
+          "_id": "6aec602831c42e5ce48bd740"
+        },
+        {
+          "quantity": 10,
+          "price": {
+            "GBP": 2399,
+            "EUR": 2399,
+            "USD": 2399,
+            "CAD": 3354.9999999999995,
+            "AUD": 3779,
+            "RUB": 231000,
+            "JPY": 418000
+          },
+          "_id": "6aec602831c42e5ce48bd741"
+        }
+      ]
+    }
+  ]
+}

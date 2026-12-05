@@ -1,6 +1,6 @@
 {
   "name": "@watchlist/userscript-itad-mail",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "description": "In Gmail, show the games of each mail from ITAD with their sheet row's 購買/期待度, prices for those in your Waitlist, and a bundle's cheapest tier price",
   "author": "YiFanChen99",

@@ -101,9 +101,9 @@ describe('annotateBundle', () => {
 });
 
 describe('createBundleLookup', () => {
-    const bundleJson = JSON.stringify({ tiers: [{ quantity: 2, price: { USD: 1499 } }] });
+    const catalogJson = JSON.stringify({ pickandmix: [{ slug: 'prestige-collection-build-your-own-bundle', tiers: [{ quantity: 2, price: { USD: 1499 } }] }] });
     const rateJson = JSON.stringify({ from: 'USD', to: 'TWD', rate: 33.0548 });
-    const respond = (url: string) => Promise.resolve(url.includes('conversion-rate') ? rateJson : bundleJson);
+    const respond = (url: string) => Promise.resolve(url.includes('conversion-rate') ? rateJson : catalogJson);
 
     it('reads each bundle page once', async () => {
         const fetchText = vi.fn(respond);

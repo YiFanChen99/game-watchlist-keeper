@@ -26,14 +26,14 @@
 
 ### Fanatical pick-and-mix
 
-頁面是前端渲染的，HTML 裡沒有價格，所以跟頁面一樣讀兩支 API（同時送出）：
+頁面是前端渲染的，HTML 裡沒有價格，所以讀頁面也在讀的兩支 API（同時送出）：
 
-- `GET https://www.fanatical.com/api/pick-and-mix/<slug>/en`：`tiers: [{ quantity, price: { USD, EUR, GBP, CAD, AUD, RUB, JPY } }]`。`price` 是**整級的總價**，單位是分，沒有 TWD。
+- `GET https://www.fanatical.com/api/all/en`：每一頁都會讀的目錄（約 200KB，Cloudflare 有快取）。`pickandmix` 列出進行中的 pick-and-mix bundle，用 `slug` 找到這個 bundle 的 `tiers: [{ quantity, price: { USD, EUR, GBP, CAD, AUD, RUB, JPY } }]`。`price` 是**整級的總價**，單位是分，沒有 TWD。已結束的 bundle 不在目錄裡，`fetchBundleTiers` 會 reject「找不到這個 bundle（可能已結束）」。
 - `GET https://www.fanatical.com/api/payment/get-conversion-rate/TWD`：`{ from: "USD", to: "TWD", rate }`。
 
 頁面的算法：先把 USD 總價除以款數、四捨五入到美分，再乘上匯率、四捨五入到分。例如 2 款 USD 14.99 → 7.50 × 33.0548 → NT$247.91。不先四捨五入的話會是 247.75，跟頁面對不上。實測 2026-12-05 Prestige Collection XL 的三級（247.91 / 239.65 / 231.38）都跟頁面一致。
 
-用 curl 直接打這兩支 API 會被防火牆擋（`403 Request blocked`）。在瀏覽器裡發請求（頁面自己的 `fetch`）讀得到。
+不用 bundle 頁自己讀的 `/api/pick-and-mix/<slug>/en`：不是從 Fanatical 頁面發出的請求，它一律回 `403 Request blocked`，curl 和 Tampermonkey 的 `GM_xmlhttpRequest` 都一樣。分級資料跟目錄裡的完全相同。目錄和匯率這兩支用 curl 直接打就是 200。
 
 ### 使用者
 
@@ -47,4 +47,4 @@
 pnpm --filter @watchlist/bundle-price-scraper test    # vitest，跑 test/fixtures 的離線資料
 ```
 
-`test/fixtures/` 的 JSON 是 2026-12-05 在瀏覽器的 Fanatical 頁面裡讀到的 API 回應。pick-and-mix 那份只留了用得到的欄位，原本約 440KB，大部分是 `products`。
+`test/fixtures/` 的 JSON 是 2026-12-05 的 API 回應。目錄那份只留 `pickandmix` 的 29 個 bundle 和用得到的欄位，原本約 200KB。

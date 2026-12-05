@@ -47,12 +47,11 @@
 
 ### bundle 價格
 做法見 bundle-price-scraper 的 README，這裡只記理由。
-- 讀商店自己的 API（頁面用的那兩支），價格和算法跟商店頁一致。否決改用 ITAD 的 bundle 資料：要另存 ITAD API key，幣別和 pick-and-mix 的表示方式不一定跟商店頁一樣。Fanatical 擋掉 `GM_xmlhttpRequest` 時再考慮。
+- 讀商店自己的 API，價格和算法跟商店頁一致。否決改用 ITAD 的 bundle 資料：要另存 ITAD API key，幣別和 pick-and-mix 的表示方式不一定跟商店頁一樣。
+- Fanatical 讀整份目錄（`/api/all/en`，約 200KB），不讀 bundle 自己的 API：後者只回應 Fanatical 頁面發出的請求，`GM_xmlhttpRequest` 實測也是 403。否決偽造 header 繞過：`Sec-Fetch-*` 由瀏覽器控制，而且是在規避對方刻意設的阻擋，隨時會失效。也否決在 Fanatical 的頁面裡讀：iframe 會被 `X-Frame-Options: SAMEORIGIN` 擋，背景分頁的理由同「最低off」。
 - 抓取和計算放在獨立的 library，依商店分檔：以後別的商店或別支腳本要用，只要多一個檔案。
 - 否決跟著 Awin 轉址拿最後的網址：多一個請求，而且 `ued` 參數裡本來就有商店網址。
 - 幣別固定 TWD，不讀使用者在 Fanatical 選的幣別：它存在 Fanatical 網站的 localStorage，Gmail 上讀不到。
-- **未驗證**：用 curl 打 Fanatical 的 API 會被擋（403），在瀏覽器頁面裡 `fetch` 讀得到；`GM_xmlhttpRequest` 會不會被擋，要等真實瀏覽器實測。
-
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 
