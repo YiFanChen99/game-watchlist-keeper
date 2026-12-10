@@ -1,13 +1,18 @@
 import type { GiveawayRowElement } from './filter/applyHiddenState';
 import type { GiveawayRow } from './filter/hiddenByCriteria';
+import { readWantLevel } from './filter/wantLevel';
 
-/** The SteamGifts list row. The only place that reads SteamGifts' list-row selectors for the filter. */
+/** The SteamGifts list row. The only place that holds SteamGifts' list-row selectors. */
 const rowSelector = '.giveaway__row-outer-wrap';
 
-/** The want level HeaderModifier put on the row; null when no sheet game matched it. */
-function wantLevelOf(element: HTMLElement): number | null {
-    const want = element.dataset.ekkoWant;
-    return want === undefined ? null : Number(want);
+/** The list row that `element` is in, or null when it is not in one (e.g. on a giveaway page). */
+export function listRowOf(element: Element): HTMLElement | null {
+    return element.closest<HTMLElement>(rowSelector);
+}
+
+/** The first list row under `root`, or null when there is none. */
+export function firstListRow(root: ParentNode): HTMLElement | null {
+    return root.querySelector<HTMLElement>(rowSelector);
 }
 
 /**
@@ -26,7 +31,7 @@ export function readGiveawayRows(root: ParentNode): GiveawayRowElement[] {
             // SteamGifts shows `Level N+` in this element only when the giveaway needs an account level.
             levelRestricted: element.querySelector('.giveaway__column--contributor-level') !== null,
             regionRestricted: element.querySelector('.giveaway__column--region-restricted') !== null,
-            wantLevel: wantLevelOf(element),
+            wantLevel: readWantLevel(element),
         };
         rows.push({ element, row });
     }

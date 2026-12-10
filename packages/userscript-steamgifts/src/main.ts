@@ -3,7 +3,7 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 import { HeaderModifier, RegionModifier } from './domModifier';
 import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
 import { createFilterPanel, type FilterPanel } from './filterPanel';
-import { readGiveawayRows } from './giveawayRows';
+import { firstListRow, readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
 import { loadFilterCriteria, saveFilterCriteria, scriptName } from './tampermonkey';
 
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
             applyFilter();
         });
         filterPanel = panel;
-        const firstRow = document.querySelector<HTMLElement>('.giveaway__row-outer-wrap');
+        const firstRow = firstListRow(document);
         firstRow?.parentElement?.insertBefore(panel.element, firstRow);
 
         const count = headerModifier.modifyGiveaways();

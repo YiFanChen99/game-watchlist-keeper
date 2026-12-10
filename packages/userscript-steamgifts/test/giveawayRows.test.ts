@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HeaderModifier, type OnResync, wantLevelOf } from '../src/domModifier';
+import { HeaderModifier, type OnResync } from '../src/domModifier';
 import { applyHiddenState, hiddenAttribute } from '../src/filter/applyHiddenState';
 import { defaultFilterCriteria, type FilterCriteria } from '../src/filter/criteria';
 import { readGiveawayRows } from '../src/giveawayRows';
@@ -39,23 +39,6 @@ function hiddenNames(settings: FilterCriteria, hasSearchQuery = false): string[]
 
 afterEach(() => {
     document.body.innerHTML = '';
-});
-
-describe('wantLevelOf', () => {
-    const game = (K: SheetGame['K']): SheetGame => ({ B: 'Game', K, G: today });
-
-    it('takes the lowest numeric level of the matched games', () => {
-        expect(wantLevelOf([game(3), game(2)])).toBe(2);
-    });
-
-    it('reads the level of an owned game, e.g. 2 for `2-已有`', () => {
-        expect(wantLevelOf([game('2-已有')])).toBe(2);
-    });
-
-    it('is null when no matched game has a numeric level', () => {
-        expect(wantLevelOf([game('No')])).toBeNull();
-        expect(wantLevelOf([])).toBeNull();
-    });
 });
 
 describe('readGiveawayRows', () => {

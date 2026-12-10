@@ -1,5 +1,7 @@
 import { createNameMatcher } from '@watchlist/core';
 
+import { wantLevelOf, writeWantLevel } from './filter/wantLevel';
+import { listRowOf } from './giveawayRows';
 import { PriceButton } from './priceButton';
 import { findAppId, RefreshButton, type OnRefreshed } from './refreshButton';
 import { ResyncButton } from './resyncButton';
@@ -48,15 +50,6 @@ function priceAppIdsOf(games: SheetGame[]): number[] {
 /** The distinct app ids of `games`; a sheet name without a HYPERLINK has none. */
 function appIdsOf(games: SheetGame[]): number[] {
     return [...new Set(games.flatMap(game => (game.appId === undefined ? [] : [game.appId])))];
-}
-
-/**
- * The lowest numeric 購買/期待度 of the matched games, e.g. 2 for `W3/2` or `W2-已有`;
- * null when none is numeric, e.g. `W-No`.
- */
-export function wantLevelOf(games: SheetGame[]): number | null {
-    const levels = games.map(game => Number.parseInt(String(game.K), 10)).filter(level => Number.isInteger(level));
-    return levels.length ? Math.min(...levels) : null;
 }
 
 /** The span holding a header's annotation, so it can be replaced. */
@@ -204,18 +197,13 @@ export class HeaderModifier {
     }
 
     /**
-     * Puts the want level on the list row as `data-ekko-want`, for the local filter to read.
-     * Removes it when there is no level. A giveaway page has no list row, so nothing is set there.
+     * Puts the want level on the list row, for the local filter to read.
+     * A giveaway page has no list row, so nothing is set there.
      */
     private setRowWant(headerElement: HTMLElement, level: number | null): void {
-        const row = headerElement.closest<HTMLElement>('.giveaway__row-outer-wrap');
-        if (!row) {
-            return;
-        }
-        if (level === null) {
-            delete row.dataset.ekkoWant;
-        } else {
-            row.dataset.ekkoWant = String(level);
+        const row = listRowOf(headerElement);
+        if (row) {
+            writeWantLevel(row, level);
         }
     }
 
