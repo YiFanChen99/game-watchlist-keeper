@@ -2,7 +2,7 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 
 import { HeaderModifier, RegionModifier } from './domModifier';
 import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
-import { createFilterPanel, type FilterPanel } from './filterPanel';
+import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { firstListRow, readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
 import { loadFilterCriteria, saveFilterCriteria, scriptName } from './tampermonkey';
@@ -82,15 +82,13 @@ async function main(): Promise<void> {
     const headerModifier = new HeaderModifier(sheetData, onRefreshed, onResync);
     const regionModifier = new RegionModifier();
     if (isGiveawaysPage) {
-        // Above the first row, inside the list's container.
         const panel = createFilterPanel(filterCriteria, (criteria) => {
             filterCriteria = criteria;
             saveFilterCriteria(criteria);
             applyFilter();
         });
         filterPanel = panel;
-        const firstRow = firstListRow(document);
-        firstRow?.parentElement?.insertBefore(panel.element, firstRow);
+        panel.mountBefore(firstListRow(document));
 
         const count = headerModifier.modifyGiveaways();
         console.log(`SteamGifts Annotator: \`giveaways\` ${count} headers modified`);

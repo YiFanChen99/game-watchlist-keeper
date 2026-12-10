@@ -1,9 +1,11 @@
-import type { FilterCriteria } from './filter/criteria';
+import type { FilterCriteria } from './criteria';
 
 /** The list filter's controls above the list, and the count of rows it shows and hides. */
 export interface FilterPanel {
     readonly element: HTMLElement;
     showCounts(shown: number, hidden: number): void;
+    /** Inserts the panel right before `row`, in the row's container; does nothing without a row. */
+    mountBefore(row: HTMLElement | null): void;
 }
 
 /** The wishlist levels (期待度) offered as the minimum. */
@@ -54,6 +56,9 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
         element,
         showCounts(shown, hidden) {
             countText.textContent = `顯示 ${shown} 筆，隱藏 ${hidden} 筆`;
+        },
+        mountBefore(row) {
+            row?.parentElement?.insertBefore(element, row);
         },
     };
 }

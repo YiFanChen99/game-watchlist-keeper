@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { defaultFilterCriteria, type FilterCriteria } from '../src/filter/criteria';
-import { createFilterPanel } from '../src/filterPanel';
+import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/criteria';
+import { createFilterPanel } from '../../src/filter/filterPanel';
 
 afterEach(() => {
     document.body.innerHTML = '';
@@ -52,5 +52,24 @@ describe('createFilterPanel', () => {
         const { panel } = mount(defaultFilterCriteria);
         panel.showCounts(7, 3);
         expect(panel.element.textContent).toContain('顯示 7 筆，隱藏 3 筆');
+    });
+
+    it('mounts above the given row, in the row container', () => {
+        const container = document.createElement('div');
+        const row = document.createElement('div');
+        container.append(row);
+        document.body.append(container);
+
+        const panel = createFilterPanel(defaultFilterCriteria, vi.fn());
+        panel.mountBefore(row);
+
+        expect(container.firstElementChild).toBe(panel.element);
+        expect(container.lastElementChild).toBe(row);
+    });
+
+    it('does nothing when there is no row to mount above', () => {
+        const panel = createFilterPanel(defaultFilterCriteria, vi.fn());
+        expect(() => panel.mountBefore(null)).not.toThrow();
+        expect(panel.element.isConnected).toBe(false);
     });
 });
