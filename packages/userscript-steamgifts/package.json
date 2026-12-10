@@ -8,6 +8,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
     "check": "tsc --noEmit && eslint .",
     "test": "vitest run"
   },

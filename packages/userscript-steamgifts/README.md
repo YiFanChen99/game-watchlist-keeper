@@ -65,9 +65,28 @@ pnpm --filter @watchlist/userscript-steamgifts build   # 產出 dist/Script.user
 
 SteamGifts 擋 curl，存不到真的頁面，所以測試用的頁面是 `test/pages.ts` 手寫的，只保留標註會讀的結構。
 
-`dist/` 不進版控。push 到 `main` 後由 monorepo 根目錄的 `.github/workflows/pages.yml` 建置並發佈到 GitHub Pages。版本號照根目錄的 `version-bump` skill 調整。
+`dist/` 不進版控。push 到 `main` 由 `.github/workflows/pages.yml` 發佈，push 到 `dev` 由 `pages-dev.yml` 發佈，兩者都呼叫 `publish.yml`，發佈到 GitHub Pages。版本號照根目錄的 `version-bump` skill 調整。
 
 metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省略 `@updateURL`，讓 Tampermonkey 直接用 `@downloadURL` 做更新檢查，所以不需要額外維護 `.meta.js`。
+
+#### 開發版（dev）
+
+推上 `dev` 分支後，會自動發佈一份測試用的腳本到：
+
+`https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts/Script.dev.user.js`
+
+- 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
+- `@name` 是 `Ekko SteamGifts Annotator (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
+- `@version` 是 `3.6.0.<分鐘時間戳>`，每次發佈都會變大，只代表發佈時間，不對應 commit。
+- `@match` 與正式版相同，測試時先停用正式版，否則兩支會同時在頁面上執行。
+- GM 儲存與正式版分開。設定頁的值會寫進**所有**已安裝的 userscript，包括正式版，所以 dev 版和正式版共用同一組 token。
+- 發佈流程在 `main` 的 `.github/workflows/publish.yml`。推 `dev` 時會同時發佈 `main` 與 `dev`；推 `main` 時只發佈 `main`，dev 網址會消失，直到下次推 `dev`。
+
+本機只想 build、不發佈時：
+
+```sh
+pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Script.dev.user.js，不發佈
+```
 
 ### Architecture
 

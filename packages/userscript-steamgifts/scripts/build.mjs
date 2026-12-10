@@ -1,24 +1,29 @@
 import { copyFile, mkdir } from 'node:fs/promises';
 import * as esbuild from 'esbuild';
 
-import { buildBanner, metadata } from './metadata.mjs';
+import { buildBanner, devMetadata, metadata } from './metadata.mjs';
 
-const outDir = 'dist';
+// `--dev` writes a local-only build (see devMetadata). It goes to dist-dev/, not dist/,
+// because collect-pages.mjs publishes everything in dist/ to GitHub Pages.
+const dev = process.argv.includes('--dev');
+const outDir = dev ? 'dist-dev' : 'dist';
+const outFile = dev ? 'Script.dev.user.js' : 'Script.user.js';
+const meta = dev ? devMetadata : metadata;
 
 await mkdir(outDir, { recursive: true });
 
 await esbuild.build({
     entryPoints: ['src/main.ts'],
-    outfile: `${outDir}/Script.user.js`,
+    outfile: `${outDir}/${outFile}`,
     bundle: true,
     format: 'iife',
     target: 'es2020',
     charset: 'utf8',
     // Deliberately unminified: Tampermonkey shows this file to the user as-is.
     minify: false,
-    banner: { js: buildBanner() },
+    banner: { js: buildBanner(meta) },
 });
 
 await copyFile('favicon.ico', `${outDir}/favicon.ico`);
 
-console.log(`Built ${metadata.name} v${metadata.version} -> ${outDir}/`);
+console.log(`Built ${meta.name} v${meta.version} -> ${outDir}/${outFile}`);

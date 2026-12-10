@@ -41,11 +41,29 @@ export const metadata = {
     downloadURL: `${pagesBaseUrl}/Script.user.js`,
 };
 
+const devBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts';
+
 /**
+ * Development build metadata (`build --dev`), published from the `dev` branch.
+ * Its own `@name` and `@namespace` keep it installed next to the production script.
+ * `@version` is a build timestamp (minutes since epoch) so every dev build is newer than the
+ * last one and Tampermonkey picks it up. Only dev builds compare against it, never production.
+ * Everything else (match, grant, connect) stays the same as production.
+ */
+export const devMetadata = {
+    ...metadata,
+    name: `${metadata.name} (dev)`,
+    namespace: `${metadata.namespace}/dev`,
+    version: `${pkg.version}.${Math.floor(Date.now() / 60000)}`,
+    downloadURL: `${devBaseUrl}/Script.dev.user.js`,
+};
+
+/**
+ * @param {typeof metadata} [meta] Metadata to render; defaults to the production metadata.
  * @returns {string} The `// ==UserScript== ... // ==/UserScript==` block.
  */
-export function buildBanner() {
-    const entries = Object.entries(metadata).flatMap(([key, value]) =>
+export function buildBanner(meta = metadata) {
+    const entries = Object.entries(meta).flatMap(([key, value]) =>
         (Array.isArray(value) ? value : [value]).map(item => [key, item])
     );
     const keyWidth = Math.max(...entries.map(([key]) => key.length));
