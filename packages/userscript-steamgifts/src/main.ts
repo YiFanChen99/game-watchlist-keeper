@@ -3,15 +3,10 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 import { HeaderModifier, RegionModifier } from './domModifier';
 import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
 import { defaultFilterCriteria } from './filter/criteria';
+import { createFilterPanel, type FilterPanel } from './filterPanel';
 import { readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
 import { scriptName } from './tampermonkey';
-
-/**
- * The list filter's conditions. These are the defaults, which hide nothing, until the filter
- * panel and the saved settings replace them.
- */
-const filterCriteria = defaultFilterCriteria;
 
 /**
  * User localstorage keys:
@@ -36,11 +31,16 @@ async function main(): Promise<void> {
         return;
     }
 
+    /** The conditions the filter panel sets; they start from the defaults, which hide nothing. */
+    let filterCriteria = defaultFilterCriteria;
+    let filterPanel: FilterPanel | undefined;
+
     /** The filter's hide state is set again on each run, so a row entered since then is read as entered. */
     const applyFilter = () => {
         injectFilterStyle();
         const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
         const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
+        filterPanel?.showCounts(shown, hidden);
         console.log(`SteamGifts Annotator: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
     };
 
@@ -83,6 +83,15 @@ async function main(): Promise<void> {
     const headerModifier = new HeaderModifier(sheetData, onRefreshed, onResync);
     const regionModifier = new RegionModifier();
     if (isGiveawaysPage) {
+        // Above the first row, inside the list's container.
+        const panel = createFilterPanel(filterCriteria, (criteria) => {
+            filterCriteria = criteria;
+            applyFilter();
+        });
+        filterPanel = panel;
+        const firstRow = document.querySelector<HTMLElement>('.giveaway__row-outer-wrap');
+        firstRow?.parentElement?.insertBefore(panel.element, firstRow);
+
         const count = headerModifier.modifyGiveaways();
         console.log(`SteamGifts Annotator: \`giveaways\` ${count} headers modified`);
         applyFilter();
