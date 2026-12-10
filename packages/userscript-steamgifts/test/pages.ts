@@ -9,6 +9,10 @@ export interface Giveaway {
     steamUrl?: string;
     /** The region restriction link, for a region-restricted giveaway. */
     regionUrl?: string;
+    /** The account level requirement shown in the row, e.g. `Level 2+`. */
+    level?: string;
+    /** Already entered: SteamGifts fades the row with `is-faded`. */
+    entered?: boolean;
 }
 
 const steamLink = (url: string | undefined) =>
@@ -16,13 +20,15 @@ const steamLink = (url: string | undefined) =>
 
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
-    return giveaways.map(({ name, steamUrl, regionUrl }) => `
-        <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap"><div class="giveaway__summary">
+    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false }) => `
+        <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}"><div class="giveaway__summary">
             <h2 class="giveaway__heading">
                 <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(5P)</span>
                 ${steamLink(steamUrl)}
             </h2>
-            <div class="giveaway__columns">${regionUrl
+            <div class="giveaway__columns">${level
+                ? `<div class="giveaway__column--contributor-level giveaway__column--contributor-level--positive" title="Contributor Level">${level}</div>`
+                : ''}${regionUrl
                 ? `<a class="giveaway__column--region-restricted" href="${regionUrl}"><i class="fa fa-globe"></i></a>`
                 : ''}</div>
         </div></div></div>`).join('');

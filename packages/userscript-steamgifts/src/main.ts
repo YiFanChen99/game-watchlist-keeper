@@ -1,8 +1,17 @@
 import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-requests';
 
 import { HeaderModifier, RegionModifier } from './domModifier';
+import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
+import { defaultFilterCriteria } from './filter/criteria';
+import { readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
 import { scriptName } from './tampermonkey';
+
+/**
+ * The list filter's conditions. These are the defaults, which hide nothing, until the filter
+ * panel and the saved settings replace them.
+ */
+const filterCriteria = defaultFilterCriteria;
 
 /**
  * User localstorage keys:
@@ -27,9 +36,18 @@ async function main(): Promise<void> {
         return;
     }
 
+    /** The filter's hide state is set again on each run, so a row entered since then is read as entered. */
+    const applyFilter = () => {
+        injectFilterStyle();
+        const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
+        const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
+        console.log(`SteamGifts Annotator: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
+    };
+
     const reannotate = () => {
         if (isGiveawaysPage) {
             headerModifier.modifyGiveaways();
+            applyFilter();
         } else {
             headerModifier.modifyGiveaway();
         }
@@ -67,6 +85,7 @@ async function main(): Promise<void> {
     if (isGiveawaysPage) {
         const count = headerModifier.modifyGiveaways();
         console.log(`SteamGifts Annotator: \`giveaways\` ${count} headers modified`);
+        applyFilter();
         const regionCount = await regionModifier.modifyGiveaways();
         console.log(`SteamGifts Annotator: \`giveaways\` ${regionCount} region tags modified`);
     } else {
