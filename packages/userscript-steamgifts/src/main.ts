@@ -2,11 +2,10 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 
 import { HeaderModifier, RegionModifier } from './domModifier';
 import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
-import { defaultFilterCriteria } from './filter/criteria';
 import { createFilterPanel, type FilterPanel } from './filterPanel';
 import { readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
-import { scriptName } from './tampermonkey';
+import { loadFilterCriteria, saveFilterCriteria, scriptName } from './tampermonkey';
 
 /**
  * User localstorage keys:
@@ -31,8 +30,8 @@ async function main(): Promise<void> {
         return;
     }
 
-    /** The conditions the filter panel sets; they start from the defaults, which hide nothing. */
-    let filterCriteria = defaultFilterCriteria;
+    /** The conditions the filter panel saved; the panel changes them through `applyFilter`. */
+    let filterCriteria = loadFilterCriteria();
     let filterPanel: FilterPanel | undefined;
 
     /** The filter's hide state is set again on each run, so a row entered since then is read as entered. */
@@ -86,6 +85,7 @@ async function main(): Promise<void> {
         // Above the first row, inside the list's container.
         const panel = createFilterPanel(filterCriteria, (criteria) => {
             filterCriteria = criteria;
+            saveFilterCriteria(criteria);
             applyFilter();
         });
         filterPanel = panel;
