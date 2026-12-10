@@ -1,0 +1,68 @@
+name: Publish Pages
+
+# The one place that builds and deploys the site. Both entry workflows call it:
+# pages.yml (push to main, include_dev: false) and pages-dev.yml (push to dev, include_dev: true).
+# A deploy replaces the whole site, so a deploy without the dev build drops the dev page.
+# The dev page is disposable, so a push to main is allowed to drop it.
+# main is always built, because a dev deploy must keep the production site.
+on:
+  workflow_call:
+    inputs:
+      include_dev:
+        description: Also check out and build the dev branch and publish its build.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+      # Only when publishing dev. Fails the run if the dev branch does not exist.
+      - uses: actions/checkout@v7
+        if: inputs.include_dev
+        with:
+          ref: dev
+          path: dev
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.8.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+        working-directory: main
+      - run: pnpm check
+        working-directory: main
+      - run: pnpm -r test
+        working-directory: main
+      - run: pnpm -r build
+        working-directory: main
+      - run: pnpm install --frozen-lockfile
+        if: inputs.include_dev
+        working-directory: dev
+      - run: pnpm --filter @watchlist/userscript-steamgifts build:dev
+        if: inputs.include_dev
+        working-directory: dev
+      - run: node scripts/collect-pages.mjs ../dev
+        if: inputs.include_dev
+        working-directory: main
+      - run: node scripts/collect-pages.mjs
+        if: ${{ !inputs.include_dev }}
+        working-directory: main
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: main/_site
+      - id: deployment
+        uses: actions/deploy-pages@v5

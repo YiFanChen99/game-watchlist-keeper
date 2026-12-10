@@ -24,6 +24,9 @@
 - **API 形狀**：整表傾印 + server 快取，再依需要加單列查詢 / 寫入。批次查詢沒有速度優勢：瓶頸是每次請求約 1 秒的固定開銷，不是回傳大小。
 - **monorepo**，不用 submodule（不想維護一堆獨立 repo）。
 - **Apps Script 打包**：esbuild 打包成單一 `Code.js`，不 minify、保留來源路徑註解，在網頁編輯器上還讀得懂。不接 CI，在本機手動部署。
+- **dev 發佈只有一版，發佈邏輯只放在 `main`**：`publish.yml` 是唯一的發佈流程，靠 `include_dev` 決定要不要帶 dev。推 `dev` 時 build `main` 與 `dev` 再部署；推 `main` 時只部署 `main`，dev 網址會消失，直到下次推 `dev`。原因：Pages 每次部署都是整站快照，推 `dev` 時必須帶上正式版；dev 版是暫時的，推 `main` 時可以捨棄。`dev` 上的 `pages-dev.yml` 只是入口，固定引用 `@main`，所以不用同步。否決：`gh-pages` 分支來源（分區獨立部署需要它，但要改 Pages 來源設定，且 dev 只有一版，用不到）；把另一條的產物存成 Actions artifact 再取回（清理 run 會刪掉它）；per-commit 存檔與 index（超出需求）。
+- **dev 版 `@version` 用時間戳，`@downloadURL` 指向固定的最新檔**：安裝一次後自動更新。否決固定版本（每次都要自己換）。
+- **Pages 部署的 `concurrency` 用 `cancel-in-progress: true`**：main 與 dev 共用同一個 group。每次部署都讀取當下最新的 `main` 與 `dev`，所以最後一次部署的內容一定是最新的。已知風險：部署中途被取消時，Pages 的狀態未驗證。
 
 ## 功能取捨
 

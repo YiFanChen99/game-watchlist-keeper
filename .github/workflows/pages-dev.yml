@@ -1,0 +1,21 @@
+name: Publish Dev Pages
+
+# Entry point for pushes to the `dev` branch. It only forwards to publish.yml on `main`,
+# so this file never needs to change when the publish logic does.
+on:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: YiFanChen99/game-watchlist-keeper/.github/workflows/publish.yml@main
+    with:
+      include_dev: true

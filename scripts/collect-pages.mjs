@@ -3,14 +3,20 @@
  *
  * packages/userscript-<site>/dist/* → _site/<site>/*, plus an index page linking each
  * Script.user.js and the setup page. Run after `pnpm -r build`.
+ *
+ * Usage: node scripts/collect-pages.mjs [devRepo]
+ * With devRepo (a checkout of the `dev` branch, already built with `build:dev`), the dev build
+ * of steamgifts is copied to _site/dev/steamgifts/. Without it, no dev build is published.
  */
 
 import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const prefix = 'userscript-';
 const packagesDir = new URL('../packages/', import.meta.url);
 const siteDir = new URL('../_site/', import.meta.url);
+const devRepo = process.argv[2] ? resolve(process.argv[2]) : null;
 
 await rm(siteDir, { recursive: true, force: true });
 await mkdir(siteDir, { recursive: true });
@@ -28,6 +34,16 @@ for (const entry of await readdir(packagesDir, { withFileTypes: true })) {
 
 if (!sites.length) {
     throw new Error('No built userscripts found; run `pnpm -r build` first.');
+}
+
+if (devRepo) {
+    // Fail instead of skipping: a missing dev build should not leave dev silently unpublished.
+    const devFile = resolve(devRepo, 'packages/userscript-steamgifts/dist-dev/Script.dev.user.js');
+    if (!existsSync(devFile)) {
+        throw new Error(`No dev build at ${devFile}; run \`pnpm --filter @watchlist/userscript-steamgifts build:dev\` first.`);
+    }
+    await mkdir(new URL('dev/steamgifts/', siteDir), { recursive: true });
+    await cp(devFile, new URL('dev/steamgifts/Script.dev.user.js', siteDir));
 }
 
 const links = sites
