@@ -38,12 +38,12 @@ if (!sites.length) {
 
 if (devRepo) {
     // Fail instead of skipping: a missing dev build should not leave dev silently unpublished.
-    const devFile = resolve(devRepo, 'packages/userscript-steamgifts/dist-dev/Script.dev.user.js');
+    const devFile = resolve(devRepo, 'packages/userscript-steamgifts/dist-dev/Script.user.js');
     if (!existsSync(devFile)) {
         throw new Error(`No dev build at ${devFile}; run \`pnpm --filter @watchlist/userscript-steamgifts build:dev\` first.`);
     }
     await mkdir(new URL('dev/steamgifts/', siteDir), { recursive: true });
-    await cp(devFile, new URL('dev/steamgifts/Script.dev.user.js', siteDir));
+    await cp(devFile, new URL('dev/steamgifts/Script.user.js', siteDir));
 }
 
 const links = sites

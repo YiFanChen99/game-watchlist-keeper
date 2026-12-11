@@ -55,7 +55,7 @@ export const devMetadata = {
     name: `${metadata.name} (dev)`,
     namespace: `${metadata.namespace}/dev`,
     version: `${pkg.version}.${Math.floor(Date.now() / 60000)}`,
-    downloadURL: `${devBaseUrl}/Script.dev.user.js`,
+    downloadURL: `${devBaseUrl}/Script.user.js`,
 };
 
 /**

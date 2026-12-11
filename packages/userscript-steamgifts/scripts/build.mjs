@@ -7,7 +7,8 @@ import { buildBanner, devMetadata, metadata } from './metadata.mjs';
 // because collect-pages.mjs publishes everything in dist/ to GitHub Pages.
 const dev = process.argv.includes('--dev');
 const outDir = dev ? 'dist-dev' : 'dist';
-const outFile = dev ? 'Script.dev.user.js' : 'Script.user.js';
+// The dev build lives under its own dev/ folder on Pages, so it keeps the plain file name.
+const outFile = 'Script.user.js';
 const meta = dev ? devMetadata : metadata;
 
 await mkdir(outDir, { recursive: true });

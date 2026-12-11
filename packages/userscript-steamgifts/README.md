@@ -73,7 +73,7 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 
 推上 `dev` 分支後，會自動發佈一份測試用的腳本到：
 
-`https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts/Script.dev.user.js`
+`https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts/Script.user.js`
 
 - 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
 - `@name` 是 `Ekko SteamGifts Annotator (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
@@ -85,7 +85,7 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 本機只想 build、不發佈時：
 
 ```sh
-pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Script.dev.user.js，不發佈
+pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Script.user.js，不發佈
 ```
 
 ### Architecture
