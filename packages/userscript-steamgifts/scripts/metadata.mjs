@@ -44,17 +44,38 @@ export const metadata = {
 const devBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts';
 
 /**
+ * Build time as MMDDTHHmm in Taipei local time, e.g. 1211T1010 for 2026-12-11 10:10.
+ * The year is left out on purpose; see devMetadata for what that costs.
+ * @param {Date} [date]
+ * @returns {string}
+ */
+export function taipeiStamp(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Taipei',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).formatToParts(date);
+    const get = type => parts.find(p => p.type === type).value;
+    return `${get('month')}${get('day')}T${get('hour')}${get('minute')}`;
+}
+
+/**
  * Development build metadata (`build --dev`), published from the `dev` branch.
  * Its own `@name` and `@namespace` keep it installed next to the production script.
- * `@version` is a build timestamp (minutes since epoch) so every dev build is newer than the
- * last one and Tampermonkey picks it up. Only dev builds compare against it, never production.
+ * `@version` is `<package version>.MMDDTHHmm` (Taipei time), so each build is readable and
+ * usually newer than the last one, which lets Tampermonkey pick it up. The year is not in the
+ * version, so a build made just after New Year can sort below one from December. Only dev
+ * builds compare against it, never production.
  * Everything else (match, grant, connect) stays the same as production.
  */
 export const devMetadata = {
     ...metadata,
     name: `${metadata.name} (dev)`,
     namespace: `${metadata.namespace}/dev`,
-    version: `${pkg.version}.${Math.floor(Date.now() / 60000)}`,
+    version: `${pkg.version}.${taipeiStamp()}`,
     downloadURL: `${devBaseUrl}/Script.user.js`,
 };
 

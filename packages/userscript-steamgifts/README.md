@@ -77,7 +77,7 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 
 - 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
 - `@name` 是 `Ekko SteamGifts Annotator (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
-- `@version` 是 `3.6.0.<分鐘時間戳>`，每次發佈都會變大，只代表發佈時間，不對應 commit。
+- `@version` 是 `3.6.0.MMDDTHHmm`（台北時間的建置時間，例如 `3.6.0.1211T1010`），只代表建置時間，不對應 commit。
 - `@match` 與正式版相同，測試時先停用正式版，否則兩支會同時在頁面上執行。
 - GM 儲存與正式版分開。設定頁的值會寫進**所有**已安裝的 userscript，包括正式版，所以 dev 版和正式版共用同一組 token。
 - 發佈流程在 `main` 的 `.github/workflows/publish.yml`。推 `dev` 時會同時發佈 `main` 與 `dev`；推 `main` 時只發佈 `main`，dev 網址會消失，直到下次推 `dev`。
