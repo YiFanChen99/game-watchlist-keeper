@@ -86,7 +86,7 @@
 - `@icon` 一律用腳本所在網站的 favicon；改 `@icon` 要 bump 版本才會更新圖示。
 - 加了新的 `@connect`，更新時會要使用者確認權限。
 - 「儲存」分頁要把「設定模式」切到「進階」才出現。
-- Pages 只允許 `main` 部署。
+- Pages 只由 `main` 的 `publish.yml` 發佈：推 `main` 只發佈正式版；推 `dev` 會同時發佈正式版與 dev 版。`github-pages` environment 的部署分支政策需要同時允許 `main` 與 `dev`。
 - ITAD 信件樣本：Gmail「顯示原始郵件」取得，含 email 和取消訂閱 token，fixture 只取內文並換掉 token。
 
 ### git
