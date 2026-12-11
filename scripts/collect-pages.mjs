@@ -6,7 +6,8 @@
  *
  * Usage: node scripts/collect-pages.mjs [devRepo]
  * With devRepo (a checkout of the `dev` branch, already built with `build:dev`), the dev build
- * of steamgifts is copied to _site/dev/steamgifts/. Without it, no dev build is published.
+ * of steamgifts is copied to _site/dev/steamgifts/ and linked from index.html. Without it, no dev
+ * build is published or linked.
  * A deploy without devRepo replaces the whole site, so the dev page is dropped (see publish.yml).
  */
 
@@ -47,9 +48,11 @@ if (devRepo) {
     await cp(devFile, new URL('dev/steamgifts/Script.user.js', siteDir));
 }
 
-const links = sites
-    .map(site => `    <li><a href="${site}/Script.user.js">${site}</a></li>`)
-    .join('\n');
+const links = [
+    ...sites.map(site => `    <li><a href="${site}/Script.user.js">${site}</a></li>`),
+    // Listed only when the dev build was copied above, so the link never points at a missing file.
+    ...(devRepo ? ['    <li><a href="dev/steamgifts/Script.user.js">steamgifts (dev)</a></li>'] : []),
+].join('\n');
 await writeFile(new URL('index.html', siteDir), `<!doctype html>
 <html lang="zh-Hant">
 <head>
