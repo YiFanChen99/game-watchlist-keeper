@@ -7,6 +7,7 @@
  * Usage: node scripts/collect-pages.mjs [devRepo]
  * With devRepo (a checkout of the `dev` branch, already built with `build:dev`), the dev build
  * of steamgifts is copied to _site/dev/steamgifts/. Without it, no dev build is published.
+ * A deploy without devRepo replaces the whole site, so the dev page is dropped (see publish.yml).
  */
 
 import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
