@@ -2,20 +2,20 @@ import { Column } from '@watchlist/game-record-writer';
 import { SheetApiError, type SheetApi } from '@watchlist/sheet-api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HeaderModifier, type OnResync } from '../src/domModifier';
-import { refreshRow } from '../src/refresh';
-import type { OnRefreshed } from '../src/refreshButton';
-import type { SheetData, SheetGame } from '../src/types';
-import { annotationText, buttonOf, giveawayPage, listPage, shownMessages } from './pages';
+import { HeaderModifier, type OnResync } from '../../src/annotate/domModifier';
+import { refreshRow } from '../../src/annotate/refresh';
+import type { OnRefreshed } from '../../src/annotate/refreshButton';
+import type { SheetData, SheetGame } from '../../src/annotate/types';
+import { annotationText, buttonOf, giveawayPage, listPage, shownMessages } from '../pages';
 
 const api = { readRow: vi.fn<SheetApi['readRow']>() };
 
-vi.mock('../src/tampermonkey', () => ({
+vi.mock('../../src/tampermonkey', () => ({
     withSheetApi: <T>(run: (sheetApi: SheetApi) => Promise<T>) => run(api as unknown as SheetApi),
     fetchText: vi.fn(),
 }));
 
-vi.mock('../src/refresh', () => ({ refreshRow: vi.fn() }));
+vi.mock('../../src/annotate/refresh', () => ({ refreshRow: vi.fn() }));
 
 const tacomaUrl = 'https://store.steampowered.com/app/343860/Tacoma/';
 const bundleUrl = 'https://store.steampowered.com/sub/1234/';

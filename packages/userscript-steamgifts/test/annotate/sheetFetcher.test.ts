@@ -2,15 +2,15 @@ import { Column } from '@watchlist/game-record-writer';
 import { SheetApiError, type SheetApi } from '@watchlist/sheet-api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getOrFetchData, markUpdated, refetchGame } from '../src/sheetFetcher';
-import type { SheetData } from '../src/types';
+import { getOrFetchData, markUpdated, refetchGame } from '../../src/annotate/sheetFetcher';
+import type { SheetData } from '../../src/annotate/types';
 
 const api = {
     fetchDump: vi.fn<SheetApi['fetchDump']>(),
     readRow: vi.fn<SheetApi['readRow']>(),
 };
 
-vi.mock('../src/tampermonkey', () => ({
+vi.mock('../../src/tampermonkey', () => ({
     withSheetApi: <T>(run: (sheetApi: SheetApi) => Promise<T>) => run(api as unknown as SheetApi),
 }));
 

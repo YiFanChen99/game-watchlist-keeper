@@ -1,4 +1,4 @@
-# Ekko SteamGifts Annotator
+# Ekko SteamGifts Annotator and Filter
 
 ## Features
 
@@ -7,6 +7,8 @@
 - 這款遊戲我想要的程度？
 - 這款遊戲的史低價、我想要的價格？（只有期待度 4 或 5 的遊戲，按了才查）
 - 區域限制涵蓋多少區域數量？
+
+列表頁另外有篩選，依期待度和是否已參加，在本機隱藏抽獎。
 
 標了更新年份的遊戲，年份旁另外有一個 ↻，按下去用 Steam 的最新資料刷新 Sheet 裡這款遊戲的那一列。
 
@@ -48,6 +50,14 @@
 
 第一次使用時，Tampermonkey 會要求允許連線到 `store.steampowered.com`。
 
+**篩選**：列表頁「Giveaways」標題列的右邊有一格篩選，不會讓標題列變高：
+
+- `隱藏已入`：隱藏已參加的抽獎（SteamGifts 淡化的那幾列）。網址有搜尋字（`?q=`）時不隱藏，其他條件照樣套用。
+- `滿` / `頂` + `W1`–`W5`：`滿 W3` 只留期待度 W3 以上的，`頂 W3` 只留 W3 以下的；`—` 不篩。期待度取對到的遊戲中最低的數字，例如 `W3/2` 算 2、`W4-已有` 算 4。對不到 Sheet 的 `(無)` 照樣顯示。
+- `已篩 N 筆`：這一頁被隱藏的列數。
+
+條件存在 Tampermonkey 的 `filterCriteria`，換頁、重新整理後還在。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、↻ 改了期待度後會重新篩選。
+
 ## Development
 
 ### Build & Deploy
@@ -63,7 +73,7 @@ pnpm --filter @watchlist/userscript-steamgifts test    # vitest + happy-dom
 pnpm --filter @watchlist/userscript-steamgifts build   # 產出 dist/Script.user.js
 ```
 
-SteamGifts 擋 curl，存不到真的頁面，所以測試用的頁面是 `test/pages.ts` 手寫的，只保留標註會讀的結構。
+SteamGifts 擋 curl，存不到真的頁面，所以測試用的頁面是 `test/pages.ts` 手寫的，只保留腳本會讀的結構。
 
 `dist/` 不進版控。push 到 `main` 由 `.github/workflows/pages.yml` 發佈，push 到 `dev` 由 `pages-dev.yml` 發佈，兩者都呼叫 `publish.yml`，發佈到 GitHub Pages。版本號照根目錄的 `version-bump` skill 調整。
 
@@ -76,7 +86,7 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 `https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts/Script.user.js`
 
 - 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
-- `@name` 是 `Ekko SteamGifts Annotator (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
+- `@name` 是 `Ekko SteamGifts Annotator and Filter (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
 - `@version` 是 `3.6.0.MMDDTHHmm`（台北時間的建置時間，例如 `3.6.0.1211T1010`），只代表建置時間，不對應 commit。
 - `@match` 與正式版相同，測試時先停用正式版，否則兩支會同時在頁面上執行。
 - GM 儲存與正式版分開。設定頁的值會寫進**所有**已安裝的 userscript，包括正式版，所以 dev 版和正式版共用同一組 token。
@@ -92,13 +102,20 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 `src/main.ts` 是進入點，依網址判斷是列表頁（`/giveaways/search`）或單一頁（`/giveaway/`），再呼叫對應的 modifier。
 
+一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先標註、再篩選；⟲、↻ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
+
+- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 是唯一放列表頁 selector 的地方，讀出每一列的 `GiveawayRow`；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。不依賴任何功能。
+- `src/annotate/`：標註（期待度、年份、🔍、↻、⟲、區域數量）。
+- `src/filter/`：篩選（條件、隱藏、面板、存取 `filterCriteria`）。
+- 根目錄的 `tampermonkey.ts`、`widgets.ts`：各功能共用的基礎設施。
+
 #### `src/tampermonkey.ts` — 請求與 token
 
 - `fetchText` / `postText`：用 `GM_xmlhttpRequest` 實作，注入給 library。
 - `withSheetApi()`：web app 需要 token。第一次使用時跳出輸入框，存進 Tampermonkey 的 `sheetApiToken`；token 被拒絕時會清掉並再問一次。
 - `itadApiKey`：ITAD 的 API key，第一次按 ↻ 時跳出輸入框，存進 `itadApiKey`；ITAD 拒絕時清掉，下次再問。
 
-#### `src/sheetFetcher.ts` — 取資料
+#### `src/annotate/sheetFetcher.ts` — 取資料
 
 負責透過 `@watchlist/sheet-api` 從 Apps Script web app（`packages/apps-script`）取得 sheet 內容，並使用快取。
 
@@ -107,25 +124,33 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 - `refetchGame()`：⟲ 用的單列重抓，讀名稱、更新日、購買/期待度、AnyDeal 四欄，轉成跟整表傾印一樣的一筆。
 - `markUpdated()`：刷新後把快取裡同名（`B` 等於名稱格）的遊戲的 `G` 改成今天，`time` 不變，所以快取照原本的時間過期。
 
-sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程度，見 `src/types.ts`），另有名稱 HYPERLINK 的 `appId`。這一層不對內容做任何加工。
+sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程度，見 `src/annotate/types.ts`），另有名稱 HYPERLINK 的 `appId`。這一層不對內容做任何加工。
 
-#### `src/domModifier.ts` — 比對與改 DOM
+#### `src/annotate/domModifier.ts` — 比對與改 DOM
 
 把 sheet 資料對應到畫面上的遊戲，並將結果附加上去。
 
 - 標題：先用 AppID、再用名稱比對（`matchHeader`），補上 期待度 與 更新時間（如果太久）。標註放在 `.ekko-annotation` 裡，再跑一次會整段換掉；有年份時在括號裡放 ↻，對不到遊戲時標 `(無)`；⟲ 放在標註最後（同一個標題的按鈕會重用，執行中的狀態不會被重畫打斷）。`useSheetData()` 換成重抓的表。
 - 區域限制：（與 sheet 無關）另外抓取各遊戲的區域限制頁面取得數量後標示，並快取結果。
 
-#### `src/refreshButton.ts`、`src/refresh.ts` — ↻ 刷新
+#### `src/annotate/refreshButton.ts`、`src/annotate/refresh.ts` — ↻ 刷新
 
 - `RefreshButton`：↻ 按鈕與狀態訊息，由 `HeaderModifier` 放進標註。狀態訊息放在標註後面，所以 ↻ 消失後訊息還在。
 - `findAppId()`：從標題區塊的 Steam 連結取 AppID。
 - `refreshRow()`：呼叫 `@watchlist/game-record-writer` 的 `refreshGame`。讀舊值時順便讀名稱欄，交給 `markUpdated()` 找快取裡的那一筆。
 
-#### `src/resyncButton.ts` — ⟲ 重新讀取
+#### `src/annotate/resyncButton.ts` — ⟲ 重新讀取
 
 - `ResyncButton`：⟲ 按鈕與狀態訊息。要抓哪一列由 `HeaderModifier.resyncAppId` 決定；重抓與重新標註由 `src/main.ts` 的 `onResync` 做（有 AppID 用 `refetchGame()`，沒有用 `fetchData()`；不論成敗都再 `useSheetData()` → 重跑 modify）。
 
 `src/widgets.ts` 是 ↻ 和 ⟲ 共用的按鈕樣式與狀態訊息框（`StatusBubble`）。
+
+#### `src/filter/` — 篩選
+
+- `criteria.ts`：條件 `FilterCriteria` 與讀取存檔時的容錯（型別不對的欄位回到預設值）。
+- `hiddenByCriteria.ts`：一列該不該隱藏。條件之間是 OR，每個條件只會隱藏、不會留下。
+- `applyHiddenState.ts`：每次重跑都改寫所有列的 `data-ekko-hidden`，注入的樣式把它變成 `display: none`。
+- `filterPanel.ts`：面板，掛在 `.page__heading__breadcrumbs` 後面。SteamGifts 的 `.page__heading > *` 會給它跟其他格一樣的外框與 22px 行高，所以控制項都要塞進這一行。
+- `storage.ts`：存取 Tampermonkey 的 `filterCriteria`。
 
 localStorage 用到的 key 列在 `src/main.ts` 開頭的註解。

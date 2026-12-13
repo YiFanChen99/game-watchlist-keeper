@@ -1,7 +1,11 @@
 import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-requests';
 
-import { HeaderModifier, RegionModifier } from './domModifier';
-import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
+import { HeaderModifier, RegionModifier } from './annotate/domModifier';
+import { fetchData, getOrFetchData, markUpdated, refetchGame } from './annotate/sheetFetcher';
+import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
+import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
+import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
+import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
 import { scriptName } from './tampermonkey';
 
 /**
@@ -11,10 +15,11 @@ import { scriptName } from './tampermonkey';
  * Tampermonkey storage keys:
  *  sheetApiToken: the token the Apps Script web app checks
  *  itadApiKey: the IsThereAnyDeal API key 最低off is taken with
+ *  filterCriteria: the list filter's conditions (see filter/storage.ts)
  */
 async function main(): Promise<void> {
     let sheetData = await getOrFetchData();
-    console.log('SteamGifts Annotator: updated');
+    console.log('SteamGifts Annotator and Filter: updated');
 
     const pathname = window.location.pathname;
     let isGiveawaysPage: boolean;
@@ -23,13 +28,27 @@ async function main(): Promise<void> {
     } else if (pathname.startsWith('/giveaway/')) {
         isGiveawaysPage = false;
     } else {
-        console.warn(`SteamGifts Annotator: No modification applied. (Unknown page: ${pathname})`);
+        console.warn(`SteamGifts Annotator and Filter: No modification applied. (Unknown page: ${pathname})`);
         return;
     }
+
+    /** The conditions the filter panel saved; the panel changes them through `applyFilter`. */
+    let filterCriteria = loadFilterCriteria();
+    let filterPanel: FilterPanel | undefined;
+
+    /** The filter's hide state is set again on each run, so a row entered since then is read as entered. */
+    const applyFilter = () => {
+        injectFilterStyle();
+        const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
+        const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
+        filterPanel?.showHiddenCount(hidden);
+        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
+    };
 
     const reannotate = () => {
         if (isGiveawaysPage) {
             headerModifier.modifyGiveaways();
+            applyFilter();
         } else {
             headerModifier.modifyGiveaway();
         }
@@ -65,20 +84,29 @@ async function main(): Promise<void> {
     const headerModifier = new HeaderModifier(sheetData, onRefreshed, onResync);
     const regionModifier = new RegionModifier();
     if (isGiveawaysPage) {
+        const panel = createFilterPanel(filterCriteria, (criteria) => {
+            filterCriteria = criteria;
+            saveFilterCriteria(criteria);
+            applyFilter();
+        });
+        filterPanel = panel;
+        panel.mountAfter(listHeadingTitle(document));
+
         const count = headerModifier.modifyGiveaways();
-        console.log(`SteamGifts Annotator: \`giveaways\` ${count} headers modified`);
+        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${count} headers modified`);
+        applyFilter();
         const regionCount = await regionModifier.modifyGiveaways();
-        console.log(`SteamGifts Annotator: \`giveaways\` ${regionCount} region tags modified`);
+        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${regionCount} region tags modified`);
     } else {
         const done = headerModifier.modifyGiveaway();
-        console.log(`SteamGifts Annotator: \`giveaway\` ${done ? 'headers modified' : 'No headers modification applied.'}`);
+        console.log(`SteamGifts Annotator and Filter: \`giveaway\` ${done ? 'headers modified' : 'No headers modification applied.'}`);
         const regionDone = await regionModifier.modifyGiveaway();
-        console.log(`SteamGifts Annotator: \`giveaway\` ${regionDone ? 'region tags modified' : 'No region tags modification applied.'}`);
+        console.log(`SteamGifts Annotator and Filter: \`giveaway\` ${regionDone ? 'region tags modified' : 'No region tags modification applied.'}`);
     }
 }
 
 if (!runSetupPage(scriptName, [tokenKey, itadApiKeyKey])) {
     main().catch((error: unknown) => {
-        console.error('SteamGifts Annotator:', error);
+        console.error('SteamGifts Annotator and Filter:', error);
     });
 }

@@ -19,6 +19,7 @@
 
 - **Web App 匿名部署 + token**，不用 `MYSELF` 部署：`MYSELF` 每次請求多約 6 秒，兩個帳號還要各自部署。
 - **userscript 依網站拆分**：工作電腦只需裝 SteamGifts 那支。SteamGifts 的 ↻ 只在安裝層併進標註腳本，邏輯層分開，`userscript-sheet` 才不用拉進標註程式碼。
+- **同一網站的不同意圖，在同一支 userscript 裡分功能資料夾，不拆成另一支**：SteamGifts 的篩選放在 `userscript-steamgifts` 的 `filter/`，跟 `annotate/` 互不 import，只共用 `page/`（selector 與寫在列上的期待度 `data-ekko-want`），由 `main.ts` 接起來；ESLint 的 `no-restricted-imports` 擋住反方向。否決拆成另一支：篩選要用標註比對出的期待度，拆開就得重抓 Sheet、重做比對，或跨腳本等對方寫好 DOM 再監看變化；還要多裝一支、多一份 dev build。只有一個網站用到，所以不抽成 library。
 - **兩個帳號共用同一張 Sheet**，不做帳號切換。
 - **AppID 從名稱欄的 HYPERLINK 讀**，不另外加欄。
 - **API 形狀**：整表傾印 + server 快取，再依需要加單列查詢 / 寫入。批次查詢沒有速度優勢：瓶頸是每次請求約 1 秒的固定開銷，不是回傳大小。
@@ -83,7 +84,7 @@
 - 只有 AppID 時，`https://isthereanydeal.com/steam/app/<appid>/` 會轉到遊戲頁。
 
 ### Tampermonkey / 發佈
-- 靠 `@name` + `@namespace` 認腳本，改了要手動移除重裝、重新輸入 token。
+- 只改 `@name`（`@namespace`、`@downloadURL` 不變）時，自動更新會原地換掉已安裝的腳本，不會多裝一支，GM 儲存也還在：dev 版從 `Ekko SteamGifts Annotator (dev)` 改成 `Ekko SteamGifts Annotator and Filter (dev)` 時實測。改 `@namespace` 沒有驗證過，當作會變成另一支，要手動移除重裝、重新輸入 token。
 - `@icon` 一律用腳本所在網站的 favicon；改 `@icon` 要 bump 版本才會更新圖示。
 - 加了新的 `@connect`，更新時會要使用者確認權限。
 - 「儲存」分頁要把「設定模式」切到「進階」才出現。

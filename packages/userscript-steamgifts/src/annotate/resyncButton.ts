@@ -1,6 +1,6 @@
 import { SheetApiError } from '@watchlist/sheet-api';
 
-import { createGlyphButton, StatusBubble } from './widgets';
+import { createGlyphButton, StatusBubble } from '../widgets';
 
 /**
  * Refetches the sheet and annotates the page again. Resolves to null when the heading matches
@@ -33,7 +33,7 @@ export class ResyncButton {
             if (error instanceof SheetApiError && error.code === 'not-found') {
                 this.bubble.show('Sheet 沒有這個遊戲，要新增請到 Steam 商店頁。', false);
             } else {
-                console.error('SteamGifts Annotator:', error);
+                console.error('SteamGifts Annotator and Filter:', error);
                 this.bubble.show(error instanceof Error ? error.message : String(error), true);
             }
         } finally {

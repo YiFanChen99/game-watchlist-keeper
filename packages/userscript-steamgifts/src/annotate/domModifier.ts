@@ -1,9 +1,12 @@
 import { createNameMatcher } from '@watchlist/core';
 
+import { listRowOf } from '../page/giveawayRows';
+import { writeWantLevel } from '../page/wantLevel';
 import { PriceButton } from './priceButton';
 import { findAppId, RefreshButton, type OnRefreshed } from './refreshButton';
 import { ResyncButton } from './resyncButton';
 import type { SheetData, SheetGame } from './types';
+import { wantLevelOf } from './wantLevel';
 
 /**
  * Format data from Google Sheet to display text.
@@ -171,6 +174,7 @@ export class HeaderModifier {
         const resync = this.resyncButtonFor(headerElement, annotation);
 
         const games = this.matchHeader(headerElement);
+        this.setRowWant(headerElement, games.length ? wantLevelOf(games) : null);
         if (!games.length) {
             annotation.replaceChildren(' (無) ', resync.button);
             return false;
@@ -191,6 +195,17 @@ export class HeaderModifier {
             resync.button,
         );
         return true;
+    }
+
+    /**
+     * Puts the want level on the list row, for the local filter to read.
+     * A giveaway page has no list row, so nothing is set there.
+     */
+    private setRowWant(headerElement: HTMLElement, level: number | null): void {
+        const row = listRowOf(headerElement);
+        if (row) {
+            writeWantLevel(row, level);
+        }
     }
 
     /** The header's ↻, its status put after `annotation`; undefined without an app id. */
