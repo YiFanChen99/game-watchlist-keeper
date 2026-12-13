@@ -19,6 +19,7 @@
 
 - **Web App 匿名部署 + token**，不用 `MYSELF` 部署：`MYSELF` 每次請求多約 6 秒，兩個帳號還要各自部署。
 - **userscript 依網站拆分**：工作電腦只需裝 SteamGifts 那支。SteamGifts 的 ↻ 只在安裝層併進標註腳本，邏輯層分開，`userscript-sheet` 才不用拉進標註程式碼。
+- **同一網站的不同意圖，在同一支 userscript 裡分功能資料夾，不拆成另一支**：SteamGifts 的篩選放在 `userscript-steamgifts` 的 `filter/`，跟 `annotate/` 互不 import，只共用 `page/`（selector 與寫在列上的期待度 `data-ekko-want`），由 `main.ts` 接起來；ESLint 的 `no-restricted-imports` 擋住反方向。否決拆成另一支：篩選要用標註比對出的期待度，拆開就得重抓 Sheet、重做比對，或跨腳本等對方寫好 DOM 再監看變化；還要多裝一支、多一份 dev build。只有一個網站用到，所以不抽成 library。
 - **兩個帳號共用同一張 Sheet**，不做帳號切換。
 - **AppID 從名稱欄的 HYPERLINK 讀**，不另外加欄。
 - **API 形狀**：整表傾印 + server 快取，再依需要加單列查詢 / 寫入。批次查詢沒有速度優勢：瓶頸是每次請求約 1 秒的固定開銷，不是回傳大小。

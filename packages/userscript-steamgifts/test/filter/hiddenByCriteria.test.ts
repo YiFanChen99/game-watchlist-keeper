@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/criteria';
-import { type GiveawayRow, isHiddenByCriteria } from '../../src/filter/hiddenByCriteria';
+import { isHiddenByCriteria } from '../../src/filter/hiddenByCriteria';
+import type { GiveawayRow } from '../../src/page/giveawayRows';
 
 const row: GiveawayRow = {
     entered: false,

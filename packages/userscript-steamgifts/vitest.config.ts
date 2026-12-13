@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     test: {
-        // The annotator works on SteamGifts pages.
+        // The script works on SteamGifts pages.
         environment: 'happy-dom',
         environmentOptions: {
             happyDOM: {

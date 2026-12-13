@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RegionModifier } from '../src/domModifier';
-import { giveawayPage, listPage } from './pages';
+import { RegionModifier } from '../../src/annotate/domModifier';
+import { giveawayPage, listPage } from '../pages';
 
-vi.mock('../src/tampermonkey', () => ({ withSheetApi: vi.fn(), fetchText: vi.fn() }));
+vi.mock('../../src/tampermonkey', () => ({ withSheetApi: vi.fn(), fetchText: vi.fn() }));
 
 const regionUrl = (code: string) => `https://www.steamgifts.com/giveaway/${code}/tacoma/region-restrictions`;
 

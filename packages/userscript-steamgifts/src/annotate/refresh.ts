@@ -7,7 +7,7 @@ import {
     type ValueChange,
 } from '@watchlist/game-record-writer';
 
-import { fetchText, itadApiKey, withSheetApi } from './tampermonkey';
+import { fetchText, itadApiKey, withSheetApi } from '../tampermonkey';
 
 export interface RefreshResult {
     /** The row's whole name cell, aliases included, as the dump's `B` has it. */

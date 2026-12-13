@@ -1,16 +1,8 @@
-import type { SheetGame } from '../types';
-
-/** The list row attribute that carries the want level from the annotation to the filter. */
-const wantLevelDataKey = 'ekkoWant';
-
 /**
- * The lowest numeric 購買/期待度 of the matched games, e.g. 2 for `W3/2` or `W2-已有`;
- * null when none is numeric, e.g. `W-No`.
+ * The list row attribute that carries the want level from the annotation to the filter:
+ * `annotate/` writes it and `readGiveawayRows` reads it for `filter/`, so neither imports the other.
  */
-export function wantLevelOf(games: SheetGame[]): number | null {
-    const levels = games.map(game => Number.parseInt(String(game.K), 10)).filter(level => Number.isInteger(level));
-    return levels.length ? Math.min(...levels) : null;
-}
+const wantLevelDataKey = 'ekkoWant';
 
 /** Writes the want level on a list row as `data-ekko-want`; removes it when there is no level. */
 export function writeWantLevel(row: HTMLElement, level: number | null): void {

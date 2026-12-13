@@ -1,11 +1,12 @@
 import { createNameMatcher } from '@watchlist/core';
 
-import { wantLevelOf, writeWantLevel } from './filter/wantLevel';
-import { listRowOf } from './giveawayRows';
+import { listRowOf } from '../page/giveawayRows';
+import { writeWantLevel } from '../page/wantLevel';
 import { PriceButton } from './priceButton';
 import { findAppId, RefreshButton, type OnRefreshed } from './refreshButton';
 import { ResyncButton } from './resyncButton';
 import type { SheetData, SheetGame } from './types';
+import { wantLevelOf } from './wantLevel';
 
 /**
  * Format data from Google Sheet to display text.

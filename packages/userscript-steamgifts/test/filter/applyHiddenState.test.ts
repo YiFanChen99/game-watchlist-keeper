@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/criteria';
-import { applyHiddenState, type GiveawayRowElement, hiddenAttribute, injectFilterStyle } from '../../src/filter/applyHiddenState';
-import type { GiveawayRow } from '../../src/filter/hiddenByCriteria';
+import { applyHiddenState, hiddenAttribute, injectFilterStyle } from '../../src/filter/applyHiddenState';
+import type { GiveawayRow, GiveawayRowElement } from '../../src/page/giveawayRows';
 
 const baseRow: GiveawayRow = {
     entered: false,

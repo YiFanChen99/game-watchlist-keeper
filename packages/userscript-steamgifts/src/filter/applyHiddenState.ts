@@ -1,11 +1,7 @@
-import { type GiveawayRow, isHiddenByCriteria } from './hiddenByCriteria';
-import type { FilterCriteria } from './criteria';
+import type { GiveawayRowElement } from '../page/giveawayRows';
 
-/** A giveaway row on the page, with the element that the filter hides. */
-export interface GiveawayRowElement {
-    element: HTMLElement;
-    row: GiveawayRow;
-}
+import type { FilterCriteria } from './criteria';
+import { isHiddenByCriteria } from './hiddenByCriteria';
 
 /** Set on a row the filter hides. The injected stylesheet turns it into `display: none`. */
 export const hiddenAttribute = 'data-ekko-hidden';

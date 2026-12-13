@@ -1,7 +1,7 @@
 import { Column, parseSheetDate } from '@watchlist/game-record-writer';
 import { SheetApiError, toDumpRow, type RowValues } from '@watchlist/sheet-api';
 
-import { withSheetApi } from './tampermonkey';
+import { withSheetApi } from '../tampermonkey';
 import type { SheetData } from './types';
 
 const updateDurationMs = 24 * 60 * 60 * 1000; // 24 hours
@@ -14,7 +14,7 @@ function saveData(data: SheetData): void {
 
 /** Fetch the sheet now, skipping the cache, and cache the result. */
 export async function fetchData(): Promise<SheetData> {
-    console.log('SteamGifts Annotator: fetchData starting ...');
+    console.log('SteamGifts Annotator and Filter: fetchData starting ...');
     const dump = await withSheetApi(api => api.fetchDump());
     const data: SheetData = { ...dump, time: Date.now() };
     saveData(data);

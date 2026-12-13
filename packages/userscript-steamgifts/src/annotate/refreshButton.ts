@@ -3,7 +3,7 @@ import { formatChange } from '@watchlist/game-record-writer';
 import { SheetApiError } from '@watchlist/sheet-api';
 
 import { refreshRow } from './refresh';
-import { createGlyphButton, StatusBubble } from './widgets';
+import { createGlyphButton, StatusBubble } from '../widgets';
 
 /** Called after a row was written, with its whole name cell and the date written as 更新日. */
 export type OnRefreshed = (name: string, updatedOn: Date) => void;
@@ -34,7 +34,7 @@ export class RefreshButton {
                 // Nothing was written: keep it shown, like a failure.
                 this.bubble.show('Sheet 沒有這個遊戲，要新增請到 Steam 商店頁。', true);
             } else {
-                console.error('SteamGifts Annotator:', error);
+                console.error('SteamGifts Annotator and Filter:', error);
                 this.bubble.show(error instanceof Error ? error.message : String(error), true);
             }
         } finally {

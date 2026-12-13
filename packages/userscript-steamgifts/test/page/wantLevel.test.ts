@@ -1,26 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readWantLevel, wantLevelOf, writeWantLevel } from '../../src/filter/wantLevel';
-import type { SheetGame } from '../../src/types';
-
-const today = new Date().toDateString();
-
-describe('wantLevelOf', () => {
-    const game = (K: SheetGame['K']): SheetGame => ({ B: 'Game', K, G: today });
-
-    it('takes the lowest numeric level of the matched games', () => {
-        expect(wantLevelOf([game(3), game(2)])).toBe(2);
-    });
-
-    it('reads the level of an owned game, e.g. 2 for `2-已有`', () => {
-        expect(wantLevelOf([game('2-已有')])).toBe(2);
-    });
-
-    it('is null when no matched game has a numeric level', () => {
-        expect(wantLevelOf([game('No')])).toBeNull();
-        expect(wantLevelOf([])).toBeNull();
-    });
-});
+import { readWantLevel, writeWantLevel } from '../../src/page/wantLevel';
 
 describe('the want level on a list row', () => {
     const row = () => document.createElement('div');

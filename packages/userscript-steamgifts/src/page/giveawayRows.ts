@@ -1,6 +1,20 @@
-import type { GiveawayRowElement } from './filter/applyHiddenState';
-import type { GiveawayRow } from './filter/hiddenByCriteria';
-import { readWantLevel } from './filter/wantLevel';
+import { readWantLevel } from './wantLevel';
+
+/** What a feature, e.g. the filter, reads about one giveaway row. */
+export interface GiveawayRow {
+    entered: boolean;
+    /** The giveaway requires a SteamGifts account level. */
+    levelRestricted: boolean;
+    regionRestricted: boolean;
+    /** The lowest wishlist level (期待度) among the matched sheet games; `null` when none matched. */
+    wantLevel: number | null;
+}
+
+/** A giveaway row on the page, with its element, e.g. the one the filter hides. */
+export interface GiveawayRowElement {
+    element: HTMLElement;
+    row: GiveawayRow;
+}
 
 /** The SteamGifts list row. This file is the only place that holds SteamGifts' list page selectors. */
 const rowSelector = '.giveaway__row-outer-wrap';

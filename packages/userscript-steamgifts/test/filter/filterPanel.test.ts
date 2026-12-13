@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/criteria';
 import { createFilterPanel } from '../../src/filter/filterPanel';
-import { listHeadingTitle } from '../../src/giveawayRows';
+import { listHeadingTitle } from '../../src/page/giveawayRows';
 import { listHeading } from '../pages';
 
 afterEach(() => {

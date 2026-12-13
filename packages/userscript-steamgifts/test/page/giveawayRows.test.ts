@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HeaderModifier, type OnResync } from '../src/domModifier';
-import { applyHiddenState, hiddenAttribute } from '../src/filter/applyHiddenState';
-import { defaultFilterCriteria, type FilterCriteria } from '../src/filter/criteria';
-import { readGiveawayRows } from '../src/giveawayRows';
-import type { OnRefreshed } from '../src/refreshButton';
-import type { SheetData, SheetGame } from '../src/types';
-import { giveawayPage, listPage } from './pages';
+import { HeaderModifier, type OnResync } from '../../src/annotate/domModifier';
+import { applyHiddenState, hiddenAttribute } from '../../src/filter/applyHiddenState';
+import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/criteria';
+import { readGiveawayRows } from '../../src/page/giveawayRows';
+import type { OnRefreshed } from '../../src/annotate/refreshButton';
+import type { SheetData, SheetGame } from '../../src/annotate/types';
+import { giveawayPage, listPage } from '../pages';
 
-vi.mock('../src/tampermonkey', () => ({
+vi.mock('../../src/tampermonkey', () => ({
     withSheetApi: vi.fn(),
     fetchText: vi.fn(),
 }));
 
-vi.mock('../src/refresh', () => ({ refreshRow: vi.fn() }));
+vi.mock('../../src/annotate/refresh', () => ({ refreshRow: vi.fn() }));
 
 const tacomaUrl = 'https://store.steampowered.com/app/343860/Tacoma/';
 const today = new Date().toDateString();

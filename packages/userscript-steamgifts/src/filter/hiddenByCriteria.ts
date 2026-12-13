@@ -1,14 +1,6 @@
-import type { FilterCriteria } from './criteria';
+import type { GiveawayRow } from '../page/giveawayRows';
 
-/** What the filter needs to know about one giveaway row. */
-export interface GiveawayRow {
-    entered: boolean;
-    /** The giveaway requires a SteamGifts account level. */
-    levelRestricted: boolean;
-    regionRestricted: boolean;
-    /** The lowest wishlist level (期待度) among the matched sheet games; `null` when none matched. */
-    wantLevel: number | null;
-}
+import type { FilterCriteria } from './criteria';
 
 /**
  * Whether the criteria hide the row.

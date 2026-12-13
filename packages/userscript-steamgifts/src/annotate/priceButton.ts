@@ -1,8 +1,8 @@
 import { formatHistoricalLow, formatPrice, lookupPrices, type Prices } from '@watchlist/price-lookup';
 import { SheetApiError } from '@watchlist/sheet-api';
 
-import { withSheetApi } from './tampermonkey';
-import { createGlyphButton, StatusBubble } from './widgets';
+import { withSheetApi } from '../tampermonkey';
+import { createGlyphButton, StatusBubble } from '../widgets';
 
 /** The app ids to look up, read on each click: a ⟲ or a refetch may change the heading's games. */
 export type MatchedAppIds = () => number[];
@@ -68,7 +68,7 @@ export class PriceButton {
                 // The cached dump still has a game the sheet no longer links.
                 this.bubble.show('Sheet 已經沒有這個遊戲了。', true);
             } else {
-                console.error('SteamGifts Annotator:', error);
+                console.error('SteamGifts Annotator and Filter:', error);
                 this.bubble.show(error instanceof Error ? error.message : String(error), true);
             }
         } finally {
