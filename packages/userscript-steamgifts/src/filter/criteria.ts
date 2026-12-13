@@ -7,7 +7,9 @@ export interface FilterCriteria {
     hideEntered: boolean;
     /** Hide giveaways whose wishlist level (期待度) is below this; `null` turns the condition off. */
     minimumWantLevel: number | null;
-    /** With `minimumWantLevel` set: keep giveaways that are not matched to the sheet. */
+    /** Hide giveaways whose wishlist level is above this; `null` turns the condition off. */
+    maximumWantLevel: number | null;
+    /** With `minimumWantLevel` or `maximumWantLevel` set: keep giveaways that are not matched to the sheet. */
     keepUnmatched: boolean;
     /** Hide giveaways that require a SteamGifts account level, e.g. `Level 2+`. */
     hideLevelRestricted: boolean;
@@ -18,6 +20,7 @@ export interface FilterCriteria {
 export const defaultFilterCriteria: FilterCriteria = {
     hideEntered: false,
     minimumWantLevel: null,
+    maximumWantLevel: null,
     keepUnmatched: true,
     hideLevelRestricted: false,
     hideRegionRestricted: false,
@@ -37,6 +40,7 @@ export function parseFilterCriteria(raw: unknown): FilterCriteria {
     return {
         hideEntered: flag(stored.hideEntered, defaultFilterCriteria.hideEntered),
         minimumWantLevel: level(stored.minimumWantLevel),
+        maximumWantLevel: level(stored.maximumWantLevel),
         keepUnmatched: flag(stored.keepUnmatched, defaultFilterCriteria.keepUnmatched),
         hideLevelRestricted: flag(stored.hideLevelRestricted, defaultFilterCriteria.hideLevelRestricted),
         hideRegionRestricted: flag(stored.hideRegionRestricted, defaultFilterCriteria.hideRegionRestricted),

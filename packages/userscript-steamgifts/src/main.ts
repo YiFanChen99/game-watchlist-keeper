@@ -3,7 +3,7 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 import { HeaderModifier, RegionModifier } from './domModifier';
 import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
 import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
-import { firstListRow, readGiveawayRows } from './giveawayRows';
+import { listHeadingTitle, readGiveawayRows } from './giveawayRows';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './sheetFetcher';
 import { loadFilterCriteria, saveFilterCriteria, scriptName } from './tampermonkey';
 
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
         injectFilterStyle();
         const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
         const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
-        filterPanel?.showCounts(shown, hidden);
+        filterPanel?.showHiddenCount(hidden);
         console.log(`SteamGifts Annotator: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
     };
 
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
             applyFilter();
         });
         filterPanel = panel;
-        panel.mountBefore(firstListRow(document));
+        panel.mountAfter(listHeadingTitle(document));
 
         const count = headerModifier.modifyGiveaways();
         console.log(`SteamGifts Annotator: \`giveaways\` ${count} headers modified`);

@@ -53,8 +53,27 @@ describe('isHiddenByCriteria', () => {
             expect(isHiddenByCriteria({ ...row, wantLevel: null }, settings, false)).toBe(true);
         });
 
-        it('ignores keepUnmatched when no minimum is set', () => {
+        it('ignores keepUnmatched when no bound is set', () => {
             expect(isHiddenByCriteria({ ...row, wantLevel: null }, criteria({ keepUnmatched: false }), false)).toBe(false);
+        });
+    });
+
+    describe('maximumWantLevel', () => {
+        it('hides a level above the maximum and keeps the maximum itself', () => {
+            expect(isHiddenByCriteria({ ...row, wantLevel: 4 }, criteria({ maximumWantLevel: 3 }), false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 3 }, criteria({ maximumWantLevel: 3 }), false)).toBe(false);
+        });
+
+        it('keeps an unmatched giveaway when keepUnmatched is on, and hides it when off', () => {
+            const unmatched = { ...row, wantLevel: null };
+            expect(isHiddenByCriteria(unmatched, criteria({ maximumWantLevel: 3, keepUnmatched: true }), false)).toBe(false);
+            expect(isHiddenByCriteria(unmatched, criteria({ maximumWantLevel: 3, keepUnmatched: false }), false)).toBe(true);
+        });
+
+        it('keeps only the range between both bounds', () => {
+            const settings = criteria({ minimumWantLevel: 2, maximumWantLevel: 3 });
+            const hiddenLevels = [1, 2, 3, 4, 5].filter(wantLevel => isHiddenByCriteria({ ...row, wantLevel }, settings, false));
+            expect(hiddenLevels).toEqual([1, 4, 5]);
         });
     });
 

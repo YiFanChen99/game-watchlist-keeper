@@ -2,17 +2,20 @@ import type { GiveawayRowElement } from './filter/applyHiddenState';
 import type { GiveawayRow } from './filter/hiddenByCriteria';
 import { readWantLevel } from './filter/wantLevel';
 
-/** The SteamGifts list row. The only place that holds SteamGifts' list-row selectors. */
+/** The SteamGifts list row. This file is the only place that holds SteamGifts' list page selectors. */
 const rowSelector = '.giveaway__row-outer-wrap';
+
+/** The list heading's title box, `Giveaways`; the heading's other boxes (e.g. the settings cog) follow it. */
+const headingTitleSelector = '.page__heading > .page__heading__breadcrumbs';
 
 /** The list row that `element` is in, or null when it is not in one (e.g. on a giveaway page). */
 export function listRowOf(element: Element): HTMLElement | null {
     return element.closest<HTMLElement>(rowSelector);
 }
 
-/** The first list row under `root`, or null when there is none. */
-export function firstListRow(root: ParentNode): HTMLElement | null {
-    return root.querySelector<HTMLElement>(rowSelector);
+/** The first list heading's title box under `root`, or null when there is none. */
+export function listHeadingTitle(root: ParentNode): HTMLElement | null {
+    return root.querySelector<HTMLElement>(headingTitleSelector);
 }
 
 /**

@@ -18,6 +18,14 @@ export interface Giveaway {
 const steamLink = (url: string | undefined) =>
     url ? `<a class="giveaway__icon" rel="nofollow noopener" target="_blank" href="${url}"><i class="fa fa-steam"></i></a>` : '';
 
+/** The heading above the list: its `Giveaways` title, then the settings cog. */
+export function listHeading(): string {
+    return `
+        <div class="page__heading">
+            <div class="page__heading__breadcrumbs"><a href="/">Giveaways</a></div><a href="/account/settings/giveaways"><i class="fa fa-cog"></i></a>
+        </div>`;
+}
+
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
     return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false }) => `

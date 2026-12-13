@@ -29,13 +29,13 @@ export function isHiddenByCriteria(row: GiveawayRow, criteria: FilterCriteria, h
     if (criteria.hideRegionRestricted && row.regionRestricted) {
         return true;
     }
-    if (criteria.minimumWantLevel !== null) {
-        if (row.wantLevel === null) {
-            return !criteria.keepUnmatched;
-        }
-        if (row.wantLevel < criteria.minimumWantLevel) {
-            return true;
-        }
+    const { minimumWantLevel, maximumWantLevel } = criteria;
+    if (minimumWantLevel === null && maximumWantLevel === null) {
+        return false;
     }
-    return false;
+    if (row.wantLevel === null) {
+        return !criteria.keepUnmatched;
+    }
+    return (minimumWantLevel !== null && row.wantLevel < minimumWantLevel)
+        || (maximumWantLevel !== null && row.wantLevel > maximumWantLevel);
 }

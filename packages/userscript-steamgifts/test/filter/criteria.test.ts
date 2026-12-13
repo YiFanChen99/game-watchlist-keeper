@@ -13,6 +13,7 @@ describe('parseFilterCriteria', () => {
         const parsed = parseFilterCriteria({
             hideEntered: true,
             minimumWantLevel: Number.NaN,
+            maximumWantLevel: 4,
             keepUnmatched: 'yes',
             hideLevelRestricted: true,
             hideRegionRestricted: 'no',
@@ -21,6 +22,7 @@ describe('parseFilterCriteria', () => {
         expect(parsed).toEqual({
             hideEntered: true,
             minimumWantLevel: null,
+            maximumWantLevel: 4,
             keepUnmatched: defaultFilterCriteria.keepUnmatched,
             hideLevelRestricted: true,
             hideRegionRestricted: defaultFilterCriteria.hideRegionRestricted,
