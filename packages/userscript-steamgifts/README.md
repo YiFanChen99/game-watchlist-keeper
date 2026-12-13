@@ -19,7 +19,7 @@
 ## Installation
 
 1. Install [Violentmonkey](https://addons.mozilla.org/en-us/firefox/addon/violentmonkey/) (Firefox) or [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) (Chrome) / [Tampermonkey](https://addons.opera.com/en/extensions/details/tampermonkey-beta/) (Opera).
-2. Open `https://yifanchen99.github.io/game-watchlist-keeper/steamgifts/Script.user.js` or click [here](https://yifanchen99.github.io/game-watchlist-keeper/steamgifts/Script.user.js)
+2. Open `https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/steamgifts/Script.user.js` or click [here](https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/steamgifts/Script.user.js)（從這個網址裝，Tampermonkey 的腳本圖示才會連到這個 repo；它記的是第一次安裝的網址，之後重裝、更新都不會換）
 3. Click `Install`.
 4. 到[設定頁](https://yifanchen99.github.io/game-watchlist-keeper/setup.html)輸入 Sheet API 的 token（Apps Script 專案設定裡的 `API_TOKEN`）和 IsThereAnyDeal 的 API key（最低off 用），一次存進每支已安裝的腳本。沒設定的話，第一次用到時會跳出輸入框；ITAD key 取消的話最低off 不更新，下次再問。
 
@@ -83,10 +83,10 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 
 推上 `dev` 分支後，會自動發佈一份測試用的腳本到：
 
-`https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts/Script.user.js`
+`https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/dev/steamgifts/Script.user.js`
 
 - 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
-- `@name` 是 `Ekko SteamGifts Annotator and Filter (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。
+- `@name` 是 `Ekko SteamGifts Annotator and Filter (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。`@namespace` 不是真的網址，所以另外用 `@homepageURL` 指向 `dev` 分支上的這個資料夾，Tampermonkey 的 🏠 才不會連到不存在的頁面。
 - `@version` 是 `3.6.0.MMDDTHHmm`（台北時間的建置時間，例如 `3.6.0.1211T1010`），只代表建置時間，不對應 commit。
 - `@match` 與正式版相同，測試時先停用正式版，否則兩支會同時在頁面上執行。
 - GM 儲存與正式版分開。設定頁的值會寫進**所有**已安裝的 userscript，包括正式版，所以 dev 版和正式版共用同一組 token。

@@ -70,6 +70,7 @@ export function taipeiStamp(date = new Date()) {
 /**
  * Development build metadata (`build --dev`), published from the `dev` branch.
  * Its own `@name` and `@namespace` keep it installed next to the production script.
+ * That `@namespace` is no real page, so `@homepageURL` points Tampermonkey's 🏠 at this package on `dev`.
  * `@version` is `<package version>.MMDDTHHmm` (Taipei time), so each build is readable and
  * usually newer than the last one, which lets Tampermonkey pick it up. The year is not in the
  * version, so a build made just after New Year can sort below one from December. Only dev
@@ -80,6 +81,7 @@ export const devMetadata = {
     ...metadata,
     name: `${metadata.name} (dev)`,
     namespace: `${metadata.namespace}/dev`,
+    homepageURL: 'https://github.com/YiFanChen99/game-watchlist-keeper/tree/dev/packages/userscript-steamgifts',
     version: `${pkg.version}.${taipeiStamp()}`,
     downloadURL: `${distBaseUrl}/dev/steamgifts/Script.user.js`,
 };
