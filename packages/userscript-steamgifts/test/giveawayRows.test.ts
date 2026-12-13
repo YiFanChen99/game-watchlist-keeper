@@ -110,7 +110,7 @@ describe('the filter on the list page', () => {
             [{ B: 'Tacoma', K: 3, G: today }],
         );
         // Gone Home is not matched to the sheet: kept by default, hidden when keepUnmatched is off.
-        expect(hiddenNames(criteria({ minimumWantLevel: 4 }))).toEqual(['Tacoma']);
-        expect(hiddenNames(criteria({ minimumWantLevel: 4, keepUnmatched: false }))).toEqual(['Tacoma', 'Gone Home']);
+        expect(hiddenNames(criteria({ wantLevel: 4 }))).toEqual(['Tacoma']);
+        expect(hiddenNames(criteria({ wantLevel: 4, keepUnmatched: false }))).toEqual(['Tacoma', 'Gone Home']);
     });
 });

@@ -12,8 +12,8 @@ describe('parseFilterCriteria', () => {
     it('keeps valid fields and replaces each wrong-typed field with its default', () => {
         const parsed = parseFilterCriteria({
             hideEntered: true,
-            minimumWantLevel: Number.NaN,
-            maximumWantLevel: 4,
+            wantLevel: Number.NaN,
+            wantLevelBound: 'below',
             keepUnmatched: 'yes',
             hideLevelRestricted: true,
             hideRegionRestricted: 'no',
@@ -21,11 +21,15 @@ describe('parseFilterCriteria', () => {
 
         expect(parsed).toEqual({
             hideEntered: true,
-            minimumWantLevel: null,
-            maximumWantLevel: 4,
+            wantLevel: null,
+            wantLevelBound: defaultFilterCriteria.wantLevelBound,
             keepUnmatched: defaultFilterCriteria.keepUnmatched,
             hideLevelRestricted: true,
             hideRegionRestricted: defaultFilterCriteria.hideRegionRestricted,
         });
+    });
+
+    it('keeps the atMost bound', () => {
+        expect(parseFilterCriteria({ wantLevel: 3, wantLevelBound: 'atMost' })).toMatchObject({ wantLevel: 3, wantLevelBound: 'atMost' });
     });
 });

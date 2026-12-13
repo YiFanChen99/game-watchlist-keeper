@@ -5,11 +5,11 @@
 export interface FilterCriteria {
     /** Hide giveaways already entered, which SteamGifts marks with `is-faded`. */
     hideEntered: boolean;
-    /** Hide giveaways whose wishlist level (期待度) is below this; `null` turns the condition off. */
-    minimumWantLevel: number | null;
-    /** Hide giveaways whose wishlist level is above this; `null` turns the condition off. */
-    maximumWantLevel: number | null;
-    /** With `minimumWantLevel` or `maximumWantLevel` set: keep giveaways that are not matched to the sheet. */
+    /** The wishlist level (期待度) that `wantLevelBound` keeps giveaways on one side of; `null` turns the condition off. */
+    wantLevel: number | null;
+    /** `atLeast` hides giveaways below `wantLevel`, `atMost` those above it. */
+    wantLevelBound: WantLevelBound;
+    /** With `wantLevel` set: keep giveaways that are not matched to the sheet. */
     keepUnmatched: boolean;
     /** Hide giveaways that require a SteamGifts account level, e.g. `Level 2+`. */
     hideLevelRestricted: boolean;
@@ -17,10 +17,12 @@ export interface FilterCriteria {
     hideRegionRestricted: boolean;
 }
 
+export type WantLevelBound = 'atLeast' | 'atMost';
+
 export const defaultFilterCriteria: FilterCriteria = {
     hideEntered: false,
-    minimumWantLevel: null,
-    maximumWantLevel: null,
+    wantLevel: null,
+    wantLevelBound: 'atLeast',
     keepUnmatched: true,
     hideLevelRestricted: false,
     hideRegionRestricted: false,
@@ -39,8 +41,8 @@ export function parseFilterCriteria(raw: unknown): FilterCriteria {
     const level = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
     return {
         hideEntered: flag(stored.hideEntered, defaultFilterCriteria.hideEntered),
-        minimumWantLevel: level(stored.minimumWantLevel),
-        maximumWantLevel: level(stored.maximumWantLevel),
+        wantLevel: level(stored.wantLevel),
+        wantLevelBound: stored.wantLevelBound === 'atMost' ? 'atMost' : 'atLeast',
         keepUnmatched: flag(stored.keepUnmatched, defaultFilterCriteria.keepUnmatched),
         hideLevelRestricted: flag(stored.hideLevelRestricted, defaultFilterCriteria.hideLevelRestricted),
         hideRegionRestricted: flag(stored.hideRegionRestricted, defaultFilterCriteria.hideRegionRestricted),

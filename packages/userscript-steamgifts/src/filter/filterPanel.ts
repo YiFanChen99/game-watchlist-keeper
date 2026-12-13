@@ -1,4 +1,4 @@
-import type { FilterCriteria } from './criteria';
+import type { FilterCriteria, WantLevelBound } from './criteria';
 
 /** The list filter's controls in the list heading, and the count of rows it hides. */
 export interface FilterPanel {
@@ -11,7 +11,7 @@ export interface FilterPanel {
     mountAfter(title: HTMLElement | null): void;
 }
 
-/** The wishlist levels (期待度) offered as the lower and upper bounds. */
+/** The wishlist levels (期待度) offered as the bound. */
 const wantLevels = [1, 2, 3, 4, 5];
 
 /**
@@ -44,8 +44,7 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     Object.assign(enteredLabel.style, { display: 'flex', alignItems: 'center', cursor: 'pointer' });
     enteredLabel.append(enteredBox, '隱藏已入');
 
-    const minimum = wantLevelControl('滿', '只留期待度在這以上的', criteria.minimumWantLevel);
-    const maximum = wantLevelControl('頂', '只留期待度在這以下的', criteria.maximumWantLevel);
+    const want = wantLevelControl(criteria.wantLevelBound, criteria.wantLevel);
 
     const countText = document.createElement('span');
 
@@ -53,16 +52,16 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
         criteria = {
             ...criteria,
             hideEntered: enteredBox.checked,
-            minimumWantLevel: levelOf(minimum.select),
-            maximumWantLevel: levelOf(maximum.select),
+            wantLevel: want.level.value === '' ? null : Number(want.level.value),
+            wantLevelBound: want.bound.value as WantLevelBound,
         };
         onChange(criteria);
     };
     enteredBox.addEventListener('change', notify);
-    minimum.select.addEventListener('change', notify);
-    maximum.select.addEventListener('change', notify);
+    want.bound.addEventListener('change', notify);
+    want.level.addEventListener('change', notify);
 
-    element.append(enteredLabel, minimum.label, maximum.label, countText);
+    element.append(enteredLabel, want.element, countText);
 
     return {
         element,
@@ -75,25 +74,31 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     };
 }
 
-/** A `<word> W<n>` pair, e.g. `滿 W3`; its empty option `—` turns the bound off. */
-function wantLevelControl(word: string, title: string, level: number | null): { label: HTMLLabelElement; select: HTMLSelectElement } {
-    const select = document.createElement('select');
-    Object.assign(select.style, controlStyle);
-    select.append(optionOf('', '—'));
+/**
+ * The want level bound as two selects, e.g. `滿` `W3` (W3 and above) or `頂` `W3` (W3 and below);
+ * the level's empty option `—` turns the condition off.
+ */
+function wantLevelControl(bound: WantLevelBound, level: number | null): {
+    element: HTMLElement; bound: HTMLSelectElement; level: HTMLSelectElement;
+} {
+    const boundSelect = document.createElement('select');
+    Object.assign(boundSelect.style, controlStyle);
+    boundSelect.title = '滿：只留期待度在這以上的；頂：只留期待度在這以下的';
+    boundSelect.append(optionOf('atLeast', '滿'), optionOf('atMost', '頂'));
+    boundSelect.value = bound;
+
+    const levelSelect = document.createElement('select');
+    Object.assign(levelSelect.style, controlStyle);
+    levelSelect.append(optionOf('', '—'));
     for (const wantLevel of wantLevels) {
-        select.append(optionOf(String(wantLevel), `W${wantLevel}`));
+        levelSelect.append(optionOf(String(wantLevel), `W${wantLevel}`));
     }
-    select.value = level === null ? '' : String(level);
+    levelSelect.value = level === null ? '' : String(level);
 
-    const label = document.createElement('label');
-    label.title = title;
-    Object.assign(label.style, { display: 'flex', alignItems: 'center', gap: '2px' });
-    label.append(word, select);
-    return { label, select };
-}
-
-function levelOf(select: HTMLSelectElement): number | null {
-    return select.value === '' ? null : Number(select.value);
+    const element = document.createElement('span');
+    Object.assign(element.style, { display: 'flex', alignItems: 'center', gap: '2px' });
+    element.append(boundSelect, levelSelect);
+    return { element, bound: boundSelect, level: levelSelect };
 }
 
 function optionOf(value: string, text: string): HTMLOptionElement {

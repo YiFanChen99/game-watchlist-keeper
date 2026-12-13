@@ -14,11 +14,11 @@ function mount(initial: FilterCriteria, onChange = vi.fn<(criteria: FilterCriter
     const panel = createFilterPanel(initial, onChange);
     document.body.append(panel.element);
     const checkbox = panel.element.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    const [minimum, maximum] = panel.element.querySelectorAll<HTMLSelectElement>('select');
-    if (!checkbox || !minimum || !maximum) {
+    const [bound, level] = panel.element.querySelectorAll<HTMLSelectElement>('select');
+    if (!checkbox || !bound || !level) {
         throw new Error('the panel has no checkbox or no two selects');
     }
-    return { panel, onChange, checkbox, minimum, maximum };
+    return { panel, onChange, checkbox, bound, level };
 }
 
 /** Picks `value` in `select` as the user would. */
@@ -28,19 +28,20 @@ function choose(select: HTMLSelectElement, value: string): void {
 }
 
 describe('createFilterPanel', () => {
-    it('labels its controls 隱藏已入, 滿 and 頂', () => {
-        const { panel, minimum } = mount(defaultFilterCriteria);
-        expect(panel.element.textContent).toMatch(/^隱藏已入滿.*頂/);
-        expect([...minimum.options].map(option => option.text)).toEqual(['—', 'W1', 'W2', 'W3', 'W4', 'W5']);
+    it('labels its controls 隱藏已入, 滿 or 頂, and one W1–W5', () => {
+        const { panel, bound, level } = mount(defaultFilterCriteria);
+        expect(panel.element.textContent).toMatch(/^隱藏已入/);
+        expect([...bound.options].map(option => option.text)).toEqual(['滿', '頂']);
+        expect([...level.options].map(option => option.text)).toEqual(['—', 'W1', 'W2', 'W3', 'W4', 'W5']);
     });
 
     it('shows the saved conditions', () => {
-        const { checkbox, minimum, maximum } = mount({
-            ...defaultFilterCriteria, hideEntered: true, minimumWantLevel: 2, maximumWantLevel: 4,
+        const { checkbox, bound, level } = mount({
+            ...defaultFilterCriteria, hideEntered: true, wantLevel: 2, wantLevelBound: 'atMost',
         });
         expect(checkbox.checked).toBe(true);
-        expect(minimum.value).toBe('2');
-        expect(maximum.value).toBe('4');
+        expect(bound.value).toBe('atMost');
+        expect(level.value).toBe('2');
     });
 
     it('reports the hide-entered change with the full criteria', () => {
@@ -53,25 +54,25 @@ describe('createFilterPanel', () => {
         expect(onChange).toHaveBeenCalledWith({ ...initial, hideEntered: true });
     });
 
-    it('reports the minimum want level, and none for the empty option', () => {
-        const { minimum, onChange } = mount(defaultFilterCriteria);
+    it('reports the want level, and none for the empty option', () => {
+        const { level, onChange } = mount(defaultFilterCriteria);
 
-        choose(minimum, '3');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, minimumWantLevel: 3 });
+        choose(level, '3');
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3 });
 
-        choose(minimum, '');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, minimumWantLevel: null });
+        choose(level, '');
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: null });
     });
 
-    it('reports the maximum want level beside the minimum', () => {
-        const { minimum, maximum, onChange } = mount(defaultFilterCriteria);
+    it('switches the same want level between 滿 and 頂', () => {
+        const { bound, level, onChange } = mount(defaultFilterCriteria);
 
-        choose(minimum, '2');
-        choose(maximum, '3');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, minimumWantLevel: 2, maximumWantLevel: 3 });
+        choose(level, '3');
+        choose(bound, 'atMost');
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3, wantLevelBound: 'atMost' });
 
-        choose(maximum, '');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, minimumWantLevel: 2, maximumWantLevel: null });
+        choose(bound, 'atLeast');
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3, wantLevelBound: 'atLeast' });
     });
 
     it('shows how many rows are hidden', () => {
