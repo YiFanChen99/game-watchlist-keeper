@@ -10,7 +10,11 @@
 
 import pkg from '../package.json' with { type: 'json' };
 
-const pagesBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/itad-mail';
+/**
+ * The same files as Pages, on the `dist` branch (see publish.yml). Installing and downloading from here
+ * lets Tampermonkey link the script to this repo; from github.io it links a nonexistent repo.
+ */
+const distBaseUrl = 'https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/itad-mail';
 
 /** Repeated keys (`match`, `connect`) are expressed as arrays. */
 export const metadata = {
@@ -34,7 +38,7 @@ export const metadata = {
     ],
     // Gmail's own favicon, where the script runs; this URL redirects to the current one.
     icon: 'https://mail.google.com/favicon.ico',
-    downloadURL: `${pagesBaseUrl}/Script.user.js`,
+    downloadURL: `${distBaseUrl}/Script.user.js`,
 };
 
 /**

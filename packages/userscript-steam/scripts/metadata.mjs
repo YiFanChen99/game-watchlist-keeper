@@ -10,7 +10,11 @@
 
 import pkg from '../package.json' with { type: 'json' };
 
-const pagesBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/steam';
+/**
+ * The same files as Pages, on the `dist` branch (see publish.yml). Installing and downloading from here
+ * lets Tampermonkey link the script to this repo; from github.io it links a nonexistent repo.
+ */
+const distBaseUrl = 'https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/steam';
 
 /** Repeated keys (`match`, `connect`) are expressed as arrays. */
 export const metadata = {
@@ -37,7 +41,7 @@ export const metadata = {
     ],
     // Steam's own favicon; this URL carries no build hash.
     icon: 'https://store.steampowered.com/favicon.ico',
-    downloadURL: `${pagesBaseUrl}/Script.user.js`,
+    downloadURL: `${distBaseUrl}/Script.user.js`,
 };
 
 /**
