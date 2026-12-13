@@ -12,6 +12,12 @@ import pkg from '../package.json' with { type: 'json' };
 
 const pagesBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/steamgifts';
 
+/**
+ * The same files as Pages, on the `dist` branch (see publish.yml). Downloading from here lets
+ * Tampermonkey link the script to this repo; from github.io it links a nonexistent repo.
+ */
+const distBaseUrl = 'https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist';
+
 /** Repeated keys (`match`, `connect`) are expressed as arrays. */
 export const metadata = {
     name: 'Ekko SteamGifts Annotator and Filter',
@@ -38,10 +44,9 @@ export const metadata = {
         'api.isthereanydeal.com',
     ],
     icon: `${pagesBaseUrl}/favicon.ico`,
-    downloadURL: `${pagesBaseUrl}/Script.user.js`,
+    downloadURL: `${distBaseUrl}/steamgifts/Script.user.js`,
 };
 
-const devBaseUrl = 'https://yifanchen99.github.io/game-watchlist-keeper/dev/steamgifts';
 
 /**
  * Build time as MMDDTHHmm in Taipei local time, e.g. 1211T1010 for 2026-12-11 10:10.
@@ -76,7 +81,7 @@ export const devMetadata = {
     name: `${metadata.name} (dev)`,
     namespace: `${metadata.namespace}/dev`,
     version: `${pkg.version}.${taipeiStamp()}`,
-    downloadURL: `${devBaseUrl}/Script.user.js`,
+    downloadURL: `${distBaseUrl}/dev/steamgifts/Script.user.js`,
 };
 
 /**

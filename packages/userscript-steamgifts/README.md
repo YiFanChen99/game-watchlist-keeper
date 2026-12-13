@@ -75,7 +75,7 @@ pnpm --filter @watchlist/userscript-steamgifts build   # 產出 dist/Script.user
 
 SteamGifts 擋 curl，存不到真的頁面，所以測試用的頁面是 `test/pages.ts` 手寫的，只保留腳本會讀的結構。
 
-`dist/` 不進版控。push 到 `main` 由 `.github/workflows/pages.yml` 發佈，push 到 `dev` 由 `pages-dev.yml` 發佈，兩者都呼叫 `publish.yml`，發佈到 GitHub Pages。版本號照根目錄的 `version-bump` skill 調整。
+`dist/` 不進版控。push 到 `main` 由 `.github/workflows/pages.yml` 發佈，push 到 `dev` 由 `pages-dev.yml` 發佈，兩者都呼叫 `publish.yml`，發佈到 GitHub Pages，再把同一份檔案推到 `dist` 分支。`@downloadURL` 指向 `dist` 分支的 raw 網址（`https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/steamgifts/Script.user.js`），Tampermonkey 才會把來源連到這個 repo；Pages 上的舊網址留給還沒更新過的安裝。版本號照根目錄的 `version-bump` skill 調整。
 
 metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省略 `@updateURL`，讓 Tampermonkey 直接用 `@downloadURL` 做更新檢查，所以不需要額外維護 `.meta.js`。
 
