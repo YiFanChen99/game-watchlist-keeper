@@ -83,7 +83,7 @@
 - 只有 AppID 時，`https://isthereanydeal.com/steam/app/<appid>/` 會轉到遊戲頁。
 
 ### Tampermonkey / 發佈
-- 靠 `@name` + `@namespace` 認腳本，改了要手動移除重裝、重新輸入 token。
+- 只改 `@name`（`@namespace`、`@downloadURL` 不變）時，自動更新會原地換掉已安裝的腳本，不會多裝一支，GM 儲存也還在：dev 版從 `Ekko SteamGifts Annotator (dev)` 改成 `Ekko SteamGifts Annotator and Filter (dev)` 時實測。改 `@namespace` 沒有驗證過，當作會變成另一支，要手動移除重裝、重新輸入 token。
 - `@icon` 一律用腳本所在網站的 favicon；改 `@icon` 要 bump 版本才會更新圖示。
 - 加了新的 `@connect`，更新時會要使用者確認權限。
 - 「儲存」分頁要把「設定模式」切到「進階」才出現。
