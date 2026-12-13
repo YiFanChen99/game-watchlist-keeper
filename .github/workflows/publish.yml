@@ -5,6 +5,10 @@ name: Publish Pages
 # A deploy replaces the whole site, so a deploy without the dev build drops the dev page.
 # The dev page is disposable, so a push to main is allowed to drop it.
 # main is always built, because a dev deploy must keep the production site.
+# The same site is also force-pushed as one parentless commit to the `dist` branch, so a script's
+# @downloadURL can be a raw.githubusercontent.com URL, from which Tampermonkey links the repo
+# (it links a github.io URL to the nonexistent <user>/<user>.github.io repo). Pages still serves
+# the old URLs that installed scripts check, and setup.html.
 on:
   workflow_call:
     inputs:
@@ -14,7 +18,8 @@ on:
         default: false
 
 permissions:
-  contents: read
+  # write: to push the dist branch.
+  contents: write
   pages: write
   id-token: write
 
@@ -66,3 +71,17 @@ jobs:
           path: main/_site
       - id: deployment
         uses: actions/deploy-pages@v5
+      # After the Pages deploy, so a failed push never holds it back. A temporary index keeps the
+      # main checkout untouched; the checkout's credentials push to origin.
+      - name: Push the site to the dist branch
+        working-directory: main
+        env:
+          GIT_INDEX_FILE: ${{ runner.temp }}/dist-index
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git --work-tree=_site add -A -f .
+          commit=$(git commit-tree "$(git write-tree)" -m "Publish ${{ github.ref_name }} ${{ github.sha }}")
+          git push -f origin "$commit:refs/heads/dist"
