@@ -48,10 +48,15 @@ if (devRepo) {
     await cp(devFile, new URL('dev/steamgifts/Script.user.js', siteDir));
 }
 
+/**
+ * Install links point at the same files on the dist branch (see publish.yml): Tampermonkey links an
+ * installed script to its first install URL's repo, and from github.io it links a nonexistent one.
+ */
+const distBaseUrl = 'https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist';
 const links = [
-    ...sites.map(site => `    <li><a href="${site}/Script.user.js">${site}</a></li>`),
+    ...sites.map(site => `    <li><a href="${distBaseUrl}/${site}/Script.user.js">${site}</a></li>`),
     // Listed only when the dev build was copied above, so the link never points at a missing file.
-    ...(devRepo ? ['    <li><a href="dev/steamgifts/Script.user.js">steamgifts (dev)</a></li>'] : []),
+    ...(devRepo ? [`    <li><a href="${distBaseUrl}/dev/steamgifts/Script.user.js">steamgifts (dev)</a></li>`] : []),
 ].join('\n');
 await writeFile(new URL('index.html', siteDir), `<!doctype html>
 <html lang="zh-Hant">
