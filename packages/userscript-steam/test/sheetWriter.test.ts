@@ -182,12 +182,12 @@ describe('startSheetWriter', () => {
         expect(status()).toBeNull();
     });
 
-    it('offers ↻ 更新 when the sheet has the app id', async () => {
+    it('offers ⭳ 更新 when the sheet has the app id', async () => {
         rowExists();
 
         await start();
 
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
         expect(status()).toBeNull();
     });
 
@@ -229,7 +229,7 @@ describe('update', () => {
         await settle();
 
         expect(api.updateRow).toHaveBeenCalledWith(appId, expect.objectContaining({ [Column.originalPrice]: 499 }));
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
         const lines = status()?.split('\n');
         expect(lines?.slice(0, 3)).toEqual(['已更新。', '原價 459 → 499（+40）', '特 英 → 簡']);
         expect(lines?.[3]).toMatch(/^備註 中位1H，3rd\.高2H。 → 中位\d+H，PR\d+ \d+H。$/);
@@ -345,7 +345,7 @@ describe('update', () => {
         await settle();
 
         expect(api.appendRow).toHaveBeenCalledWith(appId, expect.objectContaining({ [Column.mode]: '多人' }));
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
     });
 
     it('shows 重試 and keeps the error until clicked, then retries the update', async () => {
@@ -369,7 +369,7 @@ describe('update', () => {
 
         expect(api.updateRow).toHaveBeenCalledTimes(2);
         expect(api.appendRow).not.toHaveBeenCalled();
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
         expect(status()).toMatch(/^已更新。/);
     });
 });
@@ -397,7 +397,7 @@ describe('add', () => {
             [Column.lowestOff]: 0,
             [Column.wantLevel]: '?',
         }));
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
         expect(status()).toBe('已新增。\n沒有 ITAD 的 API key，也沒有 SteamDB 區塊，最低off 寫 0。');
         vi.advanceTimersByTime(messageLifetimeMs);
         expect(status()).toBeNull();
@@ -473,7 +473,7 @@ describe('add', () => {
         expect(api.updateRow).toHaveBeenCalledTimes(1);
     });
 
-    it('switches to ↻ 更新 when the sheet already has the game', async () => {
+    it('switches to ⭳ 更新 when the sheet already has the game', async () => {
         vi.useFakeTimers();
         await start();
         api.appendRow.mockRejectedValueOnce(new SheetApiError('duplicate'));
@@ -481,7 +481,7 @@ describe('add', () => {
         sheetButton().click();
         await settle();
 
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
         expect(status()).toBe('Sheet 已經有這個遊戲，請改用更新。');
         vi.advanceTimersByTime(messageLifetimeMs);
         expect(status()).toBeNull();
@@ -523,7 +523,7 @@ describe('add', () => {
         await settle();
 
         expect(api.appendRow).toHaveBeenCalledTimes(1);
-        expect(sheetButton().textContent).toBe('↻ 更新');
+        expect(sheetButton().textContent).toBe('⭳ 更新');
     });
 });
 

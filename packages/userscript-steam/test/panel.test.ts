@@ -46,7 +46,7 @@ describe('Panel', () => {
         });
         panel.setState({ kind: 'busy', label: '更新中…' });
 
-        expect(shown).toEqual([['＋ 新增', false], ['↻ 更新', false], ['重試', false]]);
+        expect(shown).toEqual([['＋ 新增', false], ['⭳ 更新', false], ['重試', false]]);
         expect(sheetButton().textContent).toBe('更新中…');
         expect(sheetButton().disabled).toBe(true);
     });

@@ -8,9 +8,9 @@ import { createGlyphButton, StatusBubble } from '../widgets';
 /** Called after a row was written, with its whole name cell and the date written as 更新日. */
 export type OnRefreshed = (name: string, updatedOn: Date) => void;
 
-/** A ↻ button plus its status bubble, for one giveaway heading; the caller places both. */
+/** A ⭳ button plus its status bubble, for one giveaway heading; the caller places both. */
 export class RefreshButton {
-    readonly button = createGlyphButton('↻', '用 Steam 的資料刷新 Sheet 的這一列');
+    readonly button = createGlyphButton('⭳', '用 Steam 的資料刷新 Sheet 的這一列');
     private readonly bubble = new StatusBubble();
     readonly status = this.bubble.element;
 
@@ -39,7 +39,7 @@ export class RefreshButton {
             }
         } finally {
             this.button.disabled = false;
-            this.button.textContent = '↻';
+            this.button.textContent = '⭳';
         }
     }
 }

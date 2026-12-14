@@ -8,7 +8,7 @@ export type PanelState =
 const labels: Record<PanelState['kind'], string> = {
     checking: '查詢 Sheet…',
     add: '＋ 新增',
-    update: '↻ 更新',
+    update: '⭳ 更新',
     busy: '',
     error: '重試',
 };

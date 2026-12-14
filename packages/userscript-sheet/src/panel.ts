@@ -1,4 +1,4 @@
-const label = '↻';
+const label = '⭳';
 
 /** How long a message stays unless it reports a failure, which stays until clicked (as in userscript-steam). */
 const messageLifetimeMs = 60_000;

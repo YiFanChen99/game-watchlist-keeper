@@ -14,11 +14,11 @@
 
 列表頁也會藏起另一支 userscript SteamGifts Helper 加在標題列、用不到的 `Toggle Entered Rows` 按鈕（它沒有關掉的設定）。
 
-標了更新年份的遊戲，年份旁另外有一個 ↻，按下去用 Steam 的最新資料刷新 Sheet 裡這款遊戲的那一列。
+標了更新年份的遊戲，年份旁另外有一個 ⭳，按下去用 Steam 的最新資料刷新 Sheet 裡這款遊戲的那一列。
 
 遊戲先用 Steam 連結的 AppID 對 Sheet 名稱欄 HYPERLINK 的 AppID，對不到才比名稱，所以中英文名稱不同也對得到。Sheet 裡對不到的遊戲標成 `(無)`。
 
-每個標註最後（例如 `(W4) (Y19↻) ⟲`、`(無) ⟲`）有一個 ⟲：在 Sheet 改了這款遊戲（例如期待度）或補上它之後按一下，只重新讀這款遊戲，不用等快取過期。
+每個標註最後（例如 `(W4) (Y19⭳) ⟲`、`(無) ⟲`）有一個 ⟲：在 Sheet 改了這款遊戲（例如期待度）或補上它之後按一下，只重新讀這款遊戲，不用等快取過期。
 
 ## Installation
 
@@ -39,9 +39,9 @@
 
 **🔍 查價**：對到的遊戲有 AppID、且購買/期待度是 4 或 5 時，期待度的括號裡有一個線條放大鏡（跟標註同色，不是彩色 emoji），例如 `(W4🔍)`。按下去才用 web app 的單列查詢，以 AppID 讀 Sheet 的 目標價 與最低$，在旁邊顯示 `$50, 史$90`（`$` 是想要的價格，`史$` 是史低價，跟 `userscript-itad-mail` 的順序相同；對到多款時只查 4 或 5 的那幾款，用 ` / ` 隔開），1 分鐘後或點一下就消失；錯誤訊息保留到點掉為止。價格來自 `@watchlist/price-lookup`，四捨五入成整數，空白的格子顯示 `-`，過時的史低價（最低off 有 `!`）顯示成 `史$!90`。
 
-**↻ 刷新**：標註裡有年份（`(Y19)`，或從沒更新過的 `(Y-)`）、遊戲的 Steam 連結有 AppID（組合包的 `sub/` 連結沒有）時，↻ 放在年份的括號裡，例如 `(W4) (Y19↻)`。按下去會抓 Steam 商店頁與評論，照 `@watchlist/game-record-writer` 的規則（`COLUMNS.md`）寫回 Sheet 的那一列，結果顯示在按鈕旁：
+**⭳ 刷新**：標註裡有年份（`(Y19)`，或從沒更新過的 `(Y-)`）、遊戲的 Steam 連結有 AppID（組合包的 `sub/` 連結沒有）時，⭳ 放在年份的括號裡，例如 `(W4) (Y19⭳)`。按下去會抓 Steam 商店頁與評論，照 `@watchlist/game-record-writer` 的規則（`COLUMNS.md`）寫回 Sheet 的那一列，結果顯示在按鈕旁：
 
-- 成功：`已更新。` 加上變動（例如 `原價 400 → 408（+8）`），1 分鐘後或點一下就消失。標註與 localStorage 的 `ekkoGames` 會跟著改成今天更新，不重抓整張表，所以年份和 ↻ 一起消失。
+- 成功：`已更新。` 加上變動（例如 `原價 400 → 408（+8）`），1 分鐘後或點一下就消失。標註與 localStorage 的 `ekkoGames` 會跟著改成今天更新，不重抓整張表，所以年份和 ⭳ 一起消失。
 - Sheet 沒有這款遊戲：只提示，不新增（新增在 Steam 商店頁用 `userscript-steam` 做）。這個訊息和錯誤訊息都保留到點掉為止。
 - 最低off 取自 ITAD（SteamGifts 上沒有 SteamDB 區塊）。ITAD 拿不到時（沒有 key、失敗、沒收錄，或收錄了但沒有 Steam TW 的價格紀錄）不會更新，舊值是數字時改成 `!<舊值>`，表示可能過時，並在結果裡說明原因；ITAD 有回應但最低off 加上 `!` 時，結果裡也會說明是哪幾條（規則見 `game-record-writer` 的 COLUMNS.md「最低off」）。
 
@@ -60,7 +60,7 @@
 - `滿` / `頂` + `W1`–`W5`：`滿 W3` 只留期待度 W3 以上的，`頂 W3` 只留 W3 以下的；`—` 不篩。期待度取對到的遊戲中最低的數字，例如 `W3/2` 算 2、`W4-已有` 算 4。對不到 Sheet 的 `(無)` 照樣顯示。
 - `已篩 N 筆`：這一頁被隱藏的列數。
 
-條件存在 Tampermonkey 的 `filterCriteria`，換頁、重新整理後還在。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、↻ 改了期待度後會重新篩選。
+條件存在 Tampermonkey 的 `filterCriteria`，換頁、重新整理後還在。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、⭳ 改了期待度後會重新篩選。
 
 **快速參加**：列表頁每一列 SteamGifts 自己的按鈕組（≡ 說明、⊕ 參加、⊖ 退出）從列的最右邊移到 `N hours remaining` 那一格後面，靠近遊戲名稱。有說明的抽獎，SteamGifts 會把 ⊕ 鎖成灰色、先展開說明才能按；這裡用樣式解開，直接按 ⊕ 就參加，說明想看再按 ≡。參加、退出、點數更新都是 SteamGifts 原本的行為。
 
@@ -108,10 +108,10 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 `src/main.ts` 是進入點，依網址判斷是列表頁（`/giveaways/search`）或單一頁（`/giveaway/`），再呼叫對應的 modifier。
 
-一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先改快速參加、標註、再篩選；⟲、↻ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
+一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先改快速參加、標註、再篩選；⟲、⭳ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
 
 - `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 讀出每一列的 `GiveawayRow`，各功能共用的列表頁 selector 都放這裡（只有一個功能用到的，例如快速參加的按鈕組，放在那個功能裡）；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕（目前只有 SteamGifts Helper 的 `Toggle Entered Rows`），在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
-- `src/annotate/`：標註（期待度、年份、🔍、↻、⟲、區域數量）。
+- `src/annotate/`：標註（期待度、年份、🔍、⭳、⟲、區域數量）。
 - `src/filter/`：篩選（條件、隱藏、面板、存取 `filterCriteria`）。
 - `src/quickEntry/`：快速參加（解鎖 ⊕、把按鈕組移到剩餘時間後面）。跟 `hideOtherScriptsButtons` 一樣在抓 Sheet 之前執行。
 - 根目錄的 `tampermonkey.ts`、`widgets.ts`：各功能共用的基礎設施。
@@ -120,7 +120,7 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 - `fetchText` / `postText`：用 `GM_xmlhttpRequest` 實作，注入給 library。
 - `withSheetApi()`：web app 需要 token。第一次使用時跳出輸入框，存進 Tampermonkey 的 `sheetApiToken`；token 被拒絕時會清掉並再問一次。
-- `itadApiKey`：ITAD 的 API key，第一次按 ↻ 時跳出輸入框，存進 `itadApiKey`；ITAD 拒絕時清掉，下次再問。
+- `itadApiKey`：ITAD 的 API key，第一次按 ⭳ 時跳出輸入框，存進 `itadApiKey`；ITAD 拒絕時清掉，下次再問。
 
 #### `src/annotate/sheetFetcher.ts` — 取資料
 
@@ -137,12 +137,12 @@ sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程�
 
 把 sheet 資料對應到畫面上的遊戲，並將結果附加上去。
 
-- 標題：先用 AppID、再用名稱比對（`matchHeader`），補上 期待度 與 更新時間（如果太久）。標註放在 `.ekko-annotation` 裡，再跑一次會整段換掉；有年份時在括號裡放 ↻，對不到遊戲時標 `(無)`；⟲ 放在標註最後（同一個標題的按鈕會重用，執行中的狀態不會被重畫打斷）。`useSheetData()` 換成重抓的表。
+- 標題：先用 AppID、再用名稱比對（`matchHeader`），補上 期待度 與 更新時間（如果太久）。標註放在 `.ekko-annotation` 裡，再跑一次會整段換掉；有年份時在括號裡放 ⭳，對不到遊戲時標 `(無)`；⟲ 放在標註最後（同一個標題的按鈕會重用，執行中的狀態不會被重畫打斷）。`useSheetData()` 換成重抓的表。
 - 區域限制：（與 sheet 無關）另外抓取各遊戲的區域限制頁面取得數量後標示，並快取結果。
 
-#### `src/annotate/refreshButton.ts`、`src/annotate/refresh.ts` — ↻ 刷新
+#### `src/annotate/refreshButton.ts`、`src/annotate/refresh.ts` — ⭳ 刷新
 
-- `RefreshButton`：↻ 按鈕與狀態訊息，由 `HeaderModifier` 放進標註。狀態訊息放在標註後面，所以 ↻ 消失後訊息還在。
+- `RefreshButton`：⭳ 按鈕與狀態訊息，由 `HeaderModifier` 放進標註。狀態訊息放在標註後面，所以 ⭳ 消失後訊息還在。
 - `findAppId()`：從標題區塊的 Steam 連結取 AppID。
 - `refreshRow()`：呼叫 `@watchlist/game-record-writer` 的 `refreshGame`。讀舊值時順便讀名稱欄，交給 `markUpdated()` 找快取裡的那一筆。
 
@@ -150,7 +150,7 @@ sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程�
 
 - `ResyncButton`：⟲ 按鈕與狀態訊息。要抓哪一列由 `HeaderModifier.resyncAppId` 決定；重抓與重新標註由 `src/main.ts` 的 `onResync` 做（有 AppID 用 `refetchGame()`，沒有用 `fetchData()`；不論成敗都再 `useSheetData()` → 重跑 modify）。
 
-`src/widgets.ts` 是 ↻ 和 ⟲ 共用的按鈕樣式與狀態訊息框（`StatusBubble`）。
+`src/widgets.ts` 是 ⭳ 和 ⟲ 共用的按鈕樣式與狀態訊息框（`StatusBubble`）。
 
 #### `src/filter/` — 篩選
 

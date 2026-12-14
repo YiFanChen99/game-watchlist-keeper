@@ -1,7 +1,7 @@
 /** How long a message stays unless it reports a failure, which stays until clicked (as in userscript-steam). */
 const messageLifetimeMs = 60_000;
 
-/** A bare glyph button inside an annotation's parentheses, e.g. `(Y19↻)`. */
+/** A bare glyph button inside an annotation's parentheses, e.g. `(Y19⭳)`. */
 export function createGlyphButton(glyph: string, title: string): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';

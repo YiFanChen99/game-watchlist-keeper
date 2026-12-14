@@ -109,25 +109,25 @@ describe('HeaderModifier year mark and buttons', () => {
         return annotationText('Tacoma');
     };
 
-    it('marks an update more than 3 years ago, or none, with a ↻ inside', () => {
-        expect(annotateTacoma({ G: longAgo })).toBe(' (W3) (Y19↻) ⟲');
-        expect(annotateTacoma({ G: '' })).toBe(' (W3) (Y-↻) ⟲');
+    it('marks an update more than 3 years ago, or none, with a ⭳ inside', () => {
+        expect(annotateTacoma({ G: longAgo })).toBe(' (W3) (Y19⭳) ⟲');
+        expect(annotateTacoma({ G: '' })).toBe(' (W3) (Y-⭳) ⟲');
         expect(annotateTacoma({ G: today })).toBe(' (W3) ⟲');
     });
 
-    it('leaves the ↻ out for a bundle, which has no app id', () => {
+    it('leaves the ⭳ out for a bundle, which has no app id', () => {
         expect(annotateTacoma({ G: longAgo }, bundleUrl)).toBe(' (W3) (Y19) ⟲');
     });
 
-    it('gives a want level of 4 or 5 a magnifier, and a ↻ like any other', () => {
-        expect(annotateTacoma({ K: 4, G: longAgo })).toBe(' (W4) (Y19↻) ⟲');
+    it('gives a want level of 4 or 5 a magnifier, and a ⭳ like any other', () => {
+        expect(annotateTacoma({ K: 4, G: longAgo })).toBe(' (W4) (Y19⭳) ⟲');
         expect(document.querySelector('.ekko-annotation button svg')).not.toBeNull();
-        expect(annotateTacoma({ K: 3, G: longAgo })).toBe(' (W3) (Y19↻) ⟲');
+        expect(annotateTacoma({ K: 3, G: longAgo })).toBe(' (W3) (Y19⭳) ⟲');
         expect(document.querySelector('.ekko-annotation button svg')).toBeNull();
     });
 });
 
-describe('HeaderModifier ↻', () => {
+describe('HeaderModifier ⭳', () => {
     beforeEach(() => {
         document.body.innerHTML = listPage([{ name: 'Tacoma', steamUrl: tacomaUrl }]);
         modifierFor([{ B: 'Tacoma', K: 3, G: longAgo, appId: 343860 }]).modifyGiveaways();
@@ -139,7 +139,7 @@ describe('HeaderModifier ↻', () => {
             changes: [{ column: Column.originalPrice, oldValue: 459, newValue: 499, delta: 40 }],
             notes: ['ITAD 沒有這個遊戲，也沒有 SteamDB 區塊，最低off 沒有更新。'],
         });
-        buttonOf('Tacoma', '↻')?.click();
+        buttonOf('Tacoma', '⭳')?.click();
         await vi.waitFor(() => {
             expect(shownMessages()).toEqual([`已更新。\n${Column.originalPrice} 459 → 499（+40）\nITAD 沒有這個遊戲，也沒有 SteamDB 區塊，最低off 沒有更新。`]);
         });
@@ -149,7 +149,7 @@ describe('HeaderModifier ↻', () => {
 
     it('only tells when the sheet has no row for it', async () => {
         vi.mocked(refreshRow).mockRejectedValue(new SheetApiError('not-found', 'no row'));
-        buttonOf('Tacoma', '↻')?.click();
+        buttonOf('Tacoma', '⭳')?.click();
         await vi.waitFor(() => {
             expect(shownMessages()).toEqual(['Sheet 沒有這個遊戲，要新增請到 Steam 商店頁。']);
         });

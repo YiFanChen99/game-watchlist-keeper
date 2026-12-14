@@ -144,16 +144,16 @@ export class HeaderModifier {
      * Match the header with sheet data, see `matchHeader`, and modify DOM.
      * Running it again replaces the annotation, e.g. after a refresh changed the update date.
      *
-     * A year mark gets a ↻ inside it, e.g. `(W4) (Y19↻)`, when the giveaway's Steam link has an
+     * A year mark gets a ⭳ inside it, e.g. `(W4) (Y19⭳)`, when the giveaway's Steam link has an
      * app id (a bundle's `sub/` link has none) and no matched game has 購買/期待度 4 or 5. The
-     * refresh drops the mark, and the ↻ with it.
+     * refresh drops the mark, and the ⭳ with it.
      *
      * The want level gets a line magnifier inside it, e.g. `(W4🔍)`, when a matched game with an app id
      * has 購買/期待度 4 or 5: it shows those games' 目標價 and 最低$ from the sheet, e.g. `$50, 史$90`.
      *
      * A header matching no game gets `(無)` instead.
      *
-     * Every annotation ends with a ⟲, e.g. `(W4) (Y19↻) ⟲` or `(無) ⟲`: it reads the game from the sheet
+     * Every annotation ends with a ⟲, e.g. `(W4) (Y19⭳) ⟲` or `(無) ⟲`: it reads the game from the sheet
      * again (see `resyncAppId`) and runs the match again, for a game just added or edited in the sheet by hand.
      * @returns Whether a game matched
      */
@@ -208,7 +208,7 @@ export class HeaderModifier {
         }
     }
 
-    /** The header's ↻, its status put after `annotation`; undefined without an app id. */
+    /** The header's ⭳, its status put after `annotation`; undefined without an app id. */
     private refreshButtonFor(headerElement: HTMLElement, annotation: HTMLElement): RefreshButton | undefined {
         let refresh = this.refreshButtons.get(headerElement);
         if (!refresh) {

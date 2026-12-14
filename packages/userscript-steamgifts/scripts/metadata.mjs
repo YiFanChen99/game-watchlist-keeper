@@ -37,7 +37,7 @@ export const metadata = {
         // Apps Script web apps 302-redirect /exec responses here.
         'script.googleusercontent.com',
         'www.steamgifts.com',
-        // ↻ refreshes a row from the store page and its reviews,
+        // ⭳ refreshes a row from the store page and its reviews,
         'store.steampowered.com',
         'api.steampowered.com',
         // and 最低off from ITAD's lowest price.

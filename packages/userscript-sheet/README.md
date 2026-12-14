@@ -1,20 +1,20 @@
 # Ekko Sheet Row Updater
 
-在 Google Sheet 上直接刷新選取的那一列遊戲：用 Steam 的最新資料更新那一列，規則和 SteamGifts 的 ↻ 相同。
+在 Google Sheet 上直接刷新選取的那一列遊戲：用 Steam 的最新資料更新那一列，規則和 SteamGifts 的 ⭳ 相同。
 
-用途是備援：`userscript-steam` 要先打開那款遊戲的商店頁，`userscript-steamgifts` 的 ↻ 要剛好有人在送那款遊戲，兩者都用不上時，就在 Sheet 上刷新。
+用途是備援：`userscript-steam` 要先打開那款遊戲的商店頁，`userscript-steamgifts` 的 ⭳ 要剛好有人在送那款遊戲，兩者都用不上時，就在 Sheet 上刷新。
 
 ## Installation
 
 1. 安裝 [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)。
 2. 打開 <https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/sheet/Script.user.js>，按 `Install`。
-3. 到[設定頁](https://yifanchen99.github.io/game-watchlist-keeper/setup.html)輸入 Sheet API 的 token（Apps Script 專案設定裡的 `API_TOKEN`）和 IsThereAnyDeal 的 API key（最低off 用），一次存進每支已安裝的腳本；沒設定的話，第一次按 ↻ 時會跳出輸入框，ITAD key 取消的話最低off 不更新，下次再問。第一次按 ↻ 時允許連線到 `store.steampowered.com`、`api.isthereanydeal.com`。
+3. 到[設定頁](https://yifanchen99.github.io/game-watchlist-keeper/setup.html)輸入 Sheet API 的 token（Apps Script 專案設定裡的 `API_TOKEN`）和 IsThereAnyDeal 的 API key（最低off 用），一次存進每支已安裝的腳本；沒設定的話，第一次按 ⭳ 時會跳出輸入框，ITAD key 取消的話最低off 不更新，下次再問。第一次按 ⭳ 時允許連線到 `store.steampowered.com`、`api.isthereanydeal.com`。
 
 需要 web app 支援用列號讀單列（`action=row&row=`）；舊版 web app 會回「bad app id」。
 
 ## Usage
 
-在遊戲清單的工作表上選取遊戲那一列的任一格，按左下角（列號上方、工作表分頁上面）的 ↻。完成後右邊的訊息框顯示「已更新第 N 列 名稱。」和變動（例如「原價 459 → 499（+40）」），1 分鐘後消失；失敗或拒絕的訊息保留到點掉。
+在遊戲清單的工作表上選取遊戲那一列的任一格，按左下角（列號上方、工作表分頁上面）的 ⭳。完成後右邊的訊息框顯示「已更新第 N 列 名稱。」和變動（例如「原價 459 → 499（+40）」），1 分鐘後消失；失敗或拒絕的訊息保留到點掉。
 
 流程：
 
