@@ -1,4 +1,4 @@
-# Ekko SteamGifts Annotator and Filter
+# Ekko SteamGifts Helper
 
 ## Features
 
@@ -88,7 +88,7 @@ metadata block 的唯一來源是 `scripts/metadata.mjs`，build 時產生。省
 `https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/dev/steamgifts/Script.user.js`
 
 - 安裝：在 Tampermonkey 從這個網址安裝一次，之後每次推上 `dev` 都會自動更新。
-- `@name` 是 `Ekko SteamGifts Annotator and Filter (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。`@namespace` 不是真的網址，所以另外用 `@homepageURL` 指向 `dev` 分支上的這個資料夾，Tampermonkey 的 🏠 才不會連到不存在的頁面。
+- `@name` 是 `Ekko SteamGifts Helper (dev)`，`@namespace` 多一個 `/dev`，與正式版並存，不會互相覆蓋。`@namespace` 不是真的網址，所以另外用 `@homepageURL` 指向 `dev` 分支上的這個資料夾，Tampermonkey 的 🏠 才不會連到不存在的頁面。
 - `@version` 是 `3.6.0.MMDDTHHmm`（台北時間的建置時間，例如 `3.6.0.1211T1010`），只代表建置時間，不對應 commit。
 - `@match` 與正式版相同，測試時先停用正式版，否則兩支會同時在頁面上執行。
 - GM 儲存與正式版分開。設定頁的值會寫進**所有**已安裝的 userscript，包括正式版，所以 dev 版和正式版共用同一組 token。

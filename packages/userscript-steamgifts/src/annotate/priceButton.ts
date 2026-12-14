@@ -68,7 +68,7 @@ export class PriceButton {
                 // The cached dump still has a game the sheet no longer links.
                 this.bubble.show('Sheet 已經沒有這個遊戲了。', true);
             } else {
-                console.error('SteamGifts Annotator and Filter:', error);
+                console.error('Ekko SteamGifts Helper:', error);
                 this.bubble.show(error instanceof Error ? error.message : String(error), true);
             }
         } finally {

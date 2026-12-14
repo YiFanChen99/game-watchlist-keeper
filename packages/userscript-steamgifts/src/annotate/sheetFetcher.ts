@@ -14,7 +14,7 @@ function saveData(data: SheetData): void {
 
 /** Fetch the sheet now, skipping the cache, and cache the result. */
 export async function fetchData(): Promise<SheetData> {
-    console.log('SteamGifts Annotator and Filter: fetchData starting ...');
+    console.log('Ekko SteamGifts Helper: fetchData starting ...');
     const dump = await withSheetApi(api => api.fetchDump());
     const data: SheetData = { ...dump, time: Date.now() };
     saveData(data);

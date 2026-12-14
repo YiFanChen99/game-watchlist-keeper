@@ -24,7 +24,7 @@ async function main(): Promise<void> {
         hideOtherScriptsButtons();
     }
     let sheetData = await getOrFetchData();
-    console.log('SteamGifts Annotator and Filter: updated');
+    console.log('Ekko SteamGifts Helper: updated');
 
     const pathname = window.location.pathname;
     let isGiveawaysPage: boolean;
@@ -33,7 +33,7 @@ async function main(): Promise<void> {
     } else if (pathname.startsWith('/giveaway/')) {
         isGiveawaysPage = false;
     } else {
-        console.warn(`SteamGifts Annotator and Filter: No modification applied. (Unknown page: ${pathname})`);
+        console.warn(`Ekko SteamGifts Helper: No modification applied. (Unknown page: ${pathname})`);
         return;
     }
 
@@ -47,7 +47,7 @@ async function main(): Promise<void> {
         const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
         const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
         filterPanel?.showHiddenCount(hidden);
-        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
+        console.log(`Ekko SteamGifts Helper: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
     };
 
     const reannotate = () => {
@@ -98,20 +98,20 @@ async function main(): Promise<void> {
         panel.mountAfter(listHeadingTitle(document));
 
         const count = headerModifier.modifyGiveaways();
-        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${count} headers modified`);
+        console.log(`Ekko SteamGifts Helper: \`giveaways\` ${count} headers modified`);
         applyFilter();
         const regionCount = await regionModifier.modifyGiveaways();
-        console.log(`SteamGifts Annotator and Filter: \`giveaways\` ${regionCount} region tags modified`);
+        console.log(`Ekko SteamGifts Helper: \`giveaways\` ${regionCount} region tags modified`);
     } else {
         const done = headerModifier.modifyGiveaway();
-        console.log(`SteamGifts Annotator and Filter: \`giveaway\` ${done ? 'headers modified' : 'No headers modification applied.'}`);
+        console.log(`Ekko SteamGifts Helper: \`giveaway\` ${done ? 'headers modified' : 'No headers modification applied.'}`);
         const regionDone = await regionModifier.modifyGiveaway();
-        console.log(`SteamGifts Annotator and Filter: \`giveaway\` ${regionDone ? 'region tags modified' : 'No region tags modification applied.'}`);
+        console.log(`Ekko SteamGifts Helper: \`giveaway\` ${regionDone ? 'region tags modified' : 'No region tags modification applied.'}`);
     }
 }
 
 if (!runSetupPage(scriptName, [tokenKey, itadApiKeyKey])) {
     main().catch((error: unknown) => {
-        console.error('SteamGifts Annotator and Filter:', error);
+        console.error('Ekko SteamGifts Helper:', error);
     });
 }

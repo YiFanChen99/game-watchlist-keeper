@@ -34,7 +34,7 @@ export class RefreshButton {
                 // Nothing was written: keep it shown, like a failure.
                 this.bubble.show('Sheet 沒有這個遊戲，要新增請到 Steam 商店頁。', true);
             } else {
-                console.error('SteamGifts Annotator and Filter:', error);
+                console.error('Ekko SteamGifts Helper:', error);
                 this.bubble.show(error instanceof Error ? error.message : String(error), true);
             }
         } finally {
