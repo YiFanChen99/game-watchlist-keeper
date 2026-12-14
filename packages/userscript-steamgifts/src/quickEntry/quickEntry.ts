@@ -35,15 +35,29 @@ const style = `
     align-self: stretch;
 }`;
 
-/** Unlocks ⊕ and moves the buttons next to the time left. Calling it again does nothing more. */
+/**
+ * Unlocks ⊕, closes the tooltip of a clicked button and moves the buttons next to the time left.
+ * Calling it again does nothing more.
+ */
 export function improveQuickEntry(doc: Document = document): void {
     if (!doc.getElementById(styleId)) {
         const element = doc.createElement('style');
         element.id = styleId;
         element.textContent = style;
         doc.head.append(element);
+        doc.addEventListener('click', closeTooltipOfClickedButton);
     }
     moveQuickEntryButtons(doc);
+}
+
+/**
+ * SteamGifts hides a quick-entry button as soon as it is clicked, so the pointer never leaves it and
+ * its jQuery UI tooltip, closed only on leaving, stays on the page. Telling the button the pointer
+ * left closes the tooltip the way leaving it would. Not bubbling, so its row does not hear it too.
+ */
+function closeTooltipOfClickedButton(event: MouseEvent): void {
+    const button = (event.target as Element | null)?.closest?.('.giveaway__quick-entry-btn');
+    button?.dispatchEvent(new MouseEvent('mouseout', { bubbles: false, relatedTarget: null }));
 }
 
 /**

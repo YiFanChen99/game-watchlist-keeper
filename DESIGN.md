@@ -92,6 +92,7 @@
 - 列表頁每一列右邊有原生的快速參加按鈕組 `.giveaway__quick-entry-wrap`：≡ 說明、⊕ 參加、⊖ 退出，⊕/⊖ 在同一個帶 `xsrf_token`、`code` 的 form 裡，送到 `ajax.php`。
 - 有說明的抽獎（`has-description`），⊕ 有 `is-locked`，要先展開說明才解開。鎖只有 CSS（`pointer-events: none` 加灰色），點擊處理不檢查它；server 也不擋，沒看說明照樣參加得了（使用者 2026-12-15 實測）。展開另一則說明，或在別列按 ⊕/⊖ 時，SteamGifts 會把開著的那則說明收起來，並把那一列的 `is-locked` 加回去。
 - 這些按鈕的點擊都掛在 `document`，用 `closest('.giveaway__row-outer-wrap')` 找列；說明面板插在 `.giveaway__row-inner-wrap` 後面。所以按鈕組搬到列裡的其他位置也照常運作。（讀 `cdn.steamgifts.com/js/bundle-v18.js` 確認）
+- 按下 ≡、⊕、⊖ 時 SteamGifts 立刻把那顆按鈕加上 `is-hidden`。提示框是 jQuery UI tooltip（`$(document).tooltip`，`[data-ui-tooltip]`），只在離開按鈕（`mouseleave`）時關，按鈕藏起來後瀏覽器不會送出離開，提示框就一直留著。對按鈕送一個不冒泡、`relatedTarget` 為 null 的 `mouseout` 就會正常關掉（2026-12-15 在使用者的頁面上實測）；直接移除 `.ui-tooltip` 不行：按鈕上的 `ui-tooltip-id` 還在，jQuery UI 之後就不再替它開提示框（讀 `bundle-v18.js` 確認）。
 - `.giveaway__columns > *` 每格都是 26px 行高、1px 外框、左右 8px padding；按鈕組本身也是 26px 高、1px 外框。
 
 ### Tampermonkey / 發佈

@@ -75,6 +75,23 @@ describe('improveQuickEntry', () => {
         expect(wrap && getComputedStyle(wrap).height).toBe('auto');
     });
 
+    it('tells a clicked button the pointer left it, once, so its tooltip closes', () => {
+        document.body.innerHTML = listPage([{ name: 'Tacoma' }]);
+        improveQuickEntry();
+        improveQuickEntry();
+
+        const insert = document.querySelector<HTMLElement>('.giveaway__quick-entry-btn--insert');
+        const left: MouseEvent[] = [];
+        insert?.addEventListener('mouseout', (event) => left.push(event));
+        let rowHeard = false;
+        insert?.closest('.giveaway__row-outer-wrap')?.addEventListener('mouseout', () => { rowHeard = true; });
+        insert?.querySelector('i')?.click();
+
+        expect(left).toHaveLength(1);
+        expect(left[0]?.relatedTarget).toBeNull();
+        expect(rowHeard).toBe(false);
+    });
+
     it('does not add a second stylesheet when called again', () => {
         improveQuickEntry();
         improveQuickEntry();
