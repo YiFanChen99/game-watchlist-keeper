@@ -10,6 +10,8 @@
 
 列表頁另外有篩選，依期待度和是否已參加，在本機隱藏抽獎。
 
+列表頁也會藏起別的 userscript 加在標題列、用不到的按鈕：Steamgifts One-Click Entry 的 `Vote all`（一次參加整頁的抽獎），與 SteamGifts Helper 的 `Toggle Entered Rows`（它沒有關掉的設定）。
+
 標了更新年份的遊戲，年份旁另外有一個 ↻，按下去用 Steam 的最新資料刷新 Sheet 裡這款遊戲的那一列。
 
 遊戲先用 Steam 連結的 AppID 對 Sheet 名稱欄 HYPERLINK 的 AppID，對不到才比名稱，所以中英文名稱不同也對得到。Sheet 裡對不到的遊戲標成 `(無)`。
@@ -104,7 +106,7 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先標註、再篩選；⟲、↻ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
 
-- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 是唯一放列表頁 selector 的地方，讀出每一列的 `GiveawayRow`；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。不依賴任何功能。
+- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 是唯一放列表頁 selector 的地方，讀出每一列的 `GiveawayRow`；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕，在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
 - `src/annotate/`：標註（期待度、年份、🔍、↻、⟲、區域數量）。
 - `src/filter/`：篩選（條件、隱藏、面板、存取 `filterCriteria`）。
 - 根目錄的 `tampermonkey.ts`、`widgets.ts`：各功能共用的基礎設施。

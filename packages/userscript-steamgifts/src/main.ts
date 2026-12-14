@@ -6,6 +6,7 @@ import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
 import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
 import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
+import { hideOtherScriptsButtons } from './page/hideOtherScriptsButtons';
 import { scriptName } from './tampermonkey';
 
 /**
@@ -18,6 +19,10 @@ import { scriptName } from './tampermonkey';
  *  filterCriteria: the list filter's conditions (see filter/storage.ts)
  */
 async function main(): Promise<void> {
+    if (window.location.pathname.startsWith('/giveaways/search')) {
+        // Before the sheet fetch, so the buttons never show while it loads.
+        hideOtherScriptsButtons();
+    }
     let sheetData = await getOrFetchData();
     console.log('SteamGifts Annotator and Filter: updated');
 
