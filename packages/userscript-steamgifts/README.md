@@ -10,7 +10,9 @@
 
 列表頁另外有篩選，依期待度和是否已參加，在本機隱藏抽獎。
 
-列表頁也會藏起 SteamGifts Helper 加在標題列、用不到的 `Toggle Entered Rows` 按鈕（它沒有關掉的設定）。
+列表頁 SteamGifts 自己的快速參加按鈕（≡ 說明、⊕ 參加、⊖ 退出）移到剩餘時間後面，有說明的抽獎也不用先展開說明就能按 ⊕。
+
+列表頁也會藏起另一支 userscript SteamGifts Helper 加在標題列、用不到的 `Toggle Entered Rows` 按鈕（它沒有關掉的設定）。
 
 標了更新年份的遊戲，年份旁另外有一個 ↻，按下去用 Steam 的最新資料刷新 Sheet 裡這款遊戲的那一列。
 
@@ -60,6 +62,8 @@
 
 條件存在 Tampermonkey 的 `filterCriteria`，換頁、重新整理後還在。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、↻ 改了期待度後會重新篩選。
 
+**快速參加**：列表頁每一列 SteamGifts 自己的按鈕組（≡ 說明、⊕ 參加、⊖ 退出）從列的最右邊移到 `N hours remaining` 那一格後面，靠近遊戲名稱。有說明的抽獎，SteamGifts 會把 ⊕ 鎖成灰色、先展開說明才能按；這裡用樣式解開，直接按 ⊕ 就參加，說明想看再按 ≡。參加、退出、點數更新都是 SteamGifts 原本的行為。
+
 ## Development
 
 ### Build & Deploy
@@ -104,11 +108,12 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 `src/main.ts` 是進入點，依網址判斷是列表頁（`/giveaways/search`）或單一頁（`/giveaway/`），再呼叫對應的 modifier。
 
-一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先標註、再篩選；⟲、↻ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
+一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先改快速參加、標註、再篩選；⟲、↻ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
 
-- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 是唯一放列表頁 selector 的地方，讀出每一列的 `GiveawayRow`；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕（目前只有 SteamGifts Helper 的 `Toggle Entered Rows`），在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
+- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 讀出每一列的 `GiveawayRow`，各功能共用的列表頁 selector 都放這裡（只有一個功能用到的，例如快速參加的按鈕組，放在那個功能裡）；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`，標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕（目前只有 SteamGifts Helper 的 `Toggle Entered Rows`），在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
 - `src/annotate/`：標註（期待度、年份、🔍、↻、⟲、區域數量）。
 - `src/filter/`：篩選（條件、隱藏、面板、存取 `filterCriteria`）。
+- `src/quickEntry/`：快速參加（解鎖 ⊕、把按鈕組移到剩餘時間後面）。跟 `hideOtherScriptsButtons` 一樣在抓 Sheet 之前執行。
 - 根目錄的 `tampermonkey.ts`、`widgets.ts`：各功能共用的基礎設施。
 
 #### `src/tampermonkey.ts` — 請求與 token

@@ -17,7 +17,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 | [`price-lookup`](packages/price-lookup/) | library | 用 AppID 讀 Sheet 的史低價（最低$）與想要的價格（目標價），回傳數字給 caller 組字 |
 | [`apps-script`](packages/apps-script/) | Apps Script | Sheet Web App 本身（server）：實作 `sheet-api` 定義的協定，綁在 Sheet 上，用 clasp 部署 |
 | [`userscript-steam`](packages/userscript-steam/) | userscript | Steam 商店頁：把遊戲新增到 Sheet，或更新它那一列 |
-| [`userscript-steamgifts`](packages/userscript-steamgifts/) | userscript | SteamGifts：想要程度標註、查價、區域限制計數、資料刷新、列表篩選 |
+| [`userscript-steamgifts`](packages/userscript-steamgifts/) | userscript | SteamGifts：想要程度標註、查價、區域限制計數、資料刷新、列表篩選、快速參加改良 |
 | [`userscript-itad-mail`](packages/userscript-itad-mail/) | userscript | Gmail 的 ITAD 通知信：Waitlist 遊戲旁顯示 Sheet 的購買/期待度與價格，bundle 旁顯示最低一級的每款價格 |
 | [`userscript-sheet`](packages/userscript-sheet/) | userscript | Google Sheet：用 Steam 的資料刷新選取的那一列遊戲，給 Steam 商店頁與 SteamGifts 的 ↻ 都用不上時備援 |
 

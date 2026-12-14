@@ -58,6 +58,10 @@
 - 抓取和計算放在獨立的 library，依商店分檔：以後別的商店或別支腳本要用，只要多一個檔案。
 - 否決跟著 Awin 轉址拿最後的網址：多一個請求，而且 `ued` 參數裡本來就有商店網址。
 - 幣別固定 TWD，不讀使用者在 Fanatical 選的幣別：它存在 Fanatical 網站的 localStorage，Gmail 上讀不到。
+### SteamGifts 快速參加
+- 用 SteamGifts 自己的快速參加按鈕，只解鎖 ⊕、把按鈕組搬到剩餘時間後面；不自己寫參加按鈕，也不接手 Steamgifts One-Click Entry。One-Click Entry 沒有標授權（Greasy Fork 上是 N/A），2016 年後沒更新；它多出來的只有一鍵全參加，跟繞過「先看說明」的鎖。
+- 解鎖用樣式蓋掉 `.is-locked`，不在載入時拿掉 class：SteamGifts 關掉說明時會把 class 加回去。
+
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 
@@ -83,6 +87,12 @@
 - `found: true` 不代表有價格紀錄（IDLE DEVILS 2226700 是空陣列）。
 - 一個 app 有好幾個 sub 時，ITAD 追蹤本體（DREDGE 749，不是 Deluxe 799）。
 - 只有 AppID 時，`https://isthereanydeal.com/steam/app/<appid>/` 會轉到遊戲頁。
+
+### SteamGifts
+- 列表頁每一列右邊有原生的快速參加按鈕組 `.giveaway__quick-entry-wrap`：≡ 說明、⊕ 參加、⊖ 退出，⊕/⊖ 在同一個帶 `xsrf_token`、`code` 的 form 裡，送到 `ajax.php`。
+- 有說明的抽獎（`has-description`），⊕ 有 `is-locked`，要先展開說明才解開。鎖只有 CSS（`pointer-events: none` 加灰色），點擊處理不檢查它；server 也不擋，沒看說明照樣參加得了（使用者 2026-12-15 實測）。展開另一則說明，或在別列按 ⊕/⊖ 時，SteamGifts 會把開著的那則說明收起來，並把那一列的 `is-locked` 加回去。
+- 這些按鈕的點擊都掛在 `document`，用 `closest('.giveaway__row-outer-wrap')` 找列；說明面板插在 `.giveaway__row-inner-wrap` 後面。所以按鈕組搬到列裡的其他位置也照常運作。（讀 `cdn.steamgifts.com/js/bundle-v18.js` 確認）
+- `.giveaway__columns > *` 每格都是 26px 行高、1px 外框、左右 8px padding；按鈕組本身也是 26px 高、1px 外框。
 
 ### Tampermonkey / 發佈
 - 腳本列表「首頁」欄的腳本圖示連結（不是 🏠）是 Tampermonkey 從腳本的安裝網址推的，依序取 `fileURL`（第一次安裝的網址）、`@downloadURL`、`@updateURL`：Greasy Fork 推成腳本頁，`raw.githubusercontent.com/<user>/<repo>/…` 推成 `github.com/<user>/<repo>`，`<user>.github.io/<repo>/…` 卻推成不存在的 `github.com/<user>/<user>.github.io`。已經裝著同名同 `@namespace` 的腳本（包括回收桶裡的）時，重裝、更新都沿用它的 `fileURL`，所以要刪除、從回收桶永久刪除，再從新網址安裝才會換。🏠 是首頁：`@homepageURL`，沒有時用 http(s) 開頭的 `@namespace`；跟腳本圖示的網址相同時只畫一個。（讀 Tampermonkey 的 background.js 確認）

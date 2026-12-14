@@ -37,19 +37,20 @@ export default defineConfig([
         },
     },
 
-    // userscript-steamgifts: its features (annotate/, filter/) depend only on page/, never on each other;
+    // userscript-steamgifts: its features (annotate/, filter/, quickEntry/) depend only on page/, never on each other;
     // page/ depends on no feature. main.ts wires them together.
     ...[
-        ['annotate', ['filter']],
-        ['filter', ['annotate']],
-        ['page', ['annotate', 'filter']],
+        ['annotate', ['filter', 'quickEntry']],
+        ['filter', ['annotate', 'quickEntry']],
+        ['quickEntry', ['annotate', 'filter']],
+        ['page', ['annotate', 'filter', 'quickEntry']],
     ].map(([folder, forbidden]) => ({
         files: [`packages/userscript-steamgifts/src/${folder}/**/*.ts`],
         rules: {
             'no-restricted-imports': ['error', {
                 patterns: [{
                     group: forbidden.map(name => `../${name}/*`),
-                    message: 'annotate/ and filter/ share only page/; let main.ts connect them.',
+                    message: 'The features (annotate/, filter/, quickEntry/) share only page/; let main.ts connect them.',
                 }],
             }],
         },

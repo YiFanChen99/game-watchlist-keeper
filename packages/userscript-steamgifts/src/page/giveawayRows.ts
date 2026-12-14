@@ -16,7 +16,10 @@ export interface GiveawayRowElement {
     row: GiveawayRow;
 }
 
-/** The SteamGifts list row. This file is the only place that holds SteamGifts' list page selectors. */
+/**
+ * The SteamGifts list row. The list page selectors that features share live only in this file;
+ * one that a single feature uses stays in it, e.g. the quick-entry buttons in quickEntry/.
+ */
 const rowSelector = '.giveaway__row-outer-wrap';
 
 /** The list heading's title box, `Giveaways`; the heading's other boxes (e.g. the settings cog) follow it. */

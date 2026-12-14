@@ -7,6 +7,7 @@ import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
 import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
 import { hideOtherScriptsButtons } from './page/hideOtherScriptsButtons';
+import { improveQuickEntry } from './quickEntry/quickEntry';
 import { scriptName } from './tampermonkey';
 
 /**
@@ -20,8 +21,9 @@ import { scriptName } from './tampermonkey';
  */
 async function main(): Promise<void> {
     if (window.location.pathname.startsWith('/giveaways/search')) {
-        // Before the sheet fetch, so the buttons never show while it loads.
+        // Before the sheet fetch, so the page does not change while it loads.
         hideOtherScriptsButtons();
+        improveQuickEntry();
     }
     let sheetData = await getOrFetchData();
     console.log('Ekko SteamGifts Helper: updated');

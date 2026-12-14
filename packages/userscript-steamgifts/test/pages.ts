@@ -13,6 +13,8 @@ export interface Giveaway {
     level?: string;
     /** Already entered: SteamGifts fades the row with `is-faded`. */
     entered?: boolean;
+    /** Has a description: SteamGifts marks the row `has-description` and locks ⊕ until it is opened. */
+    description?: boolean;
 }
 
 const steamLink = (url: string | undefined) =>
@@ -26,20 +28,26 @@ export function listHeading(): string {
         </div>`;
 }
 
+/** The quick-entry buttons at the right end of a list row: ≡ (only with a description), ⊕ and ⊖. */
+const quickEntry = (description: boolean) => `
+            <div class="giveaway__quick-entry-wrap">${description
+                ? '<div data-code="aBcDe" class="giveaway__quick-entry-btn giveaway__quick-entry-btn--description"><i class="fa fa-align-left"></i></div>'
+                : ''}<form class="giveaway__quick-entry-form"><input type="hidden" name="xsrf_token" value="token"><input type="hidden" name="do" value=""><input type="hidden" name="code" value="aBcDe"><div data-do="entry_insert" class="giveaway__quick-entry-btn giveaway__quick-entry-btn--insert${description ? ' is-locked' : ''}"><i class="fa fa-plus-circle"></i></div><div data-do="entry_delete" class="giveaway__quick-entry-btn giveaway__quick-entry-btn--delete"><i class="fa fa-minus-circle"></i></div></form></div>`;
+
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
-    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false }) => `
-        <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}"><div class="giveaway__summary">
+    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false }) => `
+        <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}${description ? ' has-description' : ''}"><div class="giveaway__summary">
             <h2 class="giveaway__heading">
                 <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(5P)</span>
                 ${steamLink(steamUrl)}
             </h2>
-            <div class="giveaway__columns">${level
+            <div class="giveaway__columns"><div><i class="fa fa-clock-o"></i> <span data-timestamp="1797289200">5 hours</span> remaining</div>${level
                 ? `<div class="giveaway__column--contributor-level giveaway__column--contributor-level--positive" title="Contributor Level">${level}</div>`
                 : ''}${regionUrl
                 ? `<a class="giveaway__column--region-restricted" href="${regionUrl}"><i class="fa fa-globe"></i></a>`
                 : ''}</div>
-        </div></div></div>`).join('');
+        </div>${quickEntry(description)}</div></div>`).join('');
 }
 
 /** `/giveaway/<code>/<slug>`: one giveaway. */
