@@ -1,4 +1,5 @@
-import type { FilterCriteria, WantLevelBound } from './criteria';
+import { type FilterCriteria, pickPreset } from './criteria';
+import { accountLevels, filterPresets, type FilterPresetId, presetOf, wantLevels } from './presets';
 
 /** The list filter's controls in the list heading, and the count of rows it hides. */
 export interface FilterPanel {
@@ -10,9 +11,6 @@ export interface FilterPanel {
      */
     mountAfter(title: HTMLElement | null): void;
 }
-
-/** The wishlist levels (期待度) offered as the bound. */
-const wantLevels = [1, 2, 3, 4, 5];
 
 /**
  * The panel's own layout. SteamGifts' `.page__heading > *` rule gives it the box of the heading's
@@ -26,8 +24,9 @@ const controlStyle: Partial<CSSStyleDeclaration> = {
 };
 
 /**
- * Creates the panel. A change calls `onChange` with the full criteria, so the caller saves and
- * applies them. The conditions the panel does not show are kept as they were.
+ * Creates the panel: a preset select and its want level and account level selects, then
+ * 隱藏已入. A change calls `onChange` with the full criteria, so the caller saves and applies them.
+ * The conditions the panel does not show are kept as they were.
  */
 export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: FilterCriteria) => void): FilterPanel {
     let criteria = initial;
@@ -36,32 +35,55 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     element.className = 'ekko-filter-panel';
     Object.assign(element.style, panelStyle);
 
+    const presetSelect = selectOf(filterPresets.map(preset => [preset.id, preset.label]));
+    presetSelect.title = filterPresets.map(preset => `${preset.label}：${preset.description}`).join('\n');
+    const wantSelect = levelSelectOf(wantLevels, 'W');
+    wantSelect.title = '期待度';
+    const accountSelect = levelSelectOf(accountLevels, 'Lv');
+    accountSelect.title = '要求的帳號等級';
+    const presetControls = document.createElement('span');
+    Object.assign(presetControls.style, { display: 'flex', alignItems: 'center', gap: '2px' });
+    presetControls.append(presetSelect, wantSelect, accountSelect);
+
     const enteredBox = document.createElement('input');
     enteredBox.type = 'checkbox';
-    enteredBox.checked = criteria.hideEntered;
     Object.assign(enteredBox.style, { margin: '0 4px 0 0' });
     const enteredLabel = document.createElement('label');
     Object.assign(enteredLabel.style, { display: 'flex', alignItems: 'center', cursor: 'pointer' });
     enteredLabel.append(enteredBox, '隱藏已入');
 
-    const want = wantLevelControl(criteria.wantLevelBound, criteria.wantLevel);
-
     const countText = document.createElement('span');
 
-    const notify = () => {
-        criteria = {
-            ...criteria,
-            hideEntered: enteredBox.checked,
-            wantLevel: want.level.value === '' ? null : Number(want.level.value),
-            wantLevelBound: want.bound.value as WantLevelBound,
-        };
+    /** Shows `criteria`; picking a preset changes the other controls too. */
+    const render = () => {
+        presetSelect.value = criteria.preset;
+        const filtersLevels = presetOf(criteria.preset).bound !== null;
+        wantSelect.value = levelValue(criteria.wantLevel);
+        wantSelect.disabled = !filtersLevels;
+        accountSelect.value = levelValue(criteria.accountLevel);
+        accountSelect.disabled = !filtersLevels;
+        enteredBox.checked = criteria.hideEntered;
+    };
+    const update = (next: FilterCriteria) => {
+        criteria = next;
+        render();
         onChange(criteria);
     };
-    enteredBox.addEventListener('change', notify);
-    want.bound.addEventListener('change', notify);
-    want.level.addEventListener('change', notify);
+    presetSelect.addEventListener('change', () => {
+        update(pickPreset(criteria, presetSelect.value as FilterPresetId));
+    });
+    wantSelect.addEventListener('change', () => {
+        update({ ...criteria, wantLevel: levelOf(wantSelect.value) });
+    });
+    accountSelect.addEventListener('change', () => {
+        update({ ...criteria, accountLevel: levelOf(accountSelect.value) });
+    });
+    enteredBox.addEventListener('change', () => {
+        update({ ...criteria, hideEntered: enteredBox.checked });
+    });
 
-    element.append(enteredLabel, want.element, countText);
+    render();
+    element.append(presetControls, enteredLabel, countText);
 
     return {
         element,
@@ -74,36 +96,27 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     };
 }
 
-/**
- * The want level bound as two selects, e.g. `滿` `W3` (W3 and above) or `頂` `W3` (W3 and below);
- * the level's empty option `—` turns the condition off.
- */
-function wantLevelControl(bound: WantLevelBound, level: number | null): {
-    element: HTMLElement; bound: HTMLSelectElement; level: HTMLSelectElement;
-} {
-    const boundSelect = document.createElement('select');
-    Object.assign(boundSelect.style, controlStyle);
-    boundSelect.title = '滿：只留期待度在這以上的；頂：只留期待度在這以下的';
-    boundSelect.append(optionOf('atLeast', '滿'), optionOf('atMost', '頂'));
-    boundSelect.value = bound;
-
-    const levelSelect = document.createElement('select');
-    Object.assign(levelSelect.style, controlStyle);
-    levelSelect.append(optionOf('', '—'));
-    for (const wantLevel of wantLevels) {
-        levelSelect.append(optionOf(String(wantLevel), `W${wantLevel}`));
-    }
-    levelSelect.value = level === null ? '' : String(level);
-
-    const element = document.createElement('span');
-    Object.assign(element.style, { display: 'flex', alignItems: 'center', gap: '2px' });
-    element.append(boundSelect, levelSelect);
-    return { element, bound: boundSelect, level: levelSelect };
+/** A select of `levels` as `<prefix><level>`, after the empty option `—` that leaves the level out. */
+function levelSelectOf(levels: readonly number[], prefix: string): HTMLSelectElement {
+    return selectOf([['', '—'], ...levels.map((level): [string, string] => [String(level), `${prefix}${level}`])]);
 }
 
-function optionOf(value: string, text: string): HTMLOptionElement {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = text;
-    return option;
+function selectOf(options: readonly (readonly [value: string, text: string])[]): HTMLSelectElement {
+    const select = document.createElement('select');
+    Object.assign(select.style, controlStyle);
+    for (const [value, text] of options) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        select.append(option);
+    }
+    return select;
+}
+
+function levelValue(level: number | null): string {
+    return level === null ? '' : String(level);
+}
+
+function levelOf(value: string): number | null {
+    return value === '' ? null : Number(value);
 }
