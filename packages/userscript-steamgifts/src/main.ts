@@ -110,6 +110,8 @@ async function main(): Promise<void> {
         applyFilter();
         const regionCount = await regionModifier.modifyGiveaways();
         console.log(`Ekko SteamGifts Helper: \`giveaways\` ${regionCount} region tags modified`);
+        // The region counts are read only now, and the filter counts them as account levels.
+        applyFilter();
     } else {
         const done = headerModifier.modifyGiveaway();
         console.log(`Ekko SteamGifts Helper: \`giveaway\` ${done ? 'headers modified' : 'No headers modification applied.'}`);

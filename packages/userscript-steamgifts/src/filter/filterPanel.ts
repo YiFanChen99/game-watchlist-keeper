@@ -40,7 +40,7 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     const wantSelect = levelSelectOf(wantLevels, 'W');
     wantSelect.title = '期待度';
     const accountSelect = levelSelectOf(accountLevels, 'Lv');
-    accountSelect.title = '要求的帳號等級';
+    accountSelect.title = '要求的帳號等級；有區域限制時，依區域數換算成等級，取兩者較高的';
     const presetControls = document.createElement('span');
     Object.assign(presetControls.style, { display: 'flex', alignItems: 'center', gap: '2px' });
     presetControls.append(presetSelect, wantSelect, accountSelect);

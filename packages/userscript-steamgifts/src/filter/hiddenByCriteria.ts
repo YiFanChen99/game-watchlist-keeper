@@ -2,13 +2,15 @@ import type { GiveawayRow } from '../page/giveawayRows';
 
 import type { FilterCriteria } from './criteria';
 import { type LevelBound, presetOf } from './presets';
+import { effectiveAccountLevel } from './regionLevels';
 
 /**
  * Whether the criteria hide the row.
  *
  * Each active condition can only hide a row, and the row is hidden if any of them does.
  * So the conditions combine as OR and their order does not matter; for the giveaways kept,
- * the preset's want level and account level combine as AND.
+ * the preset's want level and account level combine as AND. The account level compared is the
+ * higher of the required one and the one the region restriction counts as (see regionLevels.ts).
  *
  * @param hasSearchQuery The page has a search query, e.g. `?q=`. Entered giveaways then stay
  *   visible, as in SteamGifts Helper. The other conditions still apply.
@@ -36,7 +38,7 @@ export function isHiddenByCriteria(row: GiveawayRow, criteria: FilterCriteria, h
             return true;
         }
     }
-    return criteria.accountLevel !== null && isOutside(row.accountLevel, criteria.accountLevel, preset.bound);
+    return criteria.accountLevel !== null && isOutside(effectiveAccountLevel(row), criteria.accountLevel, preset.bound);
 }
 
 /** `atLeast` puts levels below `bound` outside, `atMost` those above it. */

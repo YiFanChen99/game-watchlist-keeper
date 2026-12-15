@@ -8,6 +8,7 @@ const row: GiveawayRow = {
     entered: false,
     accountLevel: 0,
     regionRestricted: false,
+    regionCount: null,
     wantLevel: 3,
 };
 
@@ -89,6 +90,25 @@ describe('isHiddenByCriteria', () => {
 
         it('keeps an unmatched giveaway', () => {
             expect(isHiddenByCriteria({ ...row, wantLevel: null }, withdraw({ wantLevel: 2 }), false)).toBe(false);
+        });
+    });
+
+    describe('region restriction as an account level', () => {
+        it('counts the regions as a level, so 中 Lv2 keeps a giveaway open to 90 regions (Lv3) without a level of its own', () => {
+            const regional = { ...row, regionRestricted: true, regionCount: 90 };
+            expect(isHiddenByCriteria(regional, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria(regional, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
+        });
+
+        it('takes the higher level instead of adding them', () => {
+            // Level 1+ and 240 regions (Lv1) stay Lv1, below 中 Lv2.
+            const both = { ...row, accountLevel: 1, regionRestricted: true, regionCount: 240 };
+            expect(isHiddenByCriteria(both, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(true);
+        });
+
+        it('leaves hideLevelRestricted to the required level', () => {
+            const regional = { ...row, regionRestricted: true, regionCount: 3 };
+            expect(isHiddenByCriteria(regional, criteria({ hideLevelRestricted: true }), false)).toBe(false);
         });
     });
 
