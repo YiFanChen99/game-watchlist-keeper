@@ -53,9 +53,9 @@ describe('readGiveawayRows', () => {
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { entered: false, accountLevel: 0, regionRestricted: false, wantLevel: 3 },
-            { entered: true, accountLevel: 2, regionRestricted: false, wantLevel: 2 },
-            { entered: false, accountLevel: 0, regionRestricted: true, wantLevel: null },
+            { entered: false, accountLevel: 0, regionRestricted: false, regionCount: null, wantLevel: 3 },
+            { entered: true, accountLevel: 2, regionRestricted: false, regionCount: null, wantLevel: 2 },
+            { entered: false, accountLevel: 0, regionRestricted: true, regionCount: null, wantLevel: null },
         ]);
     });
 

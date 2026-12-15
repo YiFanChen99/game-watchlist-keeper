@@ -1,3 +1,4 @@
+import { readRegionCount } from './regionCount';
 import { readWantLevel } from './wantLevel';
 
 /** What a feature, e.g. the filter, reads about one giveaway row. */
@@ -6,6 +7,8 @@ export interface GiveawayRow {
     /** The SteamGifts account level the giveaway requires, from `Level 2+`; 0 when it requires none. */
     accountLevel: number;
     regionRestricted: boolean;
+    /** The number of regions a region-restricted giveaway is open to, once the annotation has read it; `null` before that and without a restriction. */
+    regionCount: number | null;
     /** The lowest wishlist level (期待度) among the matched sheet games; `null` when none matched. */
     wantLevel: number | null;
 }
@@ -55,6 +58,7 @@ export function readGiveawayRows(root: ParentNode): GiveawayRowElement[] {
             entered: isEntered(element),
             accountLevel: readAccountLevel(element),
             regionRestricted: element.querySelector('.giveaway__column--region-restricted') !== null,
+            regionCount: readRegionCount(element),
             wantLevel: readWantLevel(element),
         };
         rows.push({ element, row });

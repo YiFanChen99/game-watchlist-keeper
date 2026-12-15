@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RegionModifier } from '../../src/annotate/domModifier';
+import { readGiveawayRows } from '../../src/page/giveawayRows';
 import { giveawayPage, listPage } from '../pages';
 
 vi.mock('../../src/tampermonkey', () => ({ withSheetApi: vi.fn(), fetchText: vi.fn() }));
@@ -46,6 +47,8 @@ describe('RegionModifier', () => {
         expect(await new RegionModifier().modifyGiveaways()).toBe(2);
         const regions = document.querySelectorAll('.giveaway__column--region-restricted');
         expect([...regions].map(regionText)).toEqual(['37', '0']);
+        // Written on the rows for the filter.
+        expect(readGiveawayRows(document).map(({ row }) => row.regionCount)).toEqual([37, null, 0]);
     });
 
     it('appends the count on a giveaway page too', async () => {

@@ -1,6 +1,7 @@
 import { createNameMatcher } from '@watchlist/core';
 
 import { listRowOf } from '../page/giveawayRows';
+import { writeRegionCount } from '../page/regionCount';
 import { writeWantLevel } from '../page/wantLevel';
 import { PriceButton } from './priceButton';
 import { findAppId, RefreshButton, type OnRefreshed } from './refreshButton';
@@ -377,6 +378,11 @@ export class RegionModifier {
         try {
             const counts = await this.fetchRegionCounts(regionElement.href);
             regionElement.appendChild(document.createTextNode(`${counts}`));
+            // For the filter, which counts the regions as an account level.
+            const row = listRowOf(regionElement);
+            if (row) {
+                writeRegionCount(row, counts);
+            }
             return true;
         } catch (error) {
             console.error(error);
