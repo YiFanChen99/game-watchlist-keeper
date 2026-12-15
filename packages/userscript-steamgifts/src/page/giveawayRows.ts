@@ -35,6 +35,11 @@ export function listHeadingTitle(root: ParentNode): HTMLElement | null {
     return root.querySelector<HTMLElement>(headingTitleSelector);
 }
 
+/** Whether the giveaway of a list row is entered: SteamGifts fades its inner wrap with `is-faded`. */
+export function isEntered(row: HTMLElement): boolean {
+    return row.querySelector('.giveaway__row-inner-wrap.is-faded') !== null;
+}
+
 /**
  * Reads every list row under `root`. Read again on each filter run, not cached, so a row
  * entered since the last run counts as entered.
@@ -47,7 +52,7 @@ export function readGiveawayRows(root: ParentNode): GiveawayRowElement[] {
             continue;
         }
         const row: GiveawayRow = {
-            entered: element.querySelector('.giveaway__row-inner-wrap.is-faded') !== null,
+            entered: isEntered(element),
             accountLevel: readAccountLevel(element),
             regionRestricted: element.querySelector('.giveaway__column--region-restricted') !== null,
             wantLevel: readWantLevel(element),

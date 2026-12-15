@@ -15,10 +15,17 @@ export interface Giveaway {
     entered?: boolean;
     /** Has a description: SteamGifts marks the row `has-description` and locks ⊕ until it is opened. */
     description?: boolean;
+    /** The points it costs, shown as `(5P)`; 5 by default. */
+    cost?: number;
 }
 
 const steamLink = (url: string | undefined) =>
     url ? `<a class="giveaway__icon" rel="nofollow noopener" target="_blank" href="${url}"><i class="fa fa-steam"></i></a>` : '';
+
+/** The header's points, e.g. `300`. */
+export function navPoints(points: number): string {
+    return `<a class="nav__button" href="/account"><span class="nav__points">${points}</span>P</a>`;
+}
 
 /** The heading above the list: its `Giveaways` title, then the settings cog. */
 export function listHeading(): string {
@@ -36,10 +43,10 @@ const quickEntry = (description: boolean) => `
 
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
-    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false }) => `
+    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false, cost = 5 }) => `
         <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}${description ? ' has-description' : ''}"><div class="giveaway__summary">
             <h2 class="giveaway__heading">
-                <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(5P)</span>
+                <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(${cost}P)</span>
                 ${steamLink(steamUrl)}
             </h2>
             <div class="giveaway__columns"><div><i class="fa fa-clock-o"></i> <span data-timestamp="1797289200">5 hours</span> remaining</div>${level

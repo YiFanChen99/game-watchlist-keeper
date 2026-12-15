@@ -2,11 +2,12 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 
 import { HeaderModifier, RegionModifier } from './annotate/domModifier';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './annotate/sheetFetcher';
-import { applyHiddenState, injectFilterStyle } from './filter/applyHiddenState';
+import { applyHiddenState, hiddenAttribute, injectFilterStyle } from './filter/applyHiddenState';
 import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
 import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
 import { hideOtherScriptsButtons } from './page/hideOtherScriptsButtons';
+import { createBulkEntryButtons } from './quickEntry/bulkEntry';
 import { improveQuickEntry } from './quickEntry/quickEntry';
 import { scriptName } from './tampermonkey';
 
@@ -98,6 +99,11 @@ async function main(): Promise<void> {
         });
         filterPanel = panel;
         panel.mountAfter(listHeadingTitle(document));
+        // 全加 and 全退 take the rows the filter shows, and filter again afterwards (entered rows may hide).
+        panel.element.append(createBulkEntryButtons({
+            shownRows: () => readGiveawayRows(document).filter(({ element }) => !element.hasAttribute(hiddenAttribute)),
+            onDone: applyFilter,
+        }));
 
         const count = headerModifier.modifyGiveaways();
         console.log(`Ekko SteamGifts Helper: \`giveaways\` ${count} headers modified`);

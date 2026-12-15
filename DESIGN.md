@@ -61,6 +61,10 @@
 ### SteamGifts 快速參加
 - 用 SteamGifts 自己的快速參加按鈕，只解鎖 ⊕、把按鈕組搬到剩餘時間後面；不自己寫參加按鈕，也不接手 Steamgifts One-Click Entry。One-Click Entry 沒有標授權（Greasy Fork 上是 N/A），2016 年後沒更新；它多出來的只有一鍵全參加，跟繞過「先看說明」的鎖。
 - 解鎖用樣式蓋掉 `.is-locked`，不在載入時拿掉 class：SteamGifts 關掉說明時會把 class 加回去。
+- **全加、全退也是按 SteamGifts 自己的 ⊕ / ⊖**，不自己送 `ajax.php`：列的淡化、參加人數、標題列點數都由 SteamGifts 更新，跟手動按一樣。一次一筆，等前一筆回應（`.giveaway__quick-entry-loading` 消失）再按下一筆，中間隔 300ms；否決同時送出：點數要照順序扣，也不想一次打出一堆請求。
+- **只處理篩選後顯示中的列，依頁面順序挑，停在第一筆放不下的**：要處理哪些先用篩選決定。否決略過放不下的、繼續看後面比較便宜的：邏輯較複雜（預估與每筆前的檢查都要分略過或停止），使用者選停下。
+- **全退不超過 400 點上限**：超過的點數會浪費。預估時算一次，每筆按之前再用 `.nav__points` 檢查一次，因為點數會隨時間增加；放不下就停。
+- **先確認再執行，遇到第一筆失敗就停**：確認框列出筆數、點數變化與前後點數。失敗多半是點數或狀態跟預期不同，繼續按下去結果難預料。
 
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
@@ -109,6 +113,7 @@
 - 有說明的抽獎（`has-description`），⊕ 有 `is-locked`，要先展開說明才解開。鎖只有 CSS（`pointer-events: none` 加灰色），點擊處理不檢查它；server 也不擋，沒看說明照樣參加得了（使用者 2026-12-15 實測）。展開另一則說明，或在別列按 ⊕/⊖ 時，SteamGifts 會把開著的那則說明收起來，並把那一列的 `is-locked` 加回去。
 - 這些按鈕的點擊都掛在 `document`，用 `closest('.giveaway__row-outer-wrap')` 找列；說明面板插在 `.giveaway__row-inner-wrap` 後面。所以按鈕組搬到列裡的其他位置也照常運作。（讀 `cdn.steamgifts.com/js/bundle-v18.js` 確認）
 - 按下 ≡、⊕、⊖ 時 SteamGifts 立刻把那顆按鈕加上 `is-hidden`。提示框是 jQuery UI tooltip（`$(document).tooltip`，`[data-ui-tooltip]`），只在離開按鈕（`mouseleave`）時關，按鈕藏起來後瀏覽器不會送出離開，提示框就一直留著。對按鈕送一個不冒泡、`relatedTarget` 為 null 的 `mouseout` 就會正常關掉（2026-12-15 在使用者的頁面上實測）；直接移除 `.ui-tooltip` 不行：按鈕上的 `ui-tooltip-id` 還在，jQuery UI 之後就不再替它開提示框（讀 `bundle-v18.js` 確認）。
+- 按 ⊕ / ⊖ 時（`bundle-v18.js` 的同一個處理函式），SteamGifts 把 form 的 `do` 設成按鈕的 `data-do`（`entry_insert` / `entry_delete`），在 form 裡加 `.giveaway__quick-entry-loading`，用 `fetch` 送 `ajax.php`。回應後移除 loading；成功時加上或拿掉列的 `is-faded`、更新參加人數，失敗時在按鈕組前面插 `.giveaway__quick-entry-error`（2 秒後移除）；不論成敗都把回應的 `points` 寫進 `.nav__points`。網路錯誤時 loading 不會移除。（讀 `bundle-v18.js` 確認）
 - `.giveaway__columns > *` 每格都是 26px 行高、1px 外框、左右 8px padding；按鈕組本身也是 26px 高、1px 外框。
 
 ### Tampermonkey / 發佈
