@@ -65,6 +65,19 @@
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 
+### SteamGifts 列表篩選
+行為與條件見 [userscript-steamgifts README](packages/userscript-steamgifts/README.md)，這裡只記決策與否決的做法。
+
+- **隱藏，不淡化**：列表頁篩掉的列直接隱藏。否決淡化（dim）：使用者選隱藏。
+- **JS 算、CSS 藏**：規則是純函式 `isHiddenByCriteria`，逐列寫 `data-ekko-hidden`，樣式是 `display: none !important`，不佔高度。否決：`visibility: hidden`、`opacity` 會保留空間；高度 0 或 margin 歸零會留下邊框與 padding；從 DOM 移除要多管理一份狀態，又可能破壞站方 JS 對列的參照。
+- **每次套用都重新讀 `is-faded`，不快取**：變更條件時一併生效。按 Enter 之後列是否原地更新，還沒在實機確認。
+- **對不到 Sheet 的遊戲預設保留**（`keepUnmatched: true`）：只在設了期待度下限時才有影響。
+- **只作用在當前頁**：站方翻頁是整頁重新載入。第一版不背景抓下一頁；之後要做再另開計畫。
+- **搜尋頁（有 `q` 參數）只例外「隱藏已 entered」**：其他條件照常套用，與 SteamGifts Helper 的做法相同。我們自己實作，沒有複製 Helper 的程式碼（Helper 為 GPL-3.0）。
+- **`hideEntered` 預設 `false`**：預設不隱藏任何列。
+- **設定存在 Tampermonkey 的 GM 儲存**：每個瀏覽器各一份。
+- **與 SteamGifts Helper 共存**：Helper 的隱藏功能開著時，它的隱藏規則也會作用。我們不改 Helper 的設定，測試時先關掉它的隱藏功能。
+
 ## 參考事實
 
 ### Sheet / Apps Script
