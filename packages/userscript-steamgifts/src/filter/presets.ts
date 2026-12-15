@@ -1,0 +1,63 @@
+/**
+ * The list filter's presets, picked in the panel's first select. Each one gives the direction
+ * of the want level (期待度) and account level conditions, the levels its two selects start at,
+ * and how it treats giveaways not matched to the sheet. Change the presets here.
+ */
+export interface FilterPreset {
+    readonly id: FilterPresetId;
+    /** The text of the preset's option. */
+    readonly label: string;
+    /** What the preset keeps, one line of the preset select's tooltip. */
+    readonly description: string;
+    /** `atLeast` keeps giveaways at the picked levels and above, `atMost` those at them and below; `null` filters nothing. */
+    readonly bound: LevelBound | null;
+    /** The want level the preset starts at; `null` (`—`) leaves the want level out. */
+    readonly wantLevel: number | null;
+    /** The required account level the preset starts at; `null` (`—`) leaves the account level out. */
+    readonly accountLevel: number | null;
+    /** With a want level: keep giveaways not matched to the sheet. */
+    readonly keepUnmatched: boolean;
+    /**
+     * Turn 隱藏已入 off while the preset is picked, e.g. to leave entered giveaways. Leaving the
+     * preset turns it back on if it was on before and is still off.
+     */
+    readonly showsEntered: boolean;
+}
+
+export type FilterPresetId = 'none' | 'high' | 'middle' | 'withdraw';
+
+export type LevelBound = 'atLeast' | 'atMost';
+
+/** The want levels offered, as `W1`–`W5`. */
+export const wantLevels: readonly number[] = [1, 2, 3, 4, 5];
+
+/** The account levels offered, as `Lv1`–`Lv5`. */
+export const accountLevels: readonly number[] = [1, 2, 3, 4, 5];
+
+/** `—`, which filters nothing. */
+const noPreset: FilterPreset = {
+    id: 'none', label: '—', description: '不篩',
+    bound: null, wantLevel: null, accountLevel: null, keepUnmatched: true, showsEntered: false,
+};
+
+/** The presets, in the order of their options. The two conditions combine with AND: a giveaway must pass both to stay. */
+export const filterPresets: readonly FilterPreset[] = [
+    noPreset,
+    {
+        id: 'high', label: '高', description: '只留期待度、等級都在這以上的，對不到 Sheet 的也藏',
+        bound: 'atLeast', wantLevel: 4, accountLevel: null, keepUnmatched: false, showsEntered: false,
+    },
+    {
+        id: 'middle', label: '中', description: '只留期待度、等級都在這以上的',
+        bound: 'atLeast', wantLevel: 3, accountLevel: 2, keepUnmatched: true, showsEntered: false,
+    },
+    {
+        id: 'withdraw', label: '退', description: '只留期待度、等級都在這以下的，暫時顯示已入',
+        bound: 'atMost', wantLevel: 2, accountLevel: 2, keepUnmatched: true, showsEntered: true,
+    },
+];
+
+/** The preset with this id; the `none` preset for an id no preset has. */
+export function presetOf(id: string): FilterPreset {
+    return filterPresets.find(preset => preset.id === id) ?? noPreset;
+}

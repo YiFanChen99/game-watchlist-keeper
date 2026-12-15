@@ -6,7 +6,7 @@ import type { GiveawayRow, GiveawayRowElement } from '../../src/page/giveawayRow
 
 const baseRow: GiveawayRow = {
     entered: false,
-    levelRestricted: false,
+    accountLevel: 0,
     regionRestricted: false,
     wantLevel: 3,
 };
@@ -42,7 +42,7 @@ afterEach(() => {
 describe('applyHiddenState', () => {
     it('marks the rows the criteria hide and reports the counts', () => {
         const rows = makeRows();
-        const result = applyHiddenState(rows, criteria({ hideEntered: true, wantLevel: 2 }), false);
+        const result = applyHiddenState(rows, criteria({ hideEntered: true, preset: 'middle', wantLevel: 2 }), false);
 
         expect(rows.map(({ element }) => isHidden(element))).toEqual([true, false, true]);
         expect(result).toEqual({ shown: 1, hidden: 2 });

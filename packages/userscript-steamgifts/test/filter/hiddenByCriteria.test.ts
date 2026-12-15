@@ -6,7 +6,7 @@ import type { GiveawayRow } from '../../src/page/giveawayRows';
 
 const row: GiveawayRow = {
     entered: false,
-    levelRestricted: false,
+    accountLevel: 0,
     regionRestricted: false,
     wantLevel: 3,
 };
@@ -16,7 +16,7 @@ const criteria = (changes: Partial<FilterCriteria>): FilterCriteria => ({ ...def
 
 describe('isHiddenByCriteria', () => {
     it('hides nothing with the default criteria', () => {
-        expect(isHiddenByCriteria({ ...row, entered: true, levelRestricted: true, regionRestricted: true, wantLevel: 1 }, defaultFilterCriteria, false)).toBe(false);
+        expect(isHiddenByCriteria({ ...row, entered: true, accountLevel: 2, regionRestricted: true, wantLevel: 1 }, defaultFilterCriteria, false)).toBe(false);
     });
 
     describe('hideEntered', () => {
@@ -38,46 +38,70 @@ describe('isHiddenByCriteria', () => {
         });
     });
 
-    describe('wantLevel atLeast', () => {
-        it('hides a level below the minimum and keeps the minimum itself', () => {
-            expect(isHiddenByCriteria({ ...row, wantLevel: 2 }, criteria({ wantLevel: 3 }), false)).toBe(true);
-            expect(isHiddenByCriteria({ ...row, wantLevel: 3 }, criteria({ wantLevel: 3 }), false)).toBe(false);
+    describe('the 中 preset (at least, keeping unmatched giveaways)', () => {
+        const middle = (changes: Partial<FilterCriteria>) => criteria({ preset: 'middle', ...changes });
+
+        it('hides a want level below the bound and keeps the bound itself', () => {
+            const hiddenLevels = [1, 2, 3, 4, 5].filter(wantLevel => isHiddenByCriteria({ ...row, wantLevel }, middle({ wantLevel: 3 }), false));
+            expect(hiddenLevels).toEqual([1, 2]);
         });
 
-        it('keeps an unmatched giveaway when keepUnmatched is on', () => {
-            const settings = criteria({ wantLevel: 3, keepUnmatched: true });
-            expect(isHiddenByCriteria({ ...row, wantLevel: null }, settings, false)).toBe(false);
+        it('hides an account level below the bound, including none, and keeps the bound itself', () => {
+            const hiddenLevels = [0, 1, 2, 3].filter(accountLevel => isHiddenByCriteria({ ...row, accountLevel }, middle({ accountLevel: 2 }), false));
+            expect(hiddenLevels).toEqual([0, 1]);
         });
 
-        it('hides an unmatched giveaway when keepUnmatched is off', () => {
-            const settings = criteria({ wantLevel: 3, keepUnmatched: false });
-            expect(isHiddenByCriteria({ ...row, wantLevel: null }, settings, false)).toBe(true);
+        it('keeps only the giveaways that pass both levels', () => {
+            const settings = middle({ wantLevel: 3, accountLevel: 2 });
+            expect(isHiddenByCriteria({ ...row, wantLevel: 3, accountLevel: 2 }, settings, false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 2, accountLevel: 2 }, settings, false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 3, accountLevel: 1 }, settings, false)).toBe(true);
         });
 
-        it('ignores keepUnmatched when no want level is set', () => {
-            expect(isHiddenByCriteria({ ...row, wantLevel: null }, criteria({ keepUnmatched: false }), false)).toBe(false);
+        it('keeps an unmatched giveaway, but still applies the account level to it', () => {
+            const unmatched = { ...row, wantLevel: null };
+            expect(isHiddenByCriteria({ ...unmatched, accountLevel: 2 }, middle({ wantLevel: 3, accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...unmatched, accountLevel: 1 }, middle({ wantLevel: 3, accountLevel: 2 }), false)).toBe(true);
+        });
+
+        it('leaves out a level set to none', () => {
+            expect(isHiddenByCriteria({ ...row, wantLevel: 1, accountLevel: 0 }, middle({ wantLevel: null, accountLevel: null }), false)).toBe(false);
         });
     });
 
-    describe('wantLevel atMost', () => {
-        const atMost = (changes: Partial<FilterCriteria>) => criteria({ wantLevelBound: 'atMost', ...changes });
+    describe('the 高 preset (at least, hiding unmatched giveaways)', () => {
+        it('hides an unmatched giveaway while a want level is set', () => {
+            const unmatched = { ...row, wantLevel: null };
+            expect(isHiddenByCriteria(unmatched, criteria({ preset: 'high', wantLevel: 4 }), false)).toBe(true);
+            expect(isHiddenByCriteria(unmatched, criteria({ preset: 'high', wantLevel: null }), false)).toBe(false);
+        });
+    });
 
-        it('hides a level above the bound and keeps the bound itself', () => {
-            const hiddenLevels = [1, 2, 3, 4, 5].filter(wantLevel => isHiddenByCriteria({ ...row, wantLevel }, atMost({ wantLevel: 3 }), false));
-            expect(hiddenLevels).toEqual([4, 5]);
+    describe('the 退 preset (at most)', () => {
+        const withdraw = (changes: Partial<FilterCriteria>) => criteria({ preset: 'withdraw', ...changes });
+
+        it('hides the levels above the bounds and keeps the bounds themselves', () => {
+            const hiddenWant = [1, 2, 3, 4, 5].filter(wantLevel => isHiddenByCriteria({ ...row, wantLevel }, withdraw({ wantLevel: 2 }), false));
+            expect(hiddenWant).toEqual([3, 4, 5]);
+            const hiddenAccount = [0, 1, 2, 3].filter(accountLevel => isHiddenByCriteria({ ...row, accountLevel }, withdraw({ accountLevel: 2 }), false));
+            expect(hiddenAccount).toEqual([3]);
         });
 
-        it('keeps an unmatched giveaway when keepUnmatched is on, and hides it when off', () => {
-            const unmatched = { ...row, wantLevel: null };
-            expect(isHiddenByCriteria(unmatched, atMost({ wantLevel: 3, keepUnmatched: true }), false)).toBe(false);
-            expect(isHiddenByCriteria(unmatched, atMost({ wantLevel: 3, keepUnmatched: false }), false)).toBe(true);
+        it('keeps an unmatched giveaway', () => {
+            expect(isHiddenByCriteria({ ...row, wantLevel: null }, withdraw({ wantLevel: 2 }), false)).toBe(false);
+        });
+    });
+
+    describe('no preset', () => {
+        it('ignores levels left in the criteria', () => {
+            expect(isHiddenByCriteria({ ...row, wantLevel: 1, accountLevel: 0 }, criteria({ wantLevel: 5, accountLevel: 5 }), false)).toBe(false);
         });
     });
 
     describe('hideLevelRestricted', () => {
         it('hides a giveaway that requires an account level, and keeps one that does not', () => {
             const settings = criteria({ hideLevelRestricted: true });
-            expect(isHiddenByCriteria({ ...row, levelRestricted: true }, settings, false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, accountLevel: 2 }, settings, false)).toBe(true);
             expect(isHiddenByCriteria(row, settings, false)).toBe(false);
         });
     });
@@ -92,7 +116,7 @@ describe('isHiddenByCriteria', () => {
 
     describe('overlapping conditions', () => {
         it('stays hidden while any condition still hides it', () => {
-            const both = { ...row, entered: true, levelRestricted: true };
+            const both = { ...row, entered: true, accountLevel: 2 };
             const settings = criteria({ hideEntered: true, hideLevelRestricted: true });
             expect(isHiddenByCriteria(both, settings, false)).toBe(true);
             // Turning off one of the two must not reveal the row while the other still applies.

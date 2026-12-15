@@ -53,9 +53,9 @@ describe('readGiveawayRows', () => {
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { entered: false, levelRestricted: false, regionRestricted: false, wantLevel: 3 },
-            { entered: true, levelRestricted: true, regionRestricted: false, wantLevel: 2 },
-            { entered: false, levelRestricted: false, regionRestricted: true, wantLevel: null },
+            { entered: false, accountLevel: 0, regionRestricted: false, wantLevel: 3 },
+            { entered: true, accountLevel: 2, regionRestricted: false, wantLevel: 2 },
+            { entered: false, accountLevel: 0, regionRestricted: true, wantLevel: null },
         ]);
     });
 
@@ -109,8 +109,14 @@ describe('the filter on the list page', () => {
             listPage([{ name: 'Tacoma', steamUrl: tacomaUrl }, { name: 'Gone Home' }]),
             [{ B: 'Tacoma', K: 3, G: today }],
         );
-        // Gone Home is not matched to the sheet: kept by default, hidden when keepUnmatched is off.
-        expect(hiddenNames(criteria({ wantLevel: 4 }))).toEqual(['Tacoma']);
-        expect(hiddenNames(criteria({ wantLevel: 4, keepUnmatched: false }))).toEqual(['Tacoma', 'Gone Home']);
+        // Gone Home is not matched to the sheet: 中 keeps it, 高 hides it.
+        expect(hiddenNames(criteria({ preset: 'middle', wantLevel: 4 }))).toEqual(['Tacoma']);
+        expect(hiddenNames(criteria({ preset: 'high', wantLevel: 4 }))).toEqual(['Tacoma', 'Gone Home']);
+    });
+
+    it('filters by the account level the row requires', () => {
+        annotate(listPage([{ name: 'Open' }, { name: 'Level 1', level: 'Level 1+' }, { name: 'Level 3', level: 'Level 3+' }]), []);
+        expect(hiddenNames(criteria({ preset: 'middle', accountLevel: 2 }))).toEqual(['Open', 'Level 1']);
+        expect(hiddenNames(criteria({ preset: 'withdraw', accountLevel: 2 }))).toEqual(['Level 3']);
     });
 });

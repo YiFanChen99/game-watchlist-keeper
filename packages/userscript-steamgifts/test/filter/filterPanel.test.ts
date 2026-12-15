@@ -14,11 +14,11 @@ function mount(initial: FilterCriteria, onChange = vi.fn<(criteria: FilterCriter
     const panel = createFilterPanel(initial, onChange);
     document.body.append(panel.element);
     const checkbox = panel.element.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    const [bound, level] = panel.element.querySelectorAll<HTMLSelectElement>('select');
-    if (!checkbox || !bound || !level) {
-        throw new Error('the panel has no checkbox or no two selects');
+    const [preset, want, account] = panel.element.querySelectorAll<HTMLSelectElement>('select');
+    if (!checkbox || !preset || !want || !account) {
+        throw new Error('the panel has no checkbox or no three selects');
     }
-    return { panel, onChange, checkbox, bound, level };
+    return { panel, onChange, checkbox, preset, want, account };
 }
 
 /** Picks `value` in `select` as the user would. */
@@ -27,52 +27,72 @@ function choose(select: HTMLSelectElement, value: string): void {
     select.dispatchEvent(new Event('change'));
 }
 
+const texts = (select: HTMLSelectElement) => [...select.options].map(option => option.text);
+
 describe('createFilterPanel', () => {
-    it('labels its controls 隱藏已入, 滿 or 頂, and one W1–W5', () => {
-        const { panel, bound, level } = mount(defaultFilterCriteria);
-        expect(panel.element.textContent).toMatch(/^隱藏已入/);
-        expect([...bound.options].map(option => option.text)).toEqual(['滿', '頂']);
-        expect([...level.options].map(option => option.text)).toEqual(['—', 'W1', 'W2', 'W3', 'W4', 'W5']);
+    it('shows the preset, W1–W5 and Lv1–Lv5 selects before 隱藏已入', () => {
+        const { panel, preset, want, account } = mount(defaultFilterCriteria);
+        expect(texts(preset)).toEqual(['—', '高', '中', '退']);
+        expect(texts(want)).toEqual(['—', 'W1', 'W2', 'W3', 'W4', 'W5']);
+        expect(texts(account)).toEqual(['—', 'Lv1', 'Lv2', 'Lv3', 'Lv4', 'Lv5']);
+        expect(panel.element.textContent).toMatch(/隱藏已入$/);
+    });
+
+    it('disables the level selects at —', () => {
+        const { want, account } = mount(defaultFilterCriteria);
+        expect([want.value, account.value]).toEqual(['', '']);
+        expect([want.disabled, account.disabled]).toEqual([true, true]);
     });
 
     it('shows the saved conditions', () => {
-        const { checkbox, bound, level } = mount({
-            ...defaultFilterCriteria, hideEntered: true, wantLevel: 2, wantLevelBound: 'atMost',
+        const { checkbox, preset, want, account } = mount({
+            ...defaultFilterCriteria, hideEntered: true, preset: 'middle', wantLevel: 5, accountLevel: 1,
         });
         expect(checkbox.checked).toBe(true);
-        expect(bound.value).toBe('atMost');
-        expect(level.value).toBe('2');
+        expect([preset.value, want.value, account.value]).toEqual(['middle', '5', '1']);
+        expect([want.disabled, account.disabled]).toEqual([false, false]);
+    });
+
+    it('starts the level selects at the picked preset\'s levels', () => {
+        const { preset, want, account, onChange } = mount(defaultFilterCriteria);
+
+        choose(preset, 'high');
+        expect([want.value, account.value]).toEqual(['4', '']);
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, preset: 'high', wantLevel: 4 });
+
+        choose(preset, 'none');
+        expect([want.value, account.value, String(want.disabled)]).toEqual(['', '', 'true']);
+    });
+
+    it('reports a level change with the full criteria', () => {
+        const initial = { ...defaultFilterCriteria, preset: 'middle', wantLevel: 3, accountLevel: 2, hideRegionRestricted: true } as const;
+        const { want, account, onChange } = mount(initial);
+
+        choose(want, '5');
+        expect(onChange).toHaveBeenLastCalledWith({ ...initial, wantLevel: 5 });
+
+        choose(account, '');
+        expect(onChange).toHaveBeenLastCalledWith({ ...initial, wantLevel: 5, accountLevel: null });
+    });
+
+    it('unticks 隱藏已入 in 退 and ticks it again on leaving', () => {
+        const { checkbox, preset } = mount({ ...defaultFilterCriteria, hideEntered: true });
+
+        choose(preset, 'withdraw');
+        expect(checkbox.checked).toBe(false);
+
+        choose(preset, 'middle');
+        expect(checkbox.checked).toBe(true);
     });
 
     it('reports the hide-entered change with the full criteria', () => {
-        const initial = { ...defaultFilterCriteria, keepUnmatched: false };
+        const initial = { ...defaultFilterCriteria, hideRegionRestricted: true };
         const { checkbox, onChange } = mount(initial);
 
         checkbox.checked = true;
         checkbox.dispatchEvent(new Event('change'));
 
         expect(onChange).toHaveBeenCalledWith({ ...initial, hideEntered: true });
-    });
-
-    it('reports the want level, and none for the empty option', () => {
-        const { level, onChange } = mount(defaultFilterCriteria);
-
-        choose(level, '3');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3 });
-
-        choose(level, '');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: null });
-    });
-
-    it('switches the same want level between 滿 and 頂', () => {
-        const { bound, level, onChange } = mount(defaultFilterCriteria);
-
-        choose(level, '3');
-        choose(bound, 'atMost');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3, wantLevelBound: 'atMost' });
-
-        choose(bound, 'atLeast');
-        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3, wantLevelBound: 'atLeast' });
     });
 
     it('shows how many rows are hidden', () => {
