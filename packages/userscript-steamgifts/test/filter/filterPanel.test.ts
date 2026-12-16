@@ -15,10 +15,11 @@ function mount(initial: FilterCriteria, onChange = vi.fn<(criteria: FilterCriter
     document.body.append(panel.element);
     const checkbox = panel.element.querySelector<HTMLInputElement>('input[type="checkbox"]');
     const [preset, want, account] = panel.element.querySelectorAll<HTMLSelectElement>('select');
-    if (!checkbox || !preset || !want || !account) {
-        throw new Error('the panel has no checkbox or no three selects');
+    const clear = panel.element.querySelector('button');
+    if (!checkbox || !preset || !want || !account || !clear) {
+        throw new Error('the panel has no checkbox, no three selects or no clear button');
     }
-    return { panel, onChange, checkbox, preset, want, account };
+    return { panel, onChange, checkbox, preset, want, account, clear };
 }
 
 /** Picks `value` in `select` as the user would. */
@@ -38,19 +39,34 @@ describe('createFilterPanel', () => {
         expect(panel.element.textContent).toMatch(/隱藏已入$/);
     });
 
-    it('disables the level selects at —', () => {
-        const { want, account } = mount(defaultFilterCriteria);
-        expect([want.value, account.value]).toEqual(['', '']);
-        expect([want.disabled, account.disabled]).toEqual([true, true]);
+    it('lets a level be picked at —', () => {
+        const { preset, want, account, onChange } = mount(defaultFilterCriteria);
+        expect([want.disabled, account.disabled]).toEqual([false, false]);
+
+        choose(want, '3');
+        expect([preset.value, want.value, account.value]).toEqual(['none', '3', '']);
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, wantLevel: 3 });
     });
 
-    it('shows the saved conditions', () => {
+    it('sets the three selects back to — with the button after them, so the same preset can be picked again', () => {
+        const { preset, want, account, clear, onChange } = mount({ ...defaultFilterCriteria, hideEntered: true });
+        expect(clear.previousElementSibling).toBe(account);
+
+        choose(preset, 'middle');
+        clear.click();
+        expect([preset.value, want.value, account.value]).toEqual(['none', '', '']);
+        expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, hideEntered: true });
+
+        choose(preset, 'middle');
+        expect([want.value, account.value]).toEqual(['3', '2']);
+    });
+
+    it('shows the given conditions', () => {
         const { checkbox, preset, want, account } = mount({
             ...defaultFilterCriteria, hideEntered: true, preset: 'middle', wantLevel: 5, accountLevel: 1,
         });
         expect(checkbox.checked).toBe(true);
         expect([preset.value, want.value, account.value]).toEqual(['middle', '5', '1']);
-        expect([want.disabled, account.disabled]).toEqual([false, false]);
     });
 
     it('starts the level selects at the picked preset\'s levels', () => {
@@ -61,11 +77,11 @@ describe('createFilterPanel', () => {
         expect(onChange).toHaveBeenLastCalledWith({ ...defaultFilterCriteria, preset: 'high', wantLevel: 4 });
 
         choose(preset, 'none');
-        expect([want.value, account.value, String(want.disabled)]).toEqual(['', '', 'true']);
+        expect([want.value, account.value]).toEqual(['', '']);
     });
 
     it('reports a level change with the full criteria', () => {
-        const initial = { ...defaultFilterCriteria, preset: 'middle', wantLevel: 3, accountLevel: 2, hideRegionRestricted: true } as const;
+        const initial = { ...defaultFilterCriteria, preset: 'middle', wantLevel: 3, accountLevel: 2 } as const;
         const { want, account, onChange } = mount(initial);
 
         choose(want, '5');
@@ -86,7 +102,7 @@ describe('createFilterPanel', () => {
     });
 
     it('reports the hide-entered change with the full criteria', () => {
-        const initial = { ...defaultFilterCriteria, hideRegionRestricted: true };
+        const initial = { ...defaultFilterCriteria, preset: 'middle', wantLevel: 3 } as const;
         const { checkbox, onChange } = mount(initial);
 
         checkbox.checked = true;

@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 describe('readGiveawayRows', () => {
-    it('reads the entered, level restriction, region restriction and want level of each row', () => {
+    it('reads the entered state, required account level and want level of each row', () => {
         annotate(
             listPage([
                 { name: 'Tacoma', steamUrl: tacomaUrl },
@@ -53,9 +53,9 @@ describe('readGiveawayRows', () => {
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { entered: false, accountLevel: 0, regionRestricted: false, regionCount: null, wantLevel: 3 },
-            { entered: true, accountLevel: 2, regionRestricted: false, regionCount: null, wantLevel: 2 },
-            { entered: false, accountLevel: 0, regionRestricted: true, regionCount: null, wantLevel: null },
+            { entered: false, accountLevel: 0, regionCount: null, wantLevel: 3 },
+            { entered: true, accountLevel: 2, regionCount: null, wantLevel: 2 },
+            { entered: false, accountLevel: 0, regionCount: null, wantLevel: null },
         ]);
     });
 
@@ -92,16 +92,6 @@ describe('the filter on the list page', () => {
     it('keeps entered rows on a search page', () => {
         annotate(listPage([{ name: 'Tacoma', entered: true }]), []);
         expect(hiddenNames(criteria({ hideEntered: true }), true)).toEqual([]);
-    });
-
-    it('hides the giveaways that require an account level', () => {
-        annotate(listPage([{ name: 'Open' }, { name: 'Leveled', level: 'Level 1+' }]), []);
-        expect(hiddenNames(criteria({ hideLevelRestricted: true }))).toEqual(['Leveled']);
-    });
-
-    it('hides the region-restricted giveaways', () => {
-        annotate(listPage([{ name: 'Open' }, { name: 'Region', regionUrl: '/giveaway/aBcDe/slug/region-restrictions' }]), []);
-        expect(hiddenNames(criteria({ hideRegionRestricted: true }))).toEqual(['Region']);
     });
 
     it('filters by the want level the annotation put on the row', () => {

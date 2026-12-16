@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { effectiveAccountLevel, regionLevelOf } from '../../src/filter/regionLevels';
 import type { GiveawayRow } from '../../src/page/giveawayRows';
 
-const row: GiveawayRow = { entered: false, accountLevel: 0, regionRestricted: true, regionCount: null, wantLevel: 3 };
+const row: GiveawayRow = { entered: false, accountLevel: 0, regionCount: null, wantLevel: 3 };
 
 describe('regionLevelOf', () => {
     it('counts each region count as the level of the narrowest bound it is within', () => {

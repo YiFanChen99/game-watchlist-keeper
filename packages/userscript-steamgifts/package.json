@@ -1,6 +1,6 @@
 {
   "name": "@watchlist/userscript-steamgifts",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "private": true,
   "description": "Annotate SteamGifts giveaways with wishlist rating (from Google Sheet) and region-restriction count, show a game's sheet prices on request, refresh a game's sheet row from Steam, filter the giveaway list by wishlist rating, required account level (counting a region restriction as one) and entered state with presets, let SteamGifts' quick-entry button enter a giveaway without opening its description first, next to the time left, and enter or leave every shown giveaway at once within the points and their 400 cap",
   "author": "YiFanChen99",

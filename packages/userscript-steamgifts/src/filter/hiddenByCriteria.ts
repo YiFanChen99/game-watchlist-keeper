@@ -19,16 +19,7 @@ export function isHiddenByCriteria(row: GiveawayRow, criteria: FilterCriteria, h
     if (criteria.hideEntered && row.entered && !hasSearchQuery) {
         return true;
     }
-    if (criteria.hideLevelRestricted && row.accountLevel > 0) {
-        return true;
-    }
-    if (criteria.hideRegionRestricted && row.regionRestricted) {
-        return true;
-    }
     const preset = presetOf(criteria.preset);
-    if (preset.bound === null) {
-        return false;
-    }
     if (criteria.wantLevel !== null) {
         if (row.wantLevel === null) {
             if (!preset.keepUnmatched) {

@@ -1,5 +1,5 @@
-import { type FilterCriteria, pickPreset } from './criteria';
-import { accountLevels, filterPresets, type FilterPresetId, presetOf, wantLevels } from './presets';
+import { clearPreset, type FilterCriteria, pickPreset } from './criteria';
+import { accountLevels, filterPresets, type FilterPresetId, wantLevels } from './presets';
 
 /** The list filter's controls in the list heading, and the count of rows it hides. */
 export interface FilterPanel {
@@ -24,9 +24,9 @@ const controlStyle: Partial<CSSStyleDeclaration> = {
 };
 
 /**
- * Creates the panel: a preset select and its want level and account level selects, then
- * 隱藏已入. A change calls `onChange` with the full criteria, so the caller saves and applies them.
- * The conditions the panel does not show are kept as they were.
+ * Creates the panel: a preset select, its want level and account level selects and the button that
+ * sets the three back to `—`, then 隱藏已入. A change calls `onChange` with the full criteria, so the
+ * caller saves and applies them.
  */
 export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: FilterCriteria) => void): FilterPanel {
     let criteria = initial;
@@ -40,10 +40,15 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     const wantSelect = levelSelectOf(wantLevels, 'W');
     wantSelect.title = '期待度';
     const accountSelect = levelSelectOf(accountLevels, 'Lv');
-    accountSelect.title = '要求的帳號等級；有區域限制時，依區域數換算成等級，取兩者較高的';
+    accountSelect.title = '要求的帳號等級概念';
+    const clearButton = document.createElement('button');
+    clearButton.type = 'button';
+    clearButton.title = '清除篩選';
+    clearButton.innerHTML = '<i class="fa fa-times-circle"></i>';
+    Object.assign(clearButton.style, controlStyle, { padding: '0 4px', cursor: 'pointer' });
     const presetControls = document.createElement('span');
     Object.assign(presetControls.style, { display: 'flex', alignItems: 'center', gap: '2px' });
-    presetControls.append(presetSelect, wantSelect, accountSelect);
+    presetControls.append(presetSelect, wantSelect, accountSelect, clearButton);
 
     const enteredBox = document.createElement('input');
     enteredBox.type = 'checkbox';
@@ -57,11 +62,8 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     /** Shows `criteria`; picking a preset changes the other controls too. */
     const render = () => {
         presetSelect.value = criteria.preset;
-        const filtersLevels = presetOf(criteria.preset).bound !== null;
         wantSelect.value = levelValue(criteria.wantLevel);
-        wantSelect.disabled = !filtersLevels;
         accountSelect.value = levelValue(criteria.accountLevel);
-        accountSelect.disabled = !filtersLevels;
         enteredBox.checked = criteria.hideEntered;
     };
     const update = (next: FilterCriteria) => {
@@ -77,6 +79,9 @@ export function createFilterPanel(initial: FilterCriteria, onChange: (criteria: 
     });
     accountSelect.addEventListener('change', () => {
         update({ ...criteria, accountLevel: levelOf(accountSelect.value) });
+    });
+    clearButton.addEventListener('click', () => {
+        update(clearPreset(criteria));
     });
     enteredBox.addEventListener('change', () => {
         update({ ...criteria, hideEntered: enteredBox.checked });
