@@ -9,6 +9,7 @@ const row: GiveawayRow = {
     entered: false,
     accountLevel: 0,
     durationMinutes: null,
+    copies: 1,
     regionCount: null,
     wantLevel: 3,
 };
@@ -106,6 +107,14 @@ describe('isHiddenByCriteria', () => {
             const short = { ...row, accountLevel: 1, durationMinutes: 720 };
             expect(isHiddenByCriteria(short, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
             expect(isHiddenByCriteria({ ...short, accountLevel: 2 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
+        });
+    });
+
+    describe('several copies', () => {
+        it('raise the effective level, so 中 Lv2 keeps 2 copies without a level and 退 Lv2 hides 3', () => {
+            expect(isHiddenByCriteria({ ...row, copies: 2 }, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, copies: 2 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, copies: 3 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
         });
     });
 

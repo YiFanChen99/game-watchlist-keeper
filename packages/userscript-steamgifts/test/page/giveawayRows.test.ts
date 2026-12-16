@@ -54,10 +54,15 @@ describe('readGiveawayRows', () => {
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: 3 },
-            { featured: false, entered: true, accountLevel: 2, durationMinutes: 180, regionCount: null, wantLevel: 2 },
-            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: null },
+            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, copies: 1, regionCount: null, wantLevel: 3 },
+            { featured: false, entered: true, accountLevel: 2, durationMinutes: 180, copies: 1, regionCount: null, wantLevel: 2 },
+            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, copies: 1, regionCount: null, wantLevel: null },
         ]);
+    });
+
+    it('reads the copies from the heading, after the annotation is added', () => {
+        annotate(listPage([{ name: 'One' }, { name: 'Three', copies: 3 }, { name: 'Many', copies: 1200 }]), []);
+        expect(readGiveawayRows(document).map(({ row }) => row.copies)).toEqual([1, 3, 1200]);
     });
 
     it('reads no duration from a row without the creation time', () => {

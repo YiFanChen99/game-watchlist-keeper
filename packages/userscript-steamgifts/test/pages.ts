@@ -17,6 +17,8 @@ export interface Giveaway {
     description?: boolean;
     /** The points it costs, shown as `(5P)`; 5 by default. */
     cost?: number;
+    /** The copies given away, shown as `(3 Copies)` before the points when there are several; 1 by default. */
+    copies?: number;
     /** The minutes from its creation to its end; a week by default. */
     minutes?: number;
 }
@@ -45,10 +47,10 @@ const quickEntry = (description: boolean) => `
 
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
-    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false, cost = 5, minutes = 7 * 24 * 60 }) => `
+    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false, cost = 5, copies = 1, minutes = 7 * 24 * 60 }) => `
         <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}${description ? ' has-description' : ''}"><div class="giveaway__summary">
             <h2 class="giveaway__heading">
-                <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(${cost}P)</span>
+                <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a>${copies > 1 ? `<span class="giveaway__heading__thin">(${copies.toLocaleString('en-US')} Copies)</span>` : ''}<span class="giveaway__heading__thin">(${cost}P)</span>
                 ${steamLink(steamUrl)}
             </h2>
             <div class="giveaway__columns"><div><i class="fa fa-clock-o"></i> <span data-timestamp="1797289200">5 hours</span> remaining</div><div class="giveaway__column--width-fill text-right"><span data-timestamp="${1797289200 - minutes * 60}">1 day</span> ago by <a class="giveaway__username" href="/user/someone">someone</a></div>${level

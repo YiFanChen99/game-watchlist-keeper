@@ -9,6 +9,7 @@ const baseRow: GiveawayRow = {
     entered: false,
     accountLevel: 0,
     durationMinutes: null,
+    copies: 1,
     regionCount: null,
     wantLevel: 3,
 };

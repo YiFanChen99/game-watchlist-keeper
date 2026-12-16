@@ -10,7 +10,8 @@ import { type LevelBound, presetOf } from './presets';
  * Each active condition can only hide a row, and the row is hidden if any of them does.
  * So the conditions combine as OR and their order does not matter; for the giveaways kept,
  * the preset's want level and account level combine as AND. The account level compared is the
- * effective one, which a short time to enter and a region restriction raise (see effectiveLevel.ts).
+ * effective one, which a short time to enter, a region restriction and several copies raise (see
+ * effectiveLevel.ts).
  * With either level set, the Featured giveaways are hidden whatever their own levels.
  *
  * @param hasSearchQuery The page has a search query, e.g. `?q=`. Entered giveaways then stay
