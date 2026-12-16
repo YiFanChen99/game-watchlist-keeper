@@ -2,7 +2,7 @@ import { type GiveawayRowElement, isEntered } from '../page/giveawayRows';
 import { StatusBubble } from '../widgets';
 
 /**
- * Enter or leave every shown giveaway at once, by clicking SteamGifts' own ⊕ or ⊖ of each row in
+ * Enter or leave every shown giveaway below Featured at once, by clicking SteamGifts' own ⊕ or ⊖ of each row in
  * turn (see quickEntry.ts), after confirming how many giveaways it takes and how the points change.
  *
  * Read from SteamGifts' bundle-v18.js: a click on ⊕ or ⊖ appends `.giveaway__quick-entry-loading`
@@ -59,6 +59,9 @@ const buttonSelector: Record<BulkAction, string> = {
     enter: '.giveaway__quick-entry-btn--insert',
     leave: '.giveaway__quick-entry-btn--delete',
 };
+
+/** SteamGifts' Featured box above the list. Its rows are list rows too, in the page even while `Show N More` folds them. */
+const featuredSelector = '.pinned-giveaways';
 
 const buttonStyle: Partial<CSSStyleDeclaration> = {
     height: '22px', margin: '0', padding: '0 4px', fontSize: '13px', lineHeight: '20px', boxSizing: 'border-box',
@@ -129,10 +132,13 @@ function readCost(row: HTMLElement): number | null {
     return null;
 }
 
-/** The shown rows the action can take: with a cost and the action's ⊕ or ⊖. */
+/** The shown rows the action can take: not Featured, with a cost and the action's ⊕ or ⊖. */
 export function readEntryRows(rows: readonly GiveawayRowElement[], action: BulkAction): EntryRow[] {
     const entryRows: EntryRow[] = [];
     for (const { element, row } of rows) {
+        if (element.closest(featuredSelector)) {
+            continue;
+        }
         const cost = readCost(element);
         if (cost !== null && element.querySelector(buttonSelector[action])) {
             entryRows.push({ element, entered: row.entered, cost });

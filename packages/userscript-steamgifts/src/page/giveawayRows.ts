@@ -6,6 +6,8 @@ export interface GiveawayRow {
     entered: boolean;
     /** The SteamGifts account level the giveaway requires, from `Level 2+`; 0 when it requires none. */
     accountLevel: number;
+    /** The minutes from the giveaway's creation to its end, not the time left; `null` when the row does not show both times. */
+    durationMinutes: number | null;
     /** The number of regions a region-restricted giveaway is open to, once the annotation has read it; `null` before that and without a restriction. */
     regionCount: number | null;
     /** The lowest wishlist level (期待度) among the matched sheet games; `null` when none matched. */
@@ -56,6 +58,7 @@ export function readGiveawayRows(root: ParentNode): GiveawayRowElement[] {
         const row: GiveawayRow = {
             entered: isEntered(element),
             accountLevel: readAccountLevel(element),
+            durationMinutes: readDurationMinutes(element),
             regionCount: readRegionCount(element),
             wantLevel: readWantLevel(element),
         };
@@ -72,4 +75,19 @@ function readAccountLevel(row: HTMLElement): number {
     const text = row.querySelector('.giveaway__column--contributor-level')?.textContent ?? '';
     const digits = /\d+/.exec(text);
     return digits ? Number(digits[0]) : 0;
+}
+
+/**
+ * The minutes a row's giveaway is open in all. Its columns show the end (`5 hours remaining`) and then
+ * the creation (`1 day ago by …`), each with its Unix time in seconds. The page does not show when a
+ * giveaway scheduled for later starts, so such a one counts from its creation.
+ */
+function readDurationMinutes(row: HTMLElement): number | null {
+    const [end, created] = [...row.querySelectorAll<HTMLElement>('.giveaway__columns [data-timestamp]')]
+        .map(element => Number(element.dataset.timestamp));
+    if (end === undefined || created === undefined) {
+        return null;
+    }
+    const minutes = (end - created) / 60;
+    return minutes > 0 ? minutes : null;
 }
