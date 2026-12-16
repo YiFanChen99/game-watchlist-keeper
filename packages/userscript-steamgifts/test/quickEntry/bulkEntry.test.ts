@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { readGiveawayRows } from '../../src/page/giveawayRows';
 import {
-    type BulkPlan, confirmMessage, createBulkEntryButtons, type EntryRow, maxPoints, planBulkEntry, readEntryRows, readPoints,
+    type BulkPlan, confirmMessage, createBulkEntryButtons, type EntryRow, maxPoints, maxUnconfirmed, planBulkEntry, readEntryRows,
+    readPoints,
 } from '../../src/quickEntry/bulkEntry';
 import { featuredBox, type Giveaway, listPage, navPoints, shownMessages } from '../pages';
 
@@ -64,10 +65,10 @@ function fakeSteamGifts(answer?: (action: string) => string | null): void {
 }
 
 /** Renders a list page with the points, and the buttons over all its rows. */
-function mount(points: number, giveaways: Giveaway[], confirm = vi.fn(() => true)) {
+function mount(points: number, giveaways: Giveaway[], { confirm = vi.fn(() => true), unconfirmed = maxUnconfirmed }: { confirm?: Mock<() => boolean>; unconfirmed?: number } = {}) {
     document.body.innerHTML = navPoints(points) + listPage(giveaways);
     const onDone = vi.fn();
-    const element = createBulkEntryButtons({ shownRows: () => readGiveawayRows(document), onDone, confirm, gapMs: 0, timeoutMs: 1000 });
+    const element = createBulkEntryButtons({ shownRows: () => readGiveawayRows(document), onDone, confirm, unconfirmed, gapMs: 0, timeoutMs: 1000 });
     document.body.append(element);
     const [enter, leave] = element.querySelectorAll('button');
     if (!enter || !leave) {
@@ -153,7 +154,7 @@ describe('createBulkEntryButtons', () => {
 
     it('enters the giveaways after confirming, then reports and filters again', async () => {
         fakeSteamGifts();
-        const { enter, onDone, confirm } = mount(100, [{ name: 'A', cost: 30 }, { name: 'B', entered: true }, { name: 'C', cost: 10 }, { name: 'D', cost: 80 }, { name: 'E', cost: 5 }]);
+        const { enter, onDone, confirm } = mount(100, [{ name: 'A', cost: 30 }, { name: 'B', entered: true }, { name: 'C', cost: 10 }, { name: 'D', cost: 80 }, { name: 'E', cost: 5 }], { unconfirmed: 1 });
 
         await press(enter);
 
@@ -164,9 +165,25 @@ describe('createBulkEntryButtons', () => {
         expect(shownMessages()).toEqual(['已全加 2 筆，現在 60 點，從 D 起點數不夠，剩下 2 筆不處理。']);
     });
 
+    it('asks only when it takes more than a few giveaways, not counting those left out', async () => {
+        fakeSteamGifts();
+        const giveaways = Array.from({ length: maxUnconfirmed + 1 }, (_, index) => ({ name: `G${index}` }));
+
+        // At 5P each, the points cover all but the last one.
+        const few = mount(maxUnconfirmed * 5, giveaways);
+        await press(few.enter);
+        expect(few.confirm).not.toHaveBeenCalled();
+        expect(enteredNames()).toHaveLength(maxUnconfirmed);
+
+        const many = mount(100, giveaways);
+        await press(many.enter);
+        expect(many.confirm).toHaveBeenCalledOnce();
+        expect(enteredNames()).toHaveLength(maxUnconfirmed + 1);
+    });
+
     it('does nothing when the confirmation is declined', async () => {
         fakeSteamGifts();
-        const { enter, onDone } = mount(100, [{ name: 'A' }], vi.fn(() => false));
+        const { enter, onDone } = mount(100, [{ name: 'A' }], { confirm: vi.fn(() => false), unconfirmed: 0 });
 
         await press(enter);
 
