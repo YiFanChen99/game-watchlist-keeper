@@ -18,10 +18,6 @@ export interface FilterCriteria {
      * leaving that preset; `null` while no such preset is picked.
      */
     hideEnteredBefore: boolean | null;
-    /** Hide giveaways that require a SteamGifts account level, e.g. `Level 2+`. */
-    hideLevelRestricted: boolean;
-    /** Hide region-restricted giveaways. */
-    hideRegionRestricted: boolean;
 }
 
 export const defaultFilterCriteria: FilterCriteria = {
@@ -30,8 +26,6 @@ export const defaultFilterCriteria: FilterCriteria = {
     wantLevel: null,
     accountLevel: null,
     hideEnteredBefore: null,
-    hideLevelRestricted: false,
-    hideRegionRestricted: false,
 };
 
 /**
@@ -62,27 +56,7 @@ export function pickPreset(criteria: FilterCriteria, preset: FilterPresetId): Fi
     };
 }
 
-/**
- * Reads criteria saved by an earlier version or edited by hand.
- * Each field with a wrong type falls back to its default, so a bad value never throws.
- * Criteria saved before the presets, with no preset, read as no preset.
- */
-export function parseFilterCriteria(raw: unknown): FilterCriteria {
-    if (typeof raw !== 'object' || raw === null) {
-        return { ...defaultFilterCriteria };
-    }
-    const stored = raw as Partial<Record<keyof FilterCriteria, unknown>>;
-    const flag = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
-    const level = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
-    const preset = presetOf(typeof stored.preset === 'string' ? stored.preset : defaultFilterCriteria.preset);
-    const filtersLevels = preset.bound !== null;
-    return {
-        hideEntered: flag(stored.hideEntered, defaultFilterCriteria.hideEntered),
-        preset: preset.id,
-        wantLevel: filtersLevels ? level(stored.wantLevel) : null,
-        accountLevel: filtersLevels ? level(stored.accountLevel) : null,
-        hideEnteredBefore: preset.showsEntered && typeof stored.hideEnteredBefore === 'boolean' ? stored.hideEnteredBefore : null,
-        hideLevelRestricted: flag(stored.hideLevelRestricted, defaultFilterCriteria.hideLevelRestricted),
-        hideRegionRestricted: flag(stored.hideRegionRestricted, defaultFilterCriteria.hideRegionRestricted),
-    };
+/** Back to the `—` preset without levels, also from levels picked by hand at `—`. */
+export function clearPreset(criteria: FilterCriteria): FilterCriteria {
+    return { ...pickPreset(criteria, 'none'), wantLevel: null, accountLevel: null };
 }

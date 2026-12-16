@@ -7,7 +7,6 @@ import type { GiveawayRow } from '../../src/page/giveawayRows';
 const row: GiveawayRow = {
     entered: false,
     accountLevel: 0,
-    regionRestricted: false,
     regionCount: null,
     wantLevel: 3,
 };
@@ -17,7 +16,7 @@ const criteria = (changes: Partial<FilterCriteria>): FilterCriteria => ({ ...def
 
 describe('isHiddenByCriteria', () => {
     it('hides nothing with the default criteria', () => {
-        expect(isHiddenByCriteria({ ...row, entered: true, accountLevel: 2, regionRestricted: true, wantLevel: 1 }, defaultFilterCriteria, false)).toBe(false);
+        expect(isHiddenByCriteria({ ...row, entered: true, accountLevel: 2, wantLevel: 1 }, defaultFilterCriteria, false)).toBe(false);
     });
 
     describe('hideEntered', () => {
@@ -34,8 +33,8 @@ describe('isHiddenByCriteria', () => {
         });
 
         it('still applies the other conditions on a search page', () => {
-            const settings = criteria({ hideEntered: true, hideRegionRestricted: true });
-            expect(isHiddenByCriteria({ ...row, entered: true, regionRestricted: true }, settings, true)).toBe(true);
+            const settings = criteria({ hideEntered: true, preset: 'middle', accountLevel: 2 });
+            expect(isHiddenByCriteria({ ...row, entered: true, accountLevel: 1 }, settings, true)).toBe(true);
         });
     });
 
@@ -95,52 +94,34 @@ describe('isHiddenByCriteria', () => {
 
     describe('region restriction as an account level', () => {
         it('counts the regions as a level, so 中 Lv2 keeps a giveaway open to 90 regions (Lv3) without a level of its own', () => {
-            const regional = { ...row, regionRestricted: true, regionCount: 90 };
+            const regional = { ...row, regionCount: 90 };
             expect(isHiddenByCriteria(regional, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
             expect(isHiddenByCriteria(regional, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
         });
 
         it('takes the higher level instead of adding them', () => {
             // Level 1+ and 240 regions (Lv1) stay Lv1, below 中 Lv2.
-            const both = { ...row, accountLevel: 1, regionRestricted: true, regionCount: 240 };
+            const both = { ...row, accountLevel: 1, regionCount: 240 };
             expect(isHiddenByCriteria(both, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(true);
-        });
-
-        it('leaves hideLevelRestricted to the required level', () => {
-            const regional = { ...row, regionRestricted: true, regionCount: 3 };
-            expect(isHiddenByCriteria(regional, criteria({ hideLevelRestricted: true }), false)).toBe(false);
         });
     });
 
     describe('no preset', () => {
-        it('ignores levels left in the criteria', () => {
-            expect(isHiddenByCriteria({ ...row, wantLevel: 1, accountLevel: 0 }, criteria({ wantLevel: 5, accountLevel: 5 }), false)).toBe(false);
-        });
-    });
-
-    describe('hideLevelRestricted', () => {
-        it('hides a giveaway that requires an account level, and keeps one that does not', () => {
-            const settings = criteria({ hideLevelRestricted: true });
-            expect(isHiddenByCriteria({ ...row, accountLevel: 2 }, settings, false)).toBe(true);
-            expect(isHiddenByCriteria(row, settings, false)).toBe(false);
-        });
-    });
-
-    describe('hideRegionRestricted', () => {
-        it('hides a region-restricted giveaway, and keeps one that is not', () => {
-            const settings = criteria({ hideRegionRestricted: true });
-            expect(isHiddenByCriteria({ ...row, regionRestricted: true }, settings, false)).toBe(true);
-            expect(isHiddenByCriteria(row, settings, false)).toBe(false);
+        it('keeps the picked levels and above, and unmatched giveaways', () => {
+            const settings = criteria({ wantLevel: 3 });
+            expect(isHiddenByCriteria({ ...row, wantLevel: 2 }, settings, false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 3 }, settings, false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, wantLevel: null }, settings, false)).toBe(false);
         });
     });
 
     describe('overlapping conditions', () => {
         it('stays hidden while any condition still hides it', () => {
-            const both = { ...row, entered: true, accountLevel: 2 };
-            const settings = criteria({ hideEntered: true, hideLevelRestricted: true });
+            const both = { ...row, entered: true, wantLevel: 1 };
+            const settings = criteria({ hideEntered: true, preset: 'middle', wantLevel: 3 });
             expect(isHiddenByCriteria(both, settings, false)).toBe(true);
             // Turning off one of the two must not reveal the row while the other still applies.
-            expect(isHiddenByCriteria(both, criteria({ hideLevelRestricted: true }), false)).toBe(true);
+            expect(isHiddenByCriteria(both, criteria({ preset: 'middle', wantLevel: 3 }), false)).toBe(true);
             expect(isHiddenByCriteria(both, criteria({ hideEntered: true }), false)).toBe(true);
             expect(isHiddenByCriteria(both, defaultFilterCriteria, false)).toBe(false);
         });

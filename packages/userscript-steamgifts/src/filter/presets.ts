@@ -9,8 +9,8 @@ export interface FilterPreset {
     readonly label: string;
     /** What the preset keeps, one line of the preset select's tooltip. */
     readonly description: string;
-    /** `atLeast` keeps giveaways at the picked levels and above, `atMost` those at them and below; `null` filters nothing. */
-    readonly bound: LevelBound | null;
+    /** `atLeast` keeps giveaways at the picked levels and above, `atMost` those at them and below. */
+    readonly bound: LevelBound;
     /** The want level the preset starts at; `null` (`—`) leaves the want level out. */
     readonly wantLevel: number | null;
     /** The required account level the preset starts at; `null` (`—`) leaves the account level out. */
@@ -34,10 +34,10 @@ export const wantLevels: readonly number[] = [1, 2, 3, 4, 5];
 /** The account levels offered, as `Lv1`–`Lv5`. */
 export const accountLevels: readonly number[] = [1, 2, 3, 4, 5];
 
-/** `—`, which filters nothing. */
+/** `—`, which starts without levels, so it filters nothing until one is picked by hand. */
 const noPreset: FilterPreset = {
-    id: 'none', label: '—', description: '不篩',
-    bound: null, wantLevel: null, accountLevel: null, keepUnmatched: true, showsEntered: false,
+    id: 'none', label: '—', description: '不帶條件，自選時只留條件以上的',
+    bound: 'atLeast', wantLevel: null, accountLevel: null, keepUnmatched: true, showsEntered: false,
 };
 
 /** The presets, in the order of their options. The two conditions combine with AND: a giveaway must pass both to stay. */
