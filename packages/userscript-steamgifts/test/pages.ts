@@ -57,6 +57,13 @@ export function listPage(giveaways: Giveaway[]): string {
         </div>${quickEntry(description)}</div></div>`).join('');
 }
 
+/** The Featured box above the list: the same rows, with those after the first few folded until `Show N More`. */
+export function featuredBox(giveaways: Giveaway[]): string {
+    return `
+        <div class="pinned-giveaways-header"><div class="pinned-giveaways-tab">Featured</div><div class="pinned-giveaways-expand" data-more="3">Show 3 More</div></div>
+        <div class="pinned-giveaways">${listPage(giveaways)}</div>`;
+}
+
 /** `/giveaway/<code>/<slug>`: one giveaway. */
 export function giveawayPage({ name, steamUrl, regionUrl }: Giveaway): string {
     return `

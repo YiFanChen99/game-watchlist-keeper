@@ -63,6 +63,7 @@
 - 解鎖用樣式蓋掉 `.is-locked`，不在載入時拿掉 class：SteamGifts 關掉說明時會把 class 加回去。
 - **全加、全退也是按 SteamGifts 自己的 ⊕ / ⊖**，不自己送 `ajax.php`：列的淡化、參加人數、標題列點數都由 SteamGifts 更新，跟手動按一樣。一次一筆，等前一筆回應（`.giveaway__quick-entry-loading` 消失）再按下一筆，中間隔 300ms；否決同時送出：點數要照順序扣，也不想一次打出一堆請求。
 - **只處理篩選後顯示中的列，依頁面順序挑，停在第一筆放不下的**：要處理哪些先用篩選決定。否決略過放不下的、繼續看後面比較便宜的：邏輯較複雜（預估與每筆前的檢查都要分略過或停止），使用者選停下。
+- **全加、全退不處理 Featured**：Featured 排在最上面，全加會先把點數花在那裡，收合在 `Show N More` 裡看不到的也會算進去。否決只排除收合的：使用者選全部排除。篩選照樣套用到 Featured。
 - **全退不超過 400 點上限**：超過的點數會浪費。預估時算一次，每筆按之前再用 `.nav__points` 檢查一次，因為點數會隨時間增加；放不下就停。
 - **先確認再執行，遇到第一筆失敗就停**：確認框列出筆數、點數變化與前後點數。失敗多半是點數或狀態跟預期不同，繼續按下去結果難預料。
 
@@ -117,6 +118,7 @@
 - 這些按鈕的點擊都掛在 `document`，用 `closest('.giveaway__row-outer-wrap')` 找列；說明面板插在 `.giveaway__row-inner-wrap` 後面。所以按鈕組搬到列裡的其他位置也照常運作。（讀 `cdn.steamgifts.com/js/bundle-v18.js` 確認）
 - 按下 ≡、⊕、⊖ 時 SteamGifts 立刻把那顆按鈕加上 `is-hidden`。提示框是 jQuery UI tooltip（`$(document).tooltip`，`[data-ui-tooltip]`），只在離開按鈕（`mouseleave`）時關，按鈕藏起來後瀏覽器不會送出離開，提示框就一直留著。對按鈕送一個不冒泡、`relatedTarget` 為 null 的 `mouseout` 就會正常關掉（2026-12-15 在使用者的頁面上實測）；直接移除 `.ui-tooltip` 不行：按鈕上的 `ui-tooltip-id` 還在，jQuery UI 之後就不再替它開提示框（讀 `bundle-v18.js` 確認）。
 - 按 ⊕ / ⊖ 時（`bundle-v18.js` 的同一個處理函式），SteamGifts 把 form 的 `do` 設成按鈕的 `data-do`（`entry_insert` / `entry_delete`），在 form 裡加 `.giveaway__quick-entry-loading`，用 `fetch` 送 `ajax.php`。回應後移除 loading；成功時加上或拿掉列的 `is-faded`、更新參加人數，失敗時在按鈕組前面插 `.giveaway__quick-entry-error`（2 秒後移除）；不論成敗都把回應的 `points` 寫進 `.nav__points`。網路錯誤時 loading 不會移除。（讀 `bundle-v18.js` 確認）
+- Featured 在列表上方的 `.pinned-giveaways`，裡面的列跟一般列表一樣是 `.giveaway__row-outer-wrap`。`Show N More` 只切換 `.pinned-giveaways` 的 `pinned-giveaways-expanded`，收合的列一直在頁面裡。（讀 `bundle-v18.js` 確認）
 - `.giveaway__columns > *` 每格都是 26px 行高、1px 外框、左右 8px padding；按鈕組本身也是 26px 高、1px 外框。
 
 ### Tampermonkey / 發佈

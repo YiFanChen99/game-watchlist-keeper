@@ -4,7 +4,7 @@ import { readGiveawayRows } from '../../src/page/giveawayRows';
 import {
     type BulkPlan, confirmMessage, createBulkEntryButtons, type EntryRow, maxPoints, planBulkEntry, readEntryRows, readPoints,
 } from '../../src/quickEntry/bulkEntry';
-import { type Giveaway, listPage, navPoints, shownMessages } from '../pages';
+import { featuredBox, type Giveaway, listPage, navPoints, shownMessages } from '../pages';
 
 /** Rows standing in for list rows, with only what the plan reads; each named by its cost, e.g. `G30`. */
 const rowsOf = (...rows: [entered: boolean, cost: number][]): EntryRow[] =>
@@ -132,6 +132,15 @@ describe('reading the page', () => {
         document.body.innerHTML = listPage([{ name: 'A', cost: 12 }, { name: 'B', entered: true, cost: 3 }]);
         document.querySelector('.giveaway__heading__thin')?.append(' (W4) ⟲');
         expect(readEntryRows(readGiveawayRows(document), 'enter').map(({ entered, cost }) => [entered, cost])).toEqual([[false, 12], [true, 3]]);
+    });
+
+    it('leaves out the Featured giveaways, for entering and for leaving', () => {
+        document.body.innerHTML = featuredBox([{ name: 'F', cost: 50 }, { name: 'G', entered: true, cost: 40 }])
+            + listPage([{ name: 'A', cost: 12 }, { name: 'B', entered: true, cost: 3 }]);
+        const rows = readGiveawayRows(document);
+        expect(rows).toHaveLength(4);
+        expect(readEntryRows(rows, 'enter').map(({ cost }) => cost)).toEqual([12, 3]);
+        expect(readEntryRows(rows, 'leave').map(({ cost }) => cost)).toEqual([12, 3]);
     });
 });
 
