@@ -45,13 +45,12 @@ describe('effectiveLevelOf', () => {
         expect(levelOf(2, week, 0)).toBe(2);
     });
 
-    it('explains the shares and the closest level', () => {
-        expect(effectiveLevelOf({ accountLevel: 1, durationMinutes: 170, regionCount: null }).explanation)
-            .toBe('Lv1 75% × 3 小時內 44% = 33%\n最接近 Lv4（38%）');
-        expect(effectiveLevelOf({ accountLevel: 5, durationMinutes: 60, regionCount: 100 }).explanation)
-            .toBe('Lv5 27% × 70 分內 27% × 開放 100 區 75% = 5.5%\n最接近 Lv8（5%）');
-        // A single share has no product to show.
-        expect(effectiveLevelOf({ accountLevel: 0, durationMinutes: week, regionCount: 60 }).explanation)
-            .toBe('開放 60 區 44%\n最接近 Lv3（44%）');
+    it('names the required level and the bounds it is made of', () => {
+        const criteriaOf = (accountLevel: number, durationMinutes: number, regionCount: number | null) =>
+            effectiveLevelOf({ accountLevel, durationMinutes, regionCount }).criteria;
+        expect(criteriaOf(0, 59, 60)).toBe('70min, Re90');
+        expect(criteriaOf(3, 170, null)).toBe('Lv3, 3H');
+        expect(criteriaOf(1, 720, 240)).toBe('Lv1, 12H, Re240');
+        expect(criteriaOf(0, week, 2)).toBe('Re3');
     });
 });

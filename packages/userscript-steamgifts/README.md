@@ -83,7 +83,7 @@
   | 70 分內 | Lv5 | | 4–30 | Lv5 |
   | | | | 1–3 | Lv7 |
 
-  例如 `Level 1+`、總時長 3 小時：75% × 44% = 33%，最接近 Lv4 的 38%，所以算 Lv4。跟 `Level N+` 不同時，列的最後會標虛線框的 `≈ Level 4+`，滑鼠移上去顯示計算過程。比例的來源見 [ACTIVE-USERS.md](ACTIVE-USERS.md)。
+  例如 `Level 1+`、總時長 3 小時：75% × 44% = 33%，最接近 Lv4 的 38%，所以算 Lv4。跟 `Level N+` 不同時，列的最後會標虛線框的 `≈ Level 4+`，滑鼠移上去顯示用到的基準：要求等級、時間門檻（`70min`、`3H`、`12H`）、區域門檻（`Re3`、`Re30`、`Re90`、`Re240`），例如 `Lv1, 3H`、`70min, Re90`。比例的來源見 [ACTIVE-USERS.md](ACTIVE-USERS.md)。
 
   區域數是載入後另外抓的（同區域標註的數字），抓到後再算、再篩一次，所以有區域限制的列可能晚一點才出現或消失。頁面沒有開始時間，預約稍後才開始的抽獎，總時長會從建立時算起。
 - ⊗：清除篩選，把分類和後面兩格都設回 `—`。
@@ -193,7 +193,7 @@ sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程�
 #### `src/filter/` — 篩選
 
 - `presets.ts`：分類的設定（方向、兩格的預設值、`keepUnmatched`、是否暫時取消 `隱藏已入`）與兩格提供的等級。
-- `effectiveLevel.ts`：各等級剩下的比例、總時長與區域數的門檻，與篩選用的調整後等級 `effectiveLevelOf()`（含計算過程的文字）。
+- `effectiveLevel.ts`：各等級剩下的比例、總時長與區域數的門檻，與篩選用的調整後等級 `effectiveLevelOf()`（含用到的基準，例如 `Lv1, 3H`）。
 - `effectiveLevelLabel.ts`：調整後等級跟要求等級不同時，在列的最後標 `≈ Level N+`，樣式同 SteamGifts 綠色的 `Level N+`，外框改虛線。
 - `criteria.ts`：條件 `FilterCriteria`、選分類時的轉換 `pickPreset()`（帶入預設值、暫時取消與恢復 `隱藏已入`），與清除篩選的 `clearPreset()`。
 - `hiddenByCriteria.ts`：一列該不該隱藏。條件之間是 OR，每個條件只會隱藏、不會留下；所以分類的期待度和等級對留下的列來說是 AND。

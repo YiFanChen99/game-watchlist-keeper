@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('showEffectiveLevels', () => {
-    it('labels only the rows whose effective level differs from the required one, with how it came about', () => {
+    it('labels only the rows whose effective level differs from the required one, with what it is made of', () => {
         document.body.innerHTML = listPage([
             { name: 'Long', level: 'Level 1+' },
             { name: 'Short', level: 'Level 1+', minutes: 170 },
@@ -26,7 +26,7 @@ describe('showEffectiveLevels', () => {
         ]);
         show();
         expect(labels()).toEqual([null, '≈ Level 4+', '≈ Level 5+']);
-        expect(document.querySelector<HTMLElement>('.ekko-effective-level')?.title).toBe('Lv1 75% × 3 小時內 44% = 33%\n最接近 Lv4（38%）');
+        expect(document.querySelector<HTMLElement>('.ekko-effective-level')?.title).toBe('Lv1, 3H');
     });
 
     it('updates the label once the region count is read, and keeps the required level readable', () => {
