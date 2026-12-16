@@ -33,7 +33,7 @@ const texts = (select: HTMLSelectElement) => [...select.options].map(option => o
 describe('createFilterPanel', () => {
     it('shows the preset, W1–W5 and Lv1–Lv5 selects before 隱藏已入', () => {
         const { panel, preset, want, account } = mount(defaultFilterCriteria);
-        expect(texts(preset)).toEqual(['—', '高', '中', '退']);
+        expect(texts(preset)).toEqual(['—', '高', '中', '低', '退']);
         expect(texts(want)).toEqual(['—', 'W1', 'W2', 'W3', 'W4', 'W5']);
         expect(texts(account)).toEqual(['—', 'Lv1', 'Lv2', 'Lv3', 'Lv4', 'Lv5']);
         expect(panel.element.textContent).toMatch(/隱藏已入$/);

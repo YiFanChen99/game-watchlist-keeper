@@ -63,6 +63,7 @@
   | `—` | 以上 | `—` `—`（不篩） | 顯示 | 不動 |
   | `高` | 以上 | `W4` `—` | 隱藏 | 不動 |
   | `中` | 以上 | `W3` `Lv2` | 顯示 | 不動 |
+  | `低` | 以上 | `W2` `Lv1` | 顯示 | 不動 |
   | `退` | 以下 | `W2` `Lv2` | 顯示 | 暫時取消 |
 
   例如 `中 W3 Lv2` 只留期待度 W3 以上、調整後等級 Lv2 以上的；`退 W2 Lv2` 只留期待度 W2 以下、調整後等級 Lv2 以下（含沒有等級限制）的，方便找出要退的。`退` 暫時取消 `隱藏已入`，換到別的分類或清除時如果它還是取消的，就恢復成進入 `退` 之前的狀態。期待度取對到的遊戲中最低的數字，例如 `W3/2` 算 2、`W4-已有` 算 4；等級用下面說明的調整後等級。
@@ -98,7 +99,7 @@
 - `已篩 N 筆`：這一頁被隱藏的列數，含 Featured（包括收合在 `Show N More` 裡的）。
 - ⊕ / ⊖：全加、全退，見下面的快速參加。
 
-分類的方向、預設值和怎麼處理 `(無)` 都在 `src/filter/presets.ts`，調整後等級的比例與門檻在 `src/filter/effectiveLevel.ts`。只有 `隱藏已入` 會記住（存在 Tampermonkey 的 `filterCriteria`；在 `退` 時記的是進入 `退` 之前的狀態），分類和兩格等級在換頁、重新整理後都回到 `—`。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、⭳ 改了期待度後會重新篩選。
+分類的方向、預設值和怎麼處理 `(無)` 都在 `src/filter/presets.ts`，調整後等級的比例與門檻在 `src/filter/effectiveLevel.ts`。換頁、重新整理後會記住分類、後面兩格（含手動改的）和 `隱藏已入`（存在 Tampermonkey 的 `filterCriteria`）。在 `退` 時換頁後也一樣先取消 `隱藏已入`，離開時才恢復成進入 `退` 之前的狀態。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、⭳ 改了期待度後會重新篩選。
 
 **快速參加**：列表頁每一列 SteamGifts 自己的按鈕組（≡ 說明、⊕ 參加、⊖ 退出）從列的最右邊移到 `N hours remaining` 那一格後面，靠近遊戲名稱。有說明的抽獎，SteamGifts 會把 ⊕ 鎖成灰色、先展開說明才能按；這裡用樣式解開，直接按 ⊕ 就參加，說明想看再按 ≡。參加、退出、點數更新都是 SteamGifts 原本的行為。按下按鈕後順便關掉它的提示框：SteamGifts 一按就把按鈕藏起來，提示框原本會一直留著。
 
@@ -206,6 +207,6 @@ sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程�
 - `hiddenByCriteria.ts`：一列該不該隱藏。條件之間是 OR，每個條件只會隱藏、不會留下；所以分類的期待度和等級對留下的列來說是 AND。
 - `applyHiddenState.ts`：每次重跑都改寫所有列的 `data-ekko-hidden`，注入的樣式把它變成 `display: none`。
 - `filterPanel.ts`：面板，掛在 `.page__heading__breadcrumbs` 後面。SteamGifts 的 `.page__heading > *` 會給它跟其他格一樣的外框與 22px 行高，所以控制項都要塞進這一行。
-- `storage.ts`：在 Tampermonkey 的 `filterCriteria` 存取 `隱藏已入`，其他條件不存。
+- `storage.ts`：在 Tampermonkey 的 `filterCriteria` 存取分類、兩格等級與 `隱藏已入`；存的等級缺少或不對時，用分類的預設值。
 
 localStorage 用到的 key 列在 `src/main.ts` 開頭的註解。
