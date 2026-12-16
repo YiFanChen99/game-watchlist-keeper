@@ -5,9 +5,11 @@ import { isHiddenByCriteria } from '../../src/filter/hiddenByCriteria';
 import type { GiveawayRow } from '../../src/page/giveawayRows';
 
 const row: GiveawayRow = {
+    featured: false,
     entered: false,
     accountLevel: 0,
     durationMinutes: null,
+    copies: 1,
     regionCount: null,
     wantLevel: 3,
 };
@@ -105,6 +107,30 @@ describe('isHiddenByCriteria', () => {
             const short = { ...row, accountLevel: 1, durationMinutes: 720 };
             expect(isHiddenByCriteria(short, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
             expect(isHiddenByCriteria({ ...short, accountLevel: 2 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
+        });
+    });
+
+    describe('several copies', () => {
+        it('raise the effective level, so 中 Lv2 keeps 2 copies without a level and 退 Lv2 hides 3', () => {
+            expect(isHiddenByCriteria({ ...row, copies: 2 }, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, copies: 2 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, copies: 3 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
+        });
+    });
+
+    describe('a Featured giveaway', () => {
+        const featured = { ...row, featured: true, accountLevel: 3, wantLevel: 5 };
+
+        it('is hidden while a want level or an account level is set, even when it passes them', () => {
+            expect(isHiddenByCriteria(featured, criteria({ wantLevel: 1 }), false)).toBe(true);
+            expect(isHiddenByCriteria(featured, criteria({ accountLevel: 1 }), false)).toBe(true);
+            expect(isHiddenByCriteria(featured, criteria({ preset: 'middle', wantLevel: 3, accountLevel: 2 }), true)).toBe(true);
+        });
+
+        it('is kept without a level, and hidden by 隱藏已入 only when entered', () => {
+            expect(isHiddenByCriteria(featured, criteria({ preset: 'high' }), false)).toBe(false);
+            expect(isHiddenByCriteria(featured, criteria({ hideEntered: true }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...featured, entered: true }, criteria({ hideEntered: true }), false)).toBe(true);
         });
     });
 

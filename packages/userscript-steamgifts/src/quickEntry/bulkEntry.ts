@@ -3,7 +3,7 @@ import { StatusBubble } from '../widgets';
 
 /**
  * Enter or leave every shown giveaway below Featured at once, by clicking SteamGifts' own ⊕ or ⊖ of each row in
- * turn (see quickEntry.ts), after confirming how many giveaways it takes and how the points change.
+ * turn (see quickEntry.ts). When it takes more than a few, it first confirms how many and how the points change.
  *
  * Read from SteamGifts' bundle-v18.js: a click on ⊕ or ⊖ appends `.giveaway__quick-entry-loading`
  * to the row's form and posts it to ajax.php. The response removes the loading element; on success
@@ -13,6 +13,9 @@ import { StatusBubble } from '../widgets';
 
 /** SteamGifts' points cap: points above it are lost, so leaving stops short of it. */
 export const maxPoints = 400;
+
+/** The most giveaways 全加 and 全退 take without asking first. */
+export const maxUnconfirmed = 5;
 
 export type BulkAction = 'enter' | 'leave';
 
@@ -25,7 +28,7 @@ export interface EntryRow {
     cost: number;
 }
 
-/** What the action will do, shown before it runs. */
+/** What the action will do, worked out before it runs. */
 export interface BulkPlan {
     /** The giveaways to enter or leave, in page order. */
     picked: EntryRow[];
@@ -42,8 +45,10 @@ export interface BulkEntryOptions {
     shownRows: () => GiveawayRowElement[];
     /** Called after a run that entered or left any giveaway, e.g. to filter again. */
     onDone: () => void;
-    /** Asks the user; `window.confirm` by default. */
+    /** Asks the user, when the action takes more than `unconfirmed` giveaways; `window.confirm` by default. */
     confirm?: (message: string) => boolean;
+    /** The most giveaways to take without asking; `maxUnconfirmed` by default. */
+    unconfirmed?: number;
     /** The pause between two giveaways, so SteamGifts gets one request at a time. */
     gapMs?: number;
     /** How long to wait for SteamGifts' answer to one giveaway. */
@@ -59,9 +64,6 @@ const buttonSelector: Record<BulkAction, string> = {
     enter: '.giveaway__quick-entry-btn--insert',
     leave: '.giveaway__quick-entry-btn--delete',
 };
-
-/** SteamGifts' Featured box above the list. Its rows are list rows too, in the page even while `Show N More` folds them. */
-const featuredSelector = '.pinned-giveaways';
 
 const buttonStyle: Partial<CSSStyleDeclaration> = {
     height: '22px', margin: '0', padding: '0 4px', fontSize: '13px', lineHeight: '20px', boxSizing: 'border-box',
@@ -136,7 +138,7 @@ function readCost(row: HTMLElement): number | null {
 export function readEntryRows(rows: readonly GiveawayRowElement[], action: BulkAction): EntryRow[] {
     const entryRows: EntryRow[] = [];
     for (const { element, row } of rows) {
-        if (element.closest(featuredSelector)) {
+        if (row.featured) {
             continue;
         }
         const cost = readCost(element);
@@ -152,7 +154,10 @@ export function readEntryRows(rows: readonly GiveawayRowElement[], action: BulkA
  * their progress and result; the caller places `element`.
  */
 export function createBulkEntryButtons(options: BulkEntryOptions): HTMLElement {
-    const { shownRows, onDone, confirm = (message: string) => window.confirm(message), gapMs = 300, timeoutMs = 15_000 } = options;
+    const {
+        shownRows, onDone, confirm = (message: string) => window.confirm(message), unconfirmed = maxUnconfirmed,
+        gapMs = 300, timeoutMs = 15_000,
+    } = options;
 
     const element = document.createElement('span');
     element.className = 'ekko-bulk-entry';
@@ -191,7 +196,7 @@ export function createBulkEntryButtons(options: BulkEntryOptions): HTMLElement {
             bubble.show(`${text.name}：${reason}。`, false);
             return;
         }
-        if (!confirm(confirmMessage(plan, action))) {
+        if (plan.picked.length > unconfirmed && !confirm(confirmMessage(plan, action))) {
             return;
         }
 

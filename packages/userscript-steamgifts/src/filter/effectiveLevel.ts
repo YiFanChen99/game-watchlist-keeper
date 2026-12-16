@@ -1,9 +1,10 @@
 import type { GiveawayRow } from '../page/giveawayRows';
 
 /**
- * The level the filter's Lv select compares. A required account level, a short time to enter and a
- * region restriction each leave only a share of the entrants, so the shares are multiplied, and the
- * level that alone leaves the closest share is the giveaway's effective level.
+ * The level the filter's Lv select compares, for how many entrants compete for each copy. A required
+ * account level, a short time to enter, a region restriction and several copies each leave only a share
+ * of them, so the shares are multiplied, and the level that alone leaves the closest share is the
+ * giveaway's effective level.
  *
  * The shares and levels below come from ACTIVE-USERS.md. Change them here.
  */
@@ -35,9 +36,15 @@ export const regionLevels: readonly AdjustmentBound[] = [
     { max: 240, level: 1 },
 ];
 
+/**
+ * Several copies leave `copies ** -copiesExponent` of the entrants for each copy: not `1 / copies`, as
+ * they also draw more entrants (about `copies ** 0.25` times as many).
+ */
+export const copiesExponent = 0.75;
+
 export interface EffectiveLevel {
     readonly level: number;
-    /** What the level is made of, for a tooltip: the required level and the bounds the giveaway is within, e.g. `Lv3, 3H, Re90`. */
+    /** What the level is made of, for a tooltip: the required level, the bounds the giveaway is within and its copies, e.g. `Lv3, 3H, Re90, 2 Copies`. */
     readonly criteria: string;
 }
 
@@ -45,7 +52,7 @@ export interface EffectiveLevel {
  * The effective level of a giveaway; its required level when nothing adjusts it. A region count or
  * duration that is unknown (e.g. not read yet) adjusts nothing.
  */
-export function effectiveLevelOf(row: Pick<GiveawayRow, 'accountLevel' | 'durationMinutes' | 'regionCount'>): EffectiveLevel {
+export function effectiveLevelOf(row: Pick<GiveawayRow, 'accountLevel' | 'durationMinutes' | 'regionCount' | 'copies'>): EffectiveLevel {
     const factors: { label: string; share: number }[] = [];
     if (row.accountLevel > 0) {
         factors.push({ label: `Lv${row.accountLevel}`, share: shareOf(row.accountLevel) });
@@ -57,6 +64,9 @@ export function effectiveLevelOf(row: Pick<GiveawayRow, 'accountLevel' | 'durati
     const region = boundOf(regionLevels, row.regionCount);
     if (region) {
         factors.push({ label: `Re${region.max}`, share: shareOf(region.level) });
+    }
+    if (row.copies > 1) {
+        factors.push({ label: `${row.copies} Copies`, share: 100 * row.copies ** -copiesExponent });
     }
 
     const share = factors.reduce((product, factor) => product * factor.share / 100, 100);

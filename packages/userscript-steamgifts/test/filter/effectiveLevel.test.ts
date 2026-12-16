@@ -4,8 +4,8 @@ import { effectiveLevelOf } from '../../src/filter/effectiveLevel';
 
 const week = 7 * 24 * 60;
 
-const levelOf = (accountLevel: number, durationMinutes: number | null = week, regionCount: number | null = null) =>
-    effectiveLevelOf({ accountLevel, durationMinutes, regionCount }).level;
+const levelOf = (accountLevel: number, durationMinutes: number | null = week, regionCount: number | null = null, copies = 1) =>
+    effectiveLevelOf({ accountLevel, durationMinutes, regionCount, copies }).level;
 
 /** The effective level for each required level from none to Lv5. */
 const levelsOf = (durationMinutes: number | null, regionCount: number | null = null) =>
@@ -40,17 +40,27 @@ describe('effectiveLevelOf', () => {
         expect(levelOf(1, 180, 240)).toBe(5);
     });
 
+    it('counts several copies by the entrants left for each, N ** -0.75', () => {
+        const levels = [1, 2, 3, 4, 5, 10, 20, 50, 1200].map(copies => levelOf(0, week, null, copies));
+        expect(levels).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 10]);
+        // 75% × 44% = 33%, closest to Lv4's 38%.
+        expect(levelOf(1, week, null, 3)).toBe(4);
+        // 27% × 59% = 16%, closest to Lv6's 17%.
+        expect(levelOf(0, 60, null, 2)).toBe(6);
+    });
+
     it('adjusts nothing for an unknown duration, and an unknown or empty region count', () => {
         expect(levelOf(2, null, null)).toBe(2);
         expect(levelOf(2, week, 0)).toBe(2);
     });
 
     it('names the required level and the bounds it is made of', () => {
-        const criteriaOf = (accountLevel: number, durationMinutes: number, regionCount: number | null) =>
-            effectiveLevelOf({ accountLevel, durationMinutes, regionCount }).criteria;
+        const criteriaOf = (accountLevel: number, durationMinutes: number, regionCount: number | null, copies = 1) =>
+            effectiveLevelOf({ accountLevel, durationMinutes, regionCount, copies }).criteria;
         expect(criteriaOf(0, 59, 60)).toBe('70min, Re90');
         expect(criteriaOf(3, 170, null)).toBe('Lv3, 3H');
         expect(criteriaOf(1, 720, 240)).toBe('Lv1, 12H, Re240');
         expect(criteriaOf(0, week, 2)).toBe('Re3');
+        expect(criteriaOf(1, 170, 90, 3)).toBe('Lv1, 3H, Re90, 3 Copies');
     });
 });
