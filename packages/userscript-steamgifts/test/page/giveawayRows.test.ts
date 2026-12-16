@@ -6,7 +6,7 @@ import { defaultFilterCriteria, type FilterCriteria } from '../../src/filter/cri
 import { readGiveawayRows } from '../../src/page/giveawayRows';
 import type { OnRefreshed } from '../../src/annotate/refreshButton';
 import type { SheetData, SheetGame } from '../../src/annotate/types';
-import { giveawayPage, listPage } from '../pages';
+import { featuredBox, giveawayPage, listPage } from '../pages';
 
 vi.mock('../../src/tampermonkey', () => ({
     withSheetApi: vi.fn(),
@@ -54,9 +54,9 @@ describe('readGiveawayRows', () => {
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: 3 },
-            { entered: true, accountLevel: 2, durationMinutes: 180, regionCount: null, wantLevel: 2 },
-            { entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: null },
+            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: 3 },
+            { featured: false, entered: true, accountLevel: 2, durationMinutes: 180, regionCount: null, wantLevel: 2 },
+            { featured: false, entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: null },
         ]);
     });
 
@@ -109,6 +109,24 @@ describe('the filter on the list page', () => {
         // Gone Home is not matched to the sheet: 中 keeps it, 高 hides it.
         expect(hiddenNames(criteria({ preset: 'middle', wantLevel: 4 }))).toEqual(['Tacoma']);
         expect(hiddenNames(criteria({ preset: 'high', wantLevel: 4 }))).toEqual(['Tacoma', 'Gone Home']);
+    });
+
+    it('hides the Featured giveaways with their box while a level is set, and shows them again without one', () => {
+        annotate(
+            featuredBox([{ name: 'Featured 1', level: 'Level 3+' }, { name: 'Featured 2', entered: true }]) + listPage([{ name: 'Tacoma', level: 'Level 3+' }]),
+            [],
+        );
+        const hiddenParts = () => ['.pinned-giveaways-header', '.pinned-giveaways']
+            .filter(selector => document.querySelector(selector)?.hasAttribute(hiddenAttribute));
+
+        expect(hiddenNames(criteria({ accountLevel: 2 }))).toEqual(['Featured 1', 'Featured 2']);
+        expect(hiddenParts()).toEqual(['.pinned-giveaways-header', '.pinned-giveaways']);
+
+        expect(hiddenNames(criteria({ hideEntered: true }))).toEqual(['Featured 2']);
+        expect(hiddenParts()).toEqual([]);
+
+        expect(hiddenNames(defaultFilterCriteria)).toEqual([]);
+        expect(hiddenParts()).toEqual([]);
     });
 
     it('filters by the account level the row requires', () => {

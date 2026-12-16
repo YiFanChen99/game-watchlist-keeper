@@ -11,12 +11,16 @@ import { type LevelBound, presetOf } from './presets';
  * So the conditions combine as OR and their order does not matter; for the giveaways kept,
  * the preset's want level and account level combine as AND. The account level compared is the
  * effective one, which a short time to enter and a region restriction raise (see effectiveLevel.ts).
+ * With either level set, the Featured giveaways are hidden whatever their own levels.
  *
  * @param hasSearchQuery The page has a search query, e.g. `?q=`. Entered giveaways then stay
  *   visible, as in SteamGifts Helper. The other conditions still apply.
  */
 export function isHiddenByCriteria(row: GiveawayRow, criteria: FilterCriteria, hasSearchQuery: boolean): boolean {
     if (criteria.hideEntered && row.entered && !hasSearchQuery) {
+        return true;
+    }
+    if (row.featured && (criteria.wantLevel !== null || criteria.accountLevel !== null)) {
         return true;
     }
     const preset = presetOf(criteria.preset);

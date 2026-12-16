@@ -3,6 +3,8 @@ import { readWantLevel } from './wantLevel';
 
 /** What a feature, e.g. the filter, reads about one giveaway row. */
 export interface GiveawayRow {
+    /** In the Featured box above the list, also while `Show N More` folds the row. */
+    featured: boolean;
     entered: boolean;
     /** The SteamGifts account level the giveaway requires, from `Level 2+`; 0 when it requires none. */
     accountLevel: number;
@@ -26,6 +28,12 @@ export interface GiveawayRowElement {
  */
 const rowSelector = '.giveaway__row-outer-wrap';
 
+/** SteamGifts' Featured box above the list. Its rows are list rows too, in the page even while `Show N More` folds them. */
+const featuredBoxSelector = '.pinned-giveaways';
+
+/** The line above the Featured box, with its `Featured` tab and `Show N More`. */
+const featuredHeaderSelector = '.pinned-giveaways-header';
+
 /** The list heading's title box, `Giveaways`; the heading's other boxes (e.g. the settings cog) follow it. */
 const headingTitleSelector = '.page__heading > .page__heading__breadcrumbs';
 
@@ -37,6 +45,11 @@ export function listRowOf(element: Element): HTMLElement | null {
 /** The first list heading's title box under `root`, or null when there is none. */
 export function listHeadingTitle(root: ParentNode): HTMLElement | null {
     return root.querySelector<HTMLElement>(headingTitleSelector);
+}
+
+/** The Featured box and the line above it, which SteamGifts draws even around no visible row; empty without Featured. */
+export function featuredBoxParts(root: ParentNode): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>(`${featuredHeaderSelector}, ${featuredBoxSelector}`)];
 }
 
 /** Whether the giveaway of a list row is entered: SteamGifts fades its inner wrap with `is-faded`. */
@@ -56,6 +69,7 @@ export function readGiveawayRows(root: ParentNode): GiveawayRowElement[] {
             continue;
         }
         const row: GiveawayRow = {
+            featured: element.closest(featuredBoxSelector) !== null,
             entered: isEntered(element),
             accountLevel: readAccountLevel(element),
             durationMinutes: readDurationMinutes(element),

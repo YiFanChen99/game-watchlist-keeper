@@ -60,9 +60,6 @@ const buttonSelector: Record<BulkAction, string> = {
     leave: '.giveaway__quick-entry-btn--delete',
 };
 
-/** SteamGifts' Featured box above the list. Its rows are list rows too, in the page even while `Show N More` folds them. */
-const featuredSelector = '.pinned-giveaways';
-
 const buttonStyle: Partial<CSSStyleDeclaration> = {
     height: '22px', margin: '0', padding: '0 4px', fontSize: '13px', lineHeight: '20px', boxSizing: 'border-box',
     cursor: 'pointer',
@@ -136,7 +133,7 @@ function readCost(row: HTMLElement): number | null {
 export function readEntryRows(rows: readonly GiveawayRowElement[], action: BulkAction): EntryRow[] {
     const entryRows: EntryRow[] = [];
     for (const { element, row } of rows) {
-        if (element.closest(featuredSelector)) {
+        if (row.featured) {
             continue;
         }
         const cost = readCost(element);

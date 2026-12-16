@@ -5,6 +5,7 @@ import { applyHiddenState, hiddenAttribute, injectFilterStyle } from '../../src/
 import type { GiveawayRow, GiveawayRowElement } from '../../src/page/giveawayRows';
 
 const baseRow: GiveawayRow = {
+    featured: false,
     entered: false,
     accountLevel: 0,
     durationMinutes: null,
