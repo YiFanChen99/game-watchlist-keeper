@@ -37,8 +37,8 @@ export const regionLevels: readonly AdjustmentBound[] = [
 
 export interface EffectiveLevel {
     readonly level: number;
-    /** How the level came about, for a tooltip, e.g. `Lv1 75% × 3 小時內 44% = 33%`; the closest level is on a second line. */
-    readonly explanation: string;
+    /** What the level is made of, for a tooltip: the required level and the bounds the giveaway is within, e.g. `Lv3, 3H, Re90`. */
+    readonly criteria: string;
 }
 
 /**
@@ -56,16 +56,11 @@ export function effectiveLevelOf(row: Pick<GiveawayRow, 'accountLevel' | 'durati
     }
     const region = boundOf(regionLevels, row.regionCount);
     if (region) {
-        factors.push({ label: `開放 ${row.regionCount} 區`, share: shareOf(region.level) });
+        factors.push({ label: `Re${region.max}`, share: shareOf(region.level) });
     }
 
     const share = factors.reduce((product, factor) => product * factor.share / 100, 100);
-    const level = closestLevel(share);
-    const product = factors.map(factor => `${factor.label} ${factor.share}%`).join(' × ');
-    return {
-        level,
-        explanation: `${product}${factors.length > 1 ? ` = ${formatShare(share)}%` : ''}\n最接近 Lv${level}（${shareOf(level)}%）`,
-    };
+    return { level: closestLevel(share), criteria: factors.map(factor => factor.label).join(', ') };
 }
 
 /**
@@ -92,10 +87,5 @@ function closestLevel(share: number): number {
 }
 
 function durationLabel(minutes: number): string {
-    return minutes % 60 === 0 ? `${minutes / 60} 小時內` : `${minutes} 分內`;
-}
-
-/** Whole percents, with one decimal below 10. */
-function formatShare(share: number): string {
-    return String(share < 10 ? Math.round(share * 10) / 10 : Math.round(share));
+    return minutes % 60 === 0 ? `${minutes / 60}H` : `${minutes}min`;
 }
