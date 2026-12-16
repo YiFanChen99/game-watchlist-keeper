@@ -72,6 +72,16 @@ describe('isHiddenByCriteria', () => {
         });
     });
 
+    describe('the 低 preset (at least, keeping unmatched giveaways)', () => {
+        it('keeps W2 Lv1 and above, and unmatched giveaways', () => {
+            const low = criteria({ preset: 'low', wantLevel: 2, accountLevel: 1 });
+            expect(isHiddenByCriteria({ ...row, wantLevel: 2, accountLevel: 1 }, low, false)).toBe(false);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 1, accountLevel: 1 }, low, false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, wantLevel: 2, accountLevel: 0 }, low, false)).toBe(true);
+            expect(isHiddenByCriteria({ ...row, wantLevel: null, accountLevel: 1 }, low, false)).toBe(false);
+        });
+    });
+
     describe('the 高 preset (at least, hiding unmatched giveaways)', () => {
         it('hides an unmatched giveaway while a want level is set', () => {
             const unmatched = { ...row, wantLevel: null };

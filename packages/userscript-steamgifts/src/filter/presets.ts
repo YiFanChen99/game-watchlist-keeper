@@ -24,7 +24,7 @@ export interface FilterPreset {
     readonly showsEntered: boolean;
 }
 
-export type FilterPresetId = 'none' | 'high' | 'middle' | 'withdraw';
+export type FilterPresetId = 'none' | 'high' | 'middle' | 'low' | 'withdraw';
 
 export type LevelBound = 'atLeast' | 'atMost';
 
@@ -50,6 +50,10 @@ export const filterPresets: readonly FilterPreset[] = [
     {
         id: 'middle', label: '中', description: '只留條件以上的',
         bound: 'atLeast', wantLevel: 3, accountLevel: 2, keepUnmatched: true, showsEntered: false,
+    },
+    {
+        id: 'low', label: '低', description: '只留條件以上的',
+        bound: 'atLeast', wantLevel: 2, accountLevel: 1, keepUnmatched: true, showsEntered: false,
     },
     {
         id: 'withdraw', label: '退', description: '只留條件以下的，暫時顯示已入',

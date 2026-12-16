@@ -9,6 +9,7 @@ describe('pickPreset', () => {
     it('starts the levels at the preset\'s', () => {
         expect(pickPreset(defaultFilterCriteria, 'high')).toMatchObject({ preset: 'high', wantLevel: 4, accountLevel: null });
         expect(pickPreset(defaultFilterCriteria, 'middle')).toMatchObject({ preset: 'middle', wantLevel: 3, accountLevel: 2 });
+        expect(pickPreset(defaultFilterCriteria, 'low')).toMatchObject({ preset: 'low', wantLevel: 2, accountLevel: 1 });
         expect(pickPreset(defaultFilterCriteria, 'withdraw')).toMatchObject({ preset: 'withdraw', wantLevel: 2, accountLevel: 2 });
         expect(pickPreset(criteria({ preset: 'middle', wantLevel: 5 }), 'none')).toMatchObject({ preset: 'none', wantLevel: null, accountLevel: null });
     });

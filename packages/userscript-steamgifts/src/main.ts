@@ -19,7 +19,7 @@ import { scriptName } from './tampermonkey';
  * Tampermonkey storage keys:
  *  sheetApiToken: the token the Apps Script web app checks
  *  itadApiKey: the IsThereAnyDeal API key 最低off is taken with
- *  filterCriteria: the list filter's 隱藏已入 (see filter/storage.ts)
+ *  filterCriteria: the list filter's 隱藏已入, preset and levels (see filter/storage.ts)
  */
 async function main(): Promise<void> {
     if (window.location.pathname.startsWith('/giveaways/search')) {
@@ -41,7 +41,7 @@ async function main(): Promise<void> {
         return;
     }
 
-    /** Starts with the saved 隱藏已入 only; the filter panel changes it and applies the filter again. */
+    /** Starts with the saved conditions; the filter panel changes it and applies the filter again. */
     let filterCriteria = loadFilterCriteria();
     let filterPanel: FilterPanel | undefined;
 
