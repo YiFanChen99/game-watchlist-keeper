@@ -17,6 +17,8 @@ export interface Giveaway {
     description?: boolean;
     /** The points it costs, shown as `(5P)`; 5 by default. */
     cost?: number;
+    /** The minutes from its creation to its end; a week by default. */
+    minutes?: number;
 }
 
 const steamLink = (url: string | undefined) =>
@@ -43,13 +45,13 @@ const quickEntry = (description: boolean) => `
 
 /** `/giveaways/search`: one row per giveaway. */
 export function listPage(giveaways: Giveaway[]): string {
-    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false, cost = 5 }) => `
+    return giveaways.map(({ name, steamUrl, regionUrl, level, entered = false, description = false, cost = 5, minutes = 7 * 24 * 60 }) => `
         <div class="giveaway__row-outer-wrap"><div class="giveaway__row-inner-wrap${entered ? ' is-faded' : ''}${description ? ' has-description' : ''}"><div class="giveaway__summary">
             <h2 class="giveaway__heading">
                 <a class="giveaway__heading__name" href="/giveaway/aBcDe/slug">${name}</a><span class="giveaway__heading__thin">(${cost}P)</span>
                 ${steamLink(steamUrl)}
             </h2>
-            <div class="giveaway__columns"><div><i class="fa fa-clock-o"></i> <span data-timestamp="1797289200">5 hours</span> remaining</div>${level
+            <div class="giveaway__columns"><div><i class="fa fa-clock-o"></i> <span data-timestamp="1797289200">5 hours</span> remaining</div><div class="giveaway__column--width-fill text-right"><span data-timestamp="${1797289200 - minutes * 60}">1 day</span> ago by <a class="giveaway__username" href="/user/someone">someone</a></div>${level
                 ? `<div class="giveaway__column--contributor-level giveaway__column--contributor-level--positive" title="Contributor Level">${level}</div>`
                 : ''}${regionUrl
                 ? `<a class="giveaway__column--region-restricted" href="${regionUrl}"><i class="fa fa-globe"></i></a>`

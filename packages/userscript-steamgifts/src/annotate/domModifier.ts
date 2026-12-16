@@ -378,7 +378,7 @@ export class RegionModifier {
         try {
             const counts = await this.fetchRegionCounts(regionElement.href);
             regionElement.appendChild(document.createTextNode(`${counts}`));
-            // For the filter, which counts the regions as an account level.
+            // For the filter, whose effective level the regions raise.
             const row = listRowOf(regionElement);
             if (row) {
                 writeRegionCount(row, counts);

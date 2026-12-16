@@ -14,13 +14,14 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-/** The class names of the columns of the giveaway named `name`, with `quick-entry` for the buttons. */
+/** The class names of the columns of the giveaway named `name`, with `quick-entry` for the buttons and `created` for who made it when. */
 function columnsOf(name: string): string[] {
     const row = [...document.querySelectorAll('.giveaway__row-inner-wrap')]
         .find((element) => element.querySelector('.giveaway__heading__name')?.textContent === name);
     return [...row?.querySelector('.giveaway__columns')?.children ?? []]
         .map((column) => column.classList.contains('giveaway__quick-entry-wrap') ? 'quick-entry'
-            : column.querySelector('.fa-clock-o') ? 'time-left' : column.className);
+            : column.querySelector('.fa-clock-o') ? 'time-left'
+                : column.classList.contains('giveaway__column--width-fill') ? 'created' : column.className);
 }
 
 describe('moveQuickEntryButtons', () => {
@@ -32,9 +33,9 @@ describe('moveQuickEntryButtons', () => {
         moveQuickEntryButtons(document);
 
         expect(columnsOf('Tacoma')).toEqual([
-            'time-left', 'quick-entry', 'giveaway__column--contributor-level giveaway__column--contributor-level--positive',
+            'time-left', 'quick-entry', 'created', 'giveaway__column--contributor-level giveaway__column--contributor-level--positive',
         ]);
-        expect(columnsOf('Gone Home')).toEqual(['time-left', 'quick-entry']);
+        expect(columnsOf('Gone Home')).toEqual(['time-left', 'quick-entry', 'created']);
         // SteamGifts posts the form the clicked button is in, and finds the row with closest().
         for (const button of document.querySelectorAll('.giveaway__quick-entry-btn--insert')) {
             expect(button.closest('form')?.querySelector('input[name=code]')).not.toBeNull();
@@ -49,8 +50,8 @@ describe('moveQuickEntryButtons', () => {
         moveQuickEntryButtons(document);
         moveQuickEntryButtons(document);
 
-        expect(columnsOf('Tacoma')).toEqual([]);
-        expect(columnsOf('Gone Home')).toEqual(['time-left', 'quick-entry']);
+        expect(columnsOf('Tacoma')).toEqual(['created']);
+        expect(columnsOf('Gone Home')).toEqual(['time-left', 'quick-entry', 'created']);
     });
 });
 

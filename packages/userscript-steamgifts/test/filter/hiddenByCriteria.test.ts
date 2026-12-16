@@ -7,6 +7,7 @@ import type { GiveawayRow } from '../../src/page/giveawayRows';
 const row: GiveawayRow = {
     entered: false,
     accountLevel: 0,
+    durationMinutes: null,
     regionCount: null,
     wantLevel: 3,
 };
@@ -92,17 +93,18 @@ describe('isHiddenByCriteria', () => {
         });
     });
 
-    describe('region restriction as an account level', () => {
-        it('counts the regions as a level, so 中 Lv2 keeps a giveaway open to 90 regions (Lv3) without a level of its own', () => {
+    describe('the effective account level', () => {
+        it('is compared instead of the required one, so 中 Lv2 keeps a giveaway open to 90 regions (Lv3) without a level of its own', () => {
             const regional = { ...row, regionCount: 90 };
             expect(isHiddenByCriteria(regional, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
             expect(isHiddenByCriteria(regional, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
         });
 
-        it('takes the higher level instead of adding them', () => {
-            // Level 1+ and 240 regions (Lv1) stay Lv1, below 中 Lv2.
-            const both = { ...row, accountLevel: 1, regionCount: 240 };
-            expect(isHiddenByCriteria(both, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(true);
+        it('is raised by a short time to enter, in both directions of the filter', () => {
+            // Level 1+ open for 12 hours (as Lv1) counts as Lv2, and Level 2+ as Lv4.
+            const short = { ...row, accountLevel: 1, durationMinutes: 720 };
+            expect(isHiddenByCriteria(short, criteria({ preset: 'middle', accountLevel: 2 }), false)).toBe(false);
+            expect(isHiddenByCriteria({ ...short, accountLevel: 2 }, criteria({ preset: 'withdraw', accountLevel: 2 }), false)).toBe(true);
         });
     });
 

@@ -7,6 +7,7 @@ import type { GiveawayRow, GiveawayRowElement } from '../../src/page/giveawayRow
 const baseRow: GiveawayRow = {
     entered: false,
     accountLevel: 0,
+    durationMinutes: null,
     regionCount: null,
     wantLevel: 3,
 };

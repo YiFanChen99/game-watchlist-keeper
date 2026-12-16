@@ -42,21 +42,28 @@ afterEach(() => {
 });
 
 describe('readGiveawayRows', () => {
-    it('reads the entered state, required account level and want level of each row', () => {
+    it('reads the entered state, required account level, duration and want level of each row', () => {
+        const week = 7 * 24 * 60;
         annotate(
             listPage([
                 { name: 'Tacoma', steamUrl: tacomaUrl },
-                { name: 'Gone Home', entered: true, level: 'Level 2+' },
+                { name: 'Gone Home', entered: true, level: 'Level 2+', minutes: 180 },
                 { name: 'Bundle', regionUrl: '/giveaway/aBcDe/slug/region-restrictions' },
             ]),
             [{ B: 'Tacoma', K: 3, G: today }, { B: 'Gone Home', K: '2-已有', G: today }],
         );
 
         expect(readGiveawayRows(document).map(({ row }) => row)).toEqual([
-            { entered: false, accountLevel: 0, regionCount: null, wantLevel: 3 },
-            { entered: true, accountLevel: 2, regionCount: null, wantLevel: 2 },
-            { entered: false, accountLevel: 0, regionCount: null, wantLevel: null },
+            { entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: 3 },
+            { entered: true, accountLevel: 2, durationMinutes: 180, regionCount: null, wantLevel: 2 },
+            { entered: false, accountLevel: 0, durationMinutes: week, regionCount: null, wantLevel: null },
         ]);
+    });
+
+    it('reads no duration from a row without the creation time', () => {
+        document.body.innerHTML = listPage([{ name: 'Tacoma' }]);
+        document.querySelector('.giveaway__column--width-fill')?.remove();
+        expect(readGiveawayRows(document)[0]?.row.durationMinutes).toBeNull();
     });
 
     it('drops a want level that a later annotation no longer has', () => {

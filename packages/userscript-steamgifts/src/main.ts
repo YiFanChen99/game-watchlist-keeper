@@ -3,6 +3,7 @@ import { itadApiKeyKey, runSetupPage, tokenKey } from '@watchlist/tampermonkey-r
 import { HeaderModifier, RegionModifier } from './annotate/domModifier';
 import { fetchData, getOrFetchData, markUpdated, refetchGame } from './annotate/sheetFetcher';
 import { applyHiddenState, hiddenAttribute, injectFilterStyle } from './filter/applyHiddenState';
+import { showEffectiveLevels } from './filter/effectiveLevelLabel';
 import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
 import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
@@ -48,7 +49,9 @@ async function main(): Promise<void> {
     const applyFilter = () => {
         injectFilterStyle();
         const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
-        const { shown, hidden } = applyHiddenState(readGiveawayRows(document), filterCriteria, hasSearchQuery);
+        const rows = readGiveawayRows(document);
+        showEffectiveLevels(rows);
+        const { shown, hidden } = applyHiddenState(rows, filterCriteria, hasSearchQuery);
         filterPanel?.showHiddenCount(hidden);
         console.log(`Ekko SteamGifts Helper: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
     };
@@ -110,7 +113,7 @@ async function main(): Promise<void> {
         applyFilter();
         const regionCount = await regionModifier.modifyGiveaways();
         console.log(`Ekko SteamGifts Helper: \`giveaways\` ${regionCount} region tags modified`);
-        // The region counts are read only now, and the filter counts them as account levels.
+        // The region counts are read only now, and they raise the effective levels.
         applyFilter();
     } else {
         const done = headerModifier.modifyGiveaway();
