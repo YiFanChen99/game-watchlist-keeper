@@ -51,8 +51,8 @@ export interface BulkEntryOptions {
 }
 
 const actionText: Record<BulkAction, { name: string; verb: string; stopReason: string; title: string }> = {
-    enter: { name: '全加', verb: '參加', stopReason: '點數不夠', title: '全加：參加這頁顯示中、還沒參加的抽獎，先確認筆數與點數' },
-    leave: { name: '全退', verb: '退出', stopReason: `會超過 ${maxPoints} 點上限`, title: `全退：退出這頁顯示中、已參加的抽獎，不超過 ${maxPoints} 點上限，先確認筆數與點數` },
+    enter: { name: '全加', verb: '參加', stopReason: '點數不夠', title: '依序全部參加' },
+    leave: { name: '全退', verb: '退出', stopReason: `會超過 ${maxPoints} 點上限`, title: `依序全部退出` },
 };
 
 const buttonSelector: Record<BulkAction, string> = {

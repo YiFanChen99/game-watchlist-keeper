@@ -44,15 +44,15 @@ const noPreset: FilterPreset = {
 export const filterPresets: readonly FilterPreset[] = [
     noPreset,
     {
-        id: 'high', label: '高', description: '只留期待度、等級都在這以上的，對不到 Sheet 的也藏',
+        id: 'high', label: '高', description: '只留條件以上的，對不到 Sheet 的也藏',
         bound: 'atLeast', wantLevel: 4, accountLevel: null, keepUnmatched: false, showsEntered: false,
     },
     {
-        id: 'middle', label: '中', description: '只留期待度、等級都在這以上的',
+        id: 'middle', label: '中', description: '只留條件以上的',
         bound: 'atLeast', wantLevel: 3, accountLevel: 2, keepUnmatched: true, showsEntered: false,
     },
     {
-        id: 'withdraw', label: '退', description: '只留期待度、等級都在這以下的，暫時顯示已入',
+        id: 'withdraw', label: '退', description: '只留條件以下的，暫時顯示已入',
         bound: 'atMost', wantLevel: 2, accountLevel: 2, keepUnmatched: true, showsEntered: true,
     },
 ];
