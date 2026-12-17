@@ -2,7 +2,7 @@ import type { GiveawayRow } from '../page/giveawayRows';
 
 import type { FilterCriteria } from './criteria';
 import { effectiveLevelOf } from './effectiveLevel';
-import { type LevelBound, presetOf } from './presets';
+import { accountLevelsPerWantLevel, type LevelBound, presetOf } from './presets';
 
 /**
  * Whether the criteria hide the row.
@@ -11,7 +11,8 @@ import { type LevelBound, presetOf } from './presets';
  * So the conditions combine as OR and their order does not matter; for the giveaways kept,
  * the preset's want level and account level combine as AND. The account level compared is the
  * effective one, which a short time to enter, a region restriction and several copies raise (see
- * effectiveLevel.ts).
+ * effectiveLevel.ts). With both levels set, a preset that keeps the levels above also adds to it for
+ * each want level above the picked one (`accountLevelsPerWantLevel`).
  * With either level set, the Featured giveaways are hidden whatever their own levels.
  *
  * @param hasSearchQuery The page has a search query, e.g. `?q=`. Entered giveaways then stay
@@ -34,7 +35,16 @@ export function isHiddenByCriteria(row: GiveawayRow, criteria: FilterCriteria, h
             return true;
         }
     }
-    return criteria.accountLevel !== null && isOutside(effectiveLevelOf(row).level, criteria.accountLevel, preset.bound);
+    if (criteria.accountLevel === null) {
+        return false;
+    }
+    const raise = preset.bound === 'atLeast' ? raiseByWantLevel(row.wantLevel, criteria.wantLevel) : 0;
+    return isOutside(effectiveLevelOf(row).level + raise, criteria.accountLevel, preset.bound);
+}
+
+/** What the want level adds to the account level; nothing for an unmatched giveaway or without a picked want level. */
+function raiseByWantLevel(wantLevel: number | null, picked: number | null): number {
+    return wantLevel === null || picked === null ? 0 : (wantLevel - picked) * accountLevelsPerWantLevel;
 }
 
 /** `atLeast` puts levels below `bound` outside, `atMost` those above it. */

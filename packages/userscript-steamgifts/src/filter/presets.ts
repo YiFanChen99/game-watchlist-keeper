@@ -34,13 +34,24 @@ export const wantLevels: readonly number[] = [1, 2, 3, 4, 5];
 /** The account levels offered, as `Lv1`–`Lv5`. */
 export const accountLevels: readonly number[] = [1, 2, 3, 4, 5];
 
+/**
+ * For `atLeast` with both levels set: how many account levels each want level above the picked one
+ * counts as, so a game wanted more may have more entrants, e.g. W2 Lv1 also keeps W3 and up without a
+ * level. 2, as Lv2 leaves about half the entrants (see effectiveLevel.ts): one want level more is worth
+ * competing with about twice as many.
+ */
+export const accountLevelsPerWantLevel = 2;
+
 /** `—`, which starts without levels, so it filters nothing until one is picked by hand. */
 const noPreset: FilterPreset = {
     id: 'none', label: '—', description: '不帶條件，自選時只留條件以上的',
     bound: 'atLeast', wantLevel: null, accountLevel: null, keepUnmatched: true, showsEntered: false,
 };
 
-/** The presets, in the order of their options. The two conditions combine with AND: a giveaway must pass both to stay. */
+/**
+ * The presets, in the order of their options. The two conditions combine with AND: a giveaway must
+ * pass both to stay, the account level with what its want level adds (`accountLevelsPerWantLevel`).
+ */
 export const filterPresets: readonly FilterPreset[] = [
     noPreset,
     {
