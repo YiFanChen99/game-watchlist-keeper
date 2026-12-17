@@ -72,6 +72,34 @@ describe('isHiddenByCriteria', () => {
         });
     });
 
+    describe('a want level above the picked one', () => {
+        /** The lowest account level kept for W1–W5 each; null when none up to Lv5 is. */
+        const lowestKept = (settings: FilterCriteria) => [1, 2, 3, 4, 5].map(wantLevel =>
+            [0, 1, 2, 3, 4, 5].find(accountLevel => !isHiddenByCriteria({ ...row, wantLevel, accountLevel }, settings, false)) ?? null);
+
+        it('lowers the account level needed by 2 each', () => {
+            expect(lowestKept(criteria({ preset: 'low', wantLevel: 2, accountLevel: 1 }))).toEqual([null, 1, 0, 0, 0]);
+            expect(lowestKept(criteria({ preset: 'middle', wantLevel: 3, accountLevel: 2 }))).toEqual([null, null, 2, 0, 0]);
+            expect(lowestKept(criteria({ preset: 'middle', wantLevel: 3, accountLevel: 3 }))).toEqual([null, null, 3, 1, 0]);
+            expect(lowestKept(criteria({ preset: 'low', wantLevel: 2, accountLevel: 5 }))).toEqual([null, 5, 3, 1, 0]);
+        });
+
+        it('also does so for levels picked by hand without a preset', () => {
+            expect(lowestKept(criteria({ wantLevel: 3, accountLevel: 3 }))).toEqual([null, null, 3, 1, 0]);
+        });
+
+        it('changes nothing without a picked want level', () => {
+            expect(lowestKept(criteria({ preset: 'middle', wantLevel: null, accountLevel: 2 }))).toEqual([2, 2, 2, 2, 2]);
+        });
+
+        it('changes nothing for 退, so W1 and W2 both stay up to its account level', () => {
+            const withdraw = criteria({ preset: 'withdraw', wantLevel: 2, accountLevel: 2 });
+            const keptLevels = (wantLevel: number) => [0, 1, 2, 3, 4, 5].filter(accountLevel =>
+                !isHiddenByCriteria({ ...row, wantLevel, accountLevel }, withdraw, false));
+            expect([1, 2, 3].map(keptLevels)).toEqual([[0, 1, 2], [0, 1, 2], []]);
+        });
+    });
+
     describe('the 低 preset (at least, keeping unmatched giveaways)', () => {
         it('keeps W2 Lv1 and above, and unmatched giveaways', () => {
             const low = criteria({ preset: 'low', wantLevel: 2, accountLevel: 1 });
