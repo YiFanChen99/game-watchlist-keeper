@@ -59,7 +59,7 @@
 - 否決跟著 Awin 轉址拿最後的網址：多一個請求，而且 `ued` 參數裡本來就有商店網址。
 - 幣別固定 TWD，不讀使用者在 Fanatical 選的幣別：它存在 Fanatical 網站的 localStorage，Gmail 上讀不到。
 ### SteamGifts 快速參加
-- 用 SteamGifts 自己的快速參加按鈕，只解鎖 ⊕、把按鈕組搬到剩餘時間後面；不自己寫參加按鈕，也不接手 Steamgifts One-Click Entry。One-Click Entry 沒有標授權（Greasy Fork 上是 N/A），2016 年後沒更新；它多出來的只有一鍵全參加，跟繞過「先看說明」的鎖。
+- 用 SteamGifts 自己的快速參加按鈕，只解鎖 ⊕，按鈕組留在列的最右邊；否決搬到剩餘時間後面：使用者要原位。不自己寫參加按鈕，也不接手 Steamgifts One-Click Entry。One-Click Entry 沒有標授權（Greasy Fork 上是 N/A），2016 年後沒更新；它多出來的只有一鍵全參加，跟繞過「先看說明」的鎖。
 - 解鎖用樣式蓋掉 `.is-locked`，不在載入時拿掉 class：SteamGifts 關掉說明時會把 class 加回去。
 - **全加、全退也是按 SteamGifts 自己的 ⊕ / ⊖**，不自己送 `ajax.php`：列的淡化、參加人數、標題列點數都由 SteamGifts 更新，跟手動按一樣。一次一筆，等前一筆回應（`.giveaway__quick-entry-loading` 消失）再按下一筆，中間隔 300ms；否決同時送出：點數要照順序扣，也不想一次打出一堆請求。
 - **只處理篩選後顯示中的列，依頁面順序挑，停在第一筆放不下的**：要處理哪些先用篩選決定。否決略過放不下的、繼續看後面比較便宜的：邏輯較複雜（預估與每筆前的檢查都要分略過或停止），使用者選停下。
