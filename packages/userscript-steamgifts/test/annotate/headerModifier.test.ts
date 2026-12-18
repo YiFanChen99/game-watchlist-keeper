@@ -6,6 +6,7 @@ import { HeaderModifier, type OnResync } from '../../src/annotate/domModifier';
 import { refreshRow } from '../../src/annotate/refresh';
 import type { OnRefreshed } from '../../src/annotate/refreshButton';
 import type { SheetData, SheetGame } from '../../src/annotate/types';
+import { readWantLabel, readWantLevel } from '../../src/page/wantLevel';
 import { annotationText, buttonOf, giveawayPage, listPage, shownMessages } from '../pages';
 
 const api = { readRow: vi.fn<SheetApi['readRow']>() };
@@ -77,6 +78,18 @@ describe('HeaderModifier matching', () => {
         ]).modifyGiveaways();
         expect(annotationText('LISA')).toBe(' (W3/2) ⟲');
         expect(annotationText('Gone Home')).toBe(' (W2-已有) ⟲');
+    });
+
+    it('writes the want level and its label on the list row, and none for a giveaway no game matches', () => {
+        document.body.innerHTML = listPage([{ name: 'LISA' }, { name: 'Paratopic' }]);
+        modifierFor([
+            { B: 'LISA: The Joyful', K: 3, G: today },
+            { B: 'LISA: The Painful', K: 2, G: today },
+        ]).modifyGiveaways();
+        const [lisa, paratopic] = [...document.querySelectorAll<HTMLElement>('.giveaway__row-outer-wrap')];
+        expect(lisa && readWantLevel(lisa)).toBe(2);
+        expect(lisa && readWantLabel(lisa)).toEqual({ text: 'W3/2', tooltip: 'LISA: The Joyful: 3\nLISA: The Painful: 2' });
+        expect(paratopic && readWantLabel(paratopic)).toBeNull();
     });
 
     it('marks a giveaway no game matches, and does not count it', () => {

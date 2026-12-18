@@ -2,7 +2,7 @@ import { createNameMatcher } from '@watchlist/core';
 
 import { listRowOf } from '../page/giveawayRows';
 import { writeRegionCount } from '../page/regionCount';
-import { writeWantLevel } from '../page/wantLevel';
+import { type WantLabel, writeWantLabel, writeWantLevel } from '../page/wantLevel';
 import { PriceButton } from './priceButton';
 import { findAppId, RefreshButton, type OnRefreshed } from './refreshButton';
 import { ResyncButton } from './resyncButton';
@@ -175,13 +175,17 @@ export class HeaderModifier {
         const resync = this.resyncButtonFor(headerElement, annotation);
 
         const games = this.matchHeader(headerElement);
-        this.setRowWant(headerElement, games.length ? wantLevelOf(games) : null);
         if (!games.length) {
+            this.setRowWant(headerElement, null);
             annotation.replaceChildren(' (無) ', resync.button);
             return false;
         }
 
         const want = HeaderDisplayFormatter.toWant(games);
+        this.setRowWant(headerElement, {
+            level: wantLevelOf(games),
+            label: { text: want, tooltip: games.map(game => `${game.B}: ${game.K}`).join('\n') },
+        });
         const year = HeaderDisplayFormatter.toUpdateYear(games);
         const refresh = year
             ? this.refreshButtonFor(headerElement, annotation)
@@ -199,13 +203,15 @@ export class HeaderModifier {
     }
 
     /**
-     * Puts the want level on the list row, for the local filter to read.
+     * Puts the want level and its label (the annotation's `W…` and the matched games) on the list row,
+     * for the local filter to read; null for a header matching no game.
      * A giveaway page has no list row, so nothing is set there.
      */
-    private setRowWant(headerElement: HTMLElement, level: number | null): void {
+    private setRowWant(headerElement: HTMLElement, want: { level: number | null; label: WantLabel } | null): void {
         const row = listRowOf(headerElement);
         if (row) {
-            writeWantLevel(row, level);
+            writeWantLevel(row, want?.level ?? null);
+            writeWantLabel(row, want?.label ?? null);
         }
     }
 

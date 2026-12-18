@@ -1,6 +1,6 @@
 /**
- * The list row attribute that carries the want level from the annotation to the filter:
- * `annotate/` writes it and `readGiveawayRows` reads it for `filter/`, so neither imports the other.
+ * The list row attributes that carry the want level and its label from the annotation to the filter:
+ * `annotate/` writes them, and `filter/` reads them (the level through `readGiveawayRows`), so neither imports the other.
  */
 const wantLevelDataKey = 'ekkoWant';
 
@@ -21,4 +21,30 @@ export function readWantLevel(row: HTMLElement): number | null {
     }
     const level = Number(value);
     return Number.isInteger(level) ? level : null;
+}
+
+/** What the want label shows on a list row: the annotation's text, e.g. `W3/2`, and one line per matched sheet game. */
+export interface WantLabel {
+    text: string;
+    tooltip: string;
+}
+
+const wantTextDataKey = 'ekkoWantText';
+const wantTooltipDataKey = 'ekkoWantTooltip';
+
+/** Writes the want label on a list row as `data-ekko-want-text` and `data-ekko-want-tooltip`; removes them for null. */
+export function writeWantLabel(row: HTMLElement, label: WantLabel | null): void {
+    if (label === null) {
+        delete row.dataset[wantTextDataKey];
+        delete row.dataset[wantTooltipDataKey];
+    } else {
+        row.dataset[wantTextDataKey] = label.text;
+        row.dataset[wantTooltipDataKey] = label.tooltip;
+    }
+}
+
+/** The want label written on a list row, or null when there is none. */
+export function readWantLabel(row: HTMLElement): WantLabel | null {
+    const text = row.dataset[wantTextDataKey];
+    return text === undefined ? null : { text, tooltip: row.dataset[wantTooltipDataKey] ?? '' };
 }

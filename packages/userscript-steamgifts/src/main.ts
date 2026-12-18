@@ -6,6 +6,7 @@ import { applyHiddenState, hiddenAttribute, injectFilterStyle } from './filter/a
 import { showEffectiveLevels } from './filter/effectiveLevelLabel';
 import { createFilterPanel, type FilterPanel } from './filter/filterPanel';
 import { loadFilterCriteria, saveFilterCriteria } from './filter/storage';
+import { showWantLevels } from './filter/wantLevelLabel';
 import { listHeadingTitle, readGiveawayRows } from './page/giveawayRows';
 import { hideOtherScriptsButtons } from './page/hideOtherScriptsButtons';
 import { createBulkEntryButtons } from './quickEntry/bulkEntry';
@@ -51,6 +52,7 @@ async function main(): Promise<void> {
         const hasSearchQuery = new URLSearchParams(window.location.search).has('q');
         const rows = readGiveawayRows(document);
         showEffectiveLevels(rows);
+        showWantLevels(rows, filterCriteria.wantLevel);
         const { shown, hidden } = applyHiddenState(rows, filterCriteria, hasSearchQuery);
         filterPanel?.showHiddenCount(hidden);
         console.log(`Ekko SteamGifts Helper: \`giveaways\` ${shown} shown, ${hidden} hidden by the filter`);
