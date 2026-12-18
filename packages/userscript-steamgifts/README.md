@@ -10,7 +10,7 @@
 
 列表頁另外有篩選，依期待度、要求的帳號等級（開放時間短、有區域限制、有好幾份的會算高一點）和是否已參加，在本機隱藏抽獎。
 
-列表頁 SteamGifts 自己的快速參加按鈕（≡ 說明、⊕ 參加、⊖ 退出）移到剩餘時間後面，有說明的抽獎也不用先展開說明就能按 ⊕。篩選旁還有全加、全退，一次參加或退出這頁顯示中的抽獎（不含 Featured）。
+列表頁 SteamGifts 自己的快速參加按鈕（≡ 說明、⊕ 參加、⊖ 退出），有說明的抽獎也不用先展開說明就能按 ⊕。篩選旁還有全加、全退，一次參加或退出這頁顯示中的抽獎（不含 Featured）。
 
 列表頁也會藏起另一支 userscript SteamGifts Helper 加在標題列、用不到的 `Toggle Entered Rows` 按鈕（它沒有關掉的設定）。
 
@@ -105,6 +105,8 @@
   例如 `Level 1+`、總時長 3 小時：75% × 44% = 33%，最接近 Lv4 的 38%，所以算 Lv4。跟 `Level N+` 不同時，列的最後會標虛線框的 `≈ Level 4+`，滑鼠移上去顯示用到的基準：要求等級、時間門檻（`70min`、`3H`、`12H`）、區域門檻（`Re3`、`Re30`、`Re90`、`Re240`）、份數，例如 `Lv1, 3H`、`70min, Re90`、`Lv1, 3 Copies`。比例的來源見 [ACTIVE-USERS.md](ACTIVE-USERS.md)。
 
   區域數是載入後另外抓的（同區域標註的數字），抓到後再算、再篩一次，所以有區域限制的列可能晚一點才出現或消失。頁面沒有開始時間，預約稍後才開始的抽獎，總時長會從建立時算起。
+
+  **期待度標籤**：期待度比選的 `W` 高的列（沒選就是 W1 以上的），在列的最後（`≈ Level N+` 右邊）標橘色的期待度，文字跟標題的一樣，例如 `W4`、`W3/2`；滑鼠移上去顯示對到的遊戲和各自的期待度。比的是跟篩選一樣的最低數字，所以 `W3/2` 在選 `W2` 時不標，`W-No` 和對不到 Sheet 的不標。換條件時跟著重畫；`退` 底下會標的列本來就被藏起來了。
 - ⊗：清除篩選，把分類和後面兩格都設回 `—`。
 - `隱藏已入`：隱藏已參加的抽獎（SteamGifts 淡化的那幾列）。網址有搜尋字（`?q=`）時不隱藏，其他條件照樣套用。
 - `已篩 N 筆`：這一頁被隱藏的列數，含 Featured（包括收合在 `Show N More` 裡的）。
@@ -112,7 +114,7 @@
 
 分類的方向、預設值和怎麼處理 `(無)` 都在 `src/filter/presets.ts`，調整後等級的比例與門檻在 `src/filter/effectiveLevel.ts`。換頁、重新整理後會記住分類、後面兩格（含手動改的）和 `隱藏已入`（存在 Tampermonkey 的 `filterCriteria`）。在 `退` 時換頁後也一樣先取消 `隱藏已入`，離開時才恢復成進入 `退` 之前的狀態。隱藏的列不佔空間，只影響這一頁，不會改到 SteamGifts 的設定。⟲、⭳ 改了期待度後會重新篩選。
 
-**快速參加**：列表頁每一列 SteamGifts 自己的按鈕組（≡ 說明、⊕ 參加、⊖ 退出）從列的最右邊移到 `N hours remaining` 那一格後面，靠近遊戲名稱。有說明的抽獎，SteamGifts 會把 ⊕ 鎖成灰色、先展開說明才能按；這裡用樣式解開，直接按 ⊕ 就參加，說明想看再按 ≡。參加、退出、點數更新都是 SteamGifts 原本的行為。按下按鈕後順便關掉它的提示框：SteamGifts 一按就把按鈕藏起來，提示框原本會一直留著。
+**快速參加**：列表頁每一列最右邊 SteamGifts 自己的按鈕組（≡ 說明、⊕ 參加、⊖ 退出）留在原位。有說明的抽獎，SteamGifts 會把 ⊕ 鎖成灰色、先展開說明才能按；這裡用樣式解開，直接按 ⊕ 就參加，說明想看再按 ≡。參加、退出、點數更新都是 SteamGifts 原本的行為。按下按鈕後順便關掉它的提示框：SteamGifts 一按就把按鈕藏起來，提示框原本會一直留著。
 
 **全加、全退**：篩選的 `已篩 N 筆` 右邊有 ⊕（全加）、⊖（全退），用 SteamGifts 自己的圖示。只處理這頁篩選後顯示中的抽獎，不含最上面的 Featured（要參加就按那一列自己的 ⊕）：全加參加還沒參加的，全退退出已參加的（例如搭配 `退` 分類）。
 
@@ -167,10 +169,10 @@ pnpm --filter @watchlist/userscript-steamgifts build:dev   # 產出 dist-dev/Scr
 
 一個網站一支腳本，裡面依意圖分成功能資料夾，彼此不 import，由 `main.ts` 接起來（列表頁先改快速參加、標註、再篩選；⟲、⭳ 重新標註後再篩一次）。根目錄的 `eslint.config.js` 用 `no-restricted-imports` 擋住違反方向的 import：
 
-- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 讀出每一列的 `GiveawayRow`，各功能共用的列表頁 selector 都放這裡（只有一個功能用到的，例如快速參加的按鈕組，放在那個功能裡）；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`、`regionCount.ts` 是區域數寫在列上的 `data-ekko-regions`，都是標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕（目前只有 SteamGifts Helper 的 `Toggle Entered Rows`），在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
+- `src/page/`：SteamGifts 頁面的共用約定。`giveawayRows.ts` 讀出每一列的 `GiveawayRow`，各功能共用的列表頁 selector 都放這裡（只有一個功能用到的，例如快速參加的按鈕組，放在那個功能裡）；`wantLevel.ts` 是期待度寫在列上的 `data-ekko-want`（給期待度標籤的文字與對到的遊戲另寫在 `data-ekko-want-text`、`data-ekko-want-tooltip`）、`regionCount.ts` 是區域數寫在列上的 `data-ekko-regions`，都是標註寫、篩選讀。`hideOtherScriptsButtons.ts` 用樣式藏起別的 userscript 加在標題列的按鈕（目前只有 SteamGifts Helper 的 `Toggle Entered Rows`），在抓 Sheet 之前就注入，按鈕才不會先閃一下。不依賴任何功能。
 - `src/annotate/`：標註（期待度、年份、🔍、⭳、⟲、區域數量）。
 - `src/filter/`：篩選（條件、隱藏、面板、存取 `filterCriteria`）。
-- `src/quickEntry/`：快速參加。`quickEntry.ts` 解鎖 ⊕、關掉按過的按鈕的提示框、把按鈕組移到剩餘時間後面，跟 `hideOtherScriptsButtons` 一樣在抓 Sheet 之前執行。`bulkEntry.ts` 是全加、全退：`planBulkEntry()` 依點數與 400 點上限挑出要處理的列，停在第一筆放不下的（純函式），按鈕由 `main.ts` 放進篩選面板，並傳入篩選後顯示中的列。
+- `src/quickEntry/`：快速參加。`quickEntry.ts` 解鎖 ⊕、關掉按過的按鈕的提示框，跟 `hideOtherScriptsButtons` 一樣在抓 Sheet 之前執行。`bulkEntry.ts` 是全加、全退：`planBulkEntry()` 依點數與 400 點上限挑出要處理的列，停在第一筆放不下的（純函式），按鈕由 `main.ts` 放進篩選面板，並傳入篩選後顯示中的列。
 - 根目錄的 `tampermonkey.ts`、`widgets.ts`：各功能共用的基礎設施。
 
 #### `src/tampermonkey.ts` — 請求與 token
@@ -214,6 +216,7 @@ sheet 資料以欄位代號存取（`B` 遊戲名、`G` 日期、`K` 想要程�
 - `presets.ts`：分類的設定（方向、兩格的預設值、`keepUnmatched`、是否暫時取消 `隱藏已入`）、兩格提供的等級，與期待度每高一級多算幾級（`accountLevelsPerWantLevel`）。
 - `effectiveLevel.ts`：各等級剩下的比例、總時長與區域數的門檻、份數的指數，與篩選用的調整後等級 `effectiveLevelOf()`（含用到的基準，例如 `Lv1, 3H`）。
 - `effectiveLevelLabel.ts`：調整後等級跟要求等級不同時，在列的最後標 `≈ Level N+`，樣式同 SteamGifts 綠色的 `Level N+`，外框改虛線。
+- `wantLevelLabel.ts`：期待度比選的高（沒選就是 1 以上）時，在列的最後標橘色的期待度，畫在 `≈ Level N+` 之後，每次都移到最後。
 - `criteria.ts`：條件 `FilterCriteria`、選分類時的轉換 `pickPreset()`（帶入預設值、暫時取消與恢復 `隱藏已入`），與清除篩選的 `clearPreset()`。
 - `hiddenByCriteria.ts`：一列該不該隱藏。條件之間是 OR，每個條件只會隱藏、不會留下；所以分類的期待度和等級對留下的列來說是 AND。
 - `applyHiddenState.ts`：每次重跑都改寫所有列的 `data-ekko-hidden`，注入的樣式把它變成 `display: none`。

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readWantLevel, writeWantLevel } from '../../src/page/wantLevel';
+import { readWantLabel, readWantLevel, writeWantLabel, writeWantLevel } from '../../src/page/wantLevel';
 
 describe('the want level on a list row', () => {
     const row = () => document.createElement('div');
@@ -28,5 +28,16 @@ describe('the want level on a list row', () => {
         const element = row();
         element.dataset.ekkoWant = 'abc';
         expect(readWantLevel(element)).toBeNull();
+    });
+});
+
+describe('the want label on a list row', () => {
+    it('reads back the label that was written, and none once removed', () => {
+        const element = document.createElement('div');
+        writeWantLabel(element, { text: 'W3/2', tooltip: 'A: 3\nB: 2' });
+        expect(readWantLabel(element)).toEqual({ text: 'W3/2', tooltip: 'A: 3\nB: 2' });
+        writeWantLabel(element, null);
+        expect(element.hasAttribute('data-ekko-want-text')).toBe(false);
+        expect(readWantLabel(element)).toBeNull();
     });
 });
