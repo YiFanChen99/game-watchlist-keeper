@@ -15,7 +15,7 @@ export interface ValueChange {
     /** 備註: only the playtime part. */
     newValue: CellValue;
     /**
-     * Price: new − old, in TWD. Release date: new − old, in days.
+     * Price: new − old, in TWD. Release date: new − old, in days. 評價度: new − old, ignoring `!`.
      * `null` when the old value is not a number / full date, e.g. `2026 年第四季`.
      */
     delta: number | null;
@@ -24,7 +24,7 @@ export interface ValueChange {
 /**
  * The line a userscript shows for one change.
  *
- * @returns e.g. `原價 459 → 499（+40）`, `上市 2026/2/26 → 2026/3/5（+7 天）` or
+ * @returns e.g. `原價 459 → 499（+40）`, `評價度 85 → 78（-7）`, `上市 2026/2/26 → 2026/3/5（+7 天）` or
  *   `備註 中位1H，3rd.高2H。 → 中位33H，PR84 60H。`.
  */
 export function formatChange({ column, oldValue, newValue, delta }: ValueChange): string {
@@ -37,7 +37,7 @@ export interface RefreshPlan {
     /** Only the cells to write. */
     updates: SheetRowValues;
     /**
-     * Changed price, release date (moved over 30 days), special and detail playtime, and 模式
+     * Changed price, 評價度 (moved over 5), release date (moved over 30 days), special and detail playtime, and 模式
      * filled by the tag rules. Filling any other blank cell is not a change.
      */
     changes: ValueChange[];
@@ -148,6 +148,28 @@ function priceChange(oldValue: CellValue | undefined, newValue: number): ValueCh
     return { column: Column.originalPrice, oldValue, newValue, delta };
 }
 
+/** A 評價度 moved by at most this many points, either way, is not worth reporting. */
+const maxUnreportedReviewScoreShift = 5;
+
+/** The number in a 評價度 cell, with or without `unreliableScorePrefix`; `null` for blank or other text. */
+function reviewScoreNumber(value: CellValue | undefined): number | null {
+    const match = /^!?(\d+)$/.exec(String(value ?? '').trim());
+    return match ? Number(match[1]) : null;
+}
+
+/** 評價度 moved by over `maxUnreportedReviewScoreShift`, against an old number (`!` or not). */
+function reviewScoreChange(oldValue: CellValue | undefined, newValue: CellValue): ValueChange | null {
+    const oldScore = reviewScoreNumber(oldValue);
+    const newScore = reviewScoreNumber(newValue);
+    if (oldScore === null || newScore === null) {
+        return null;
+    }
+    const delta = newScore - oldScore;
+    return Math.abs(delta) <= maxUnreportedReviewScoreShift
+        ? null
+        : { column: Column.reviewScore, oldValue: oldValue ?? null, newValue, delta };
+}
+
 /** A release date moved by at most this many days, either way, is not worth reporting. */
 const maxUnreportedReleaseShiftDays = 30;
 
@@ -208,7 +230,8 @@ export function formatPrice(price: number): number {
  * - A game no longer sold on Steam gets `delistedMark` as its price, and the price change is reported.
  * - Price (rounded), release date and review score are replaced when Steam has them, and
  *   left alone when it does not (e.g. no price before release). Price and date changes are
- *   reported, except replacing `unknownPricePlaceholder`.
+ *   reported, except replacing `unknownPricePlaceholder`; a review score change is reported when
+ *   it moves over 5 from an old number, `!` or not.
  * - The review score gets `unreliableScorePrefix` when too few reviews back it, and an old
  *   number gets it when Steam has no reviews; see `planReviewScore`.
  * - The lowest discount is `options.lowestOff`, planned by `planLowestOff`.
@@ -245,6 +268,11 @@ export function planRefresh(
         const change = priceChange(oldRow[Column.originalPrice], price);
         if (change) changes.push(change);
     }
+    const score = planReviewScore(reviews, page.releaseDate, oldRow[Column.reviewScore], today);
+    if (score !== null) {
+        const change = reviewScoreChange(oldRow[Column.reviewScore], score);
+        if (change) changes.push(change);
+    }
     if (options.lowestOff != null) {
         updates[Column.lowestOff] = options.lowestOff;
     }
@@ -254,7 +282,6 @@ export function planRefresh(
         const change = releaseDateChange(oldRow[Column.releaseDate], releaseDate);
         if (change) changes.push(change);
     }
-    const score = planReviewScore(reviews, page.releaseDate, oldRow[Column.reviewScore], today);
     if (score !== null) {
         updates[Column.reviewScore] = score;
     }

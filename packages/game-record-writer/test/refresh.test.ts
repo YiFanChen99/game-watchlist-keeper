@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     buildDetail,
+    type CellValue,
     Column,
     extractPlaytime,
     formatChange,
@@ -203,6 +204,26 @@ describe('planRefresh', () => {
         it('replaces an old ! score once enough reviews back it', () => {
             expect(score(withReviews(50), { [Column.reviewScore]: '!80' })).toBe(100);
         });
+
+        it('reports a score moved by over 5 either way, ignoring !, right after the price', () => {
+            const oldRow = { [Column.originalPrice]: 459, [Column.reviewScore]: '!55', [Column.releaseDate]: '2026/2/2' };
+            expect(planRefresh(snapshot, oldRow, today).changes.slice(0, 3)).toEqual([
+                { column: Column.originalPrice, oldValue: 459, newValue: 499, delta: 40 },
+                { column: Column.reviewScore, oldValue: '!55', newValue: 61, delta: 6 },
+                { column: Column.releaseDate, oldValue: '2026/2/2', newValue: '2026/3/5', delta: 31 },
+            ]);
+            expect(planRefresh(withReviews(10), { [Column.reviewScore]: 93 }, today).changes)
+                .toContainEqual({ column: Column.reviewScore, oldValue: 93, newValue: '!100', delta: 7 });
+        });
+
+        it('does not report a score moved by 5 or less, filled in, marked outdated, or against other text', () => {
+            const reported = (snapshot: SteamSnapshot, old: CellValue) =>
+                planRefresh(snapshot, { [Column.reviewScore]: old }, today).changes.map(change => change.column);
+            for (const old of [56, '66', '!56', '', '好評']) {
+                expect(reported(snapshot, old)).not.toContain(Column.reviewScore);
+            }
+            expect(reported(withReviews(0), 30)).not.toContain(Column.reviewScore);
+        });
     });
 
     it('rounds the price to whole TWD', () => {
@@ -359,6 +380,7 @@ describe('planRefresh', () => {
 describe('formatChange', () => {
     it('signs the delta, with days for the release date', () => {
         expect(formatChange({ column: Column.originalPrice, oldValue: 459, newValue: 499, delta: 40 })).toBe('原價 459 → 499（+40）');
+        expect(formatChange({ column: Column.reviewScore, oldValue: 85, newValue: '!78', delta: -7 })).toBe('評價度 85 → !78（-7）');
         expect(formatChange({ column: Column.releaseDate, oldValue: '2026/3/5', newValue: '2026/2/26', delta: -7 }))
             .toBe('上市 2026/3/5 → 2026/2/26（-7 天）');
     });
