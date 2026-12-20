@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe('showWantLevels', () => {
-    it('labels only the rows whose want level is above the picked one, with the matched games', () => {
+    it('labels the rows whose want level is above the picked one or unknown, with the matched games', () => {
         document.body.innerHTML = listPage([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }, { name: 'E' }]);
         annotate([
             { level: 4, text: 'W4' },
@@ -38,15 +38,35 @@ describe('showWantLevels', () => {
             null,
         ]);
         show(3);
-        expect(labels()).toEqual(['W4', null, null, null, null]);
-        expect(document.querySelector<HTMLElement>('.ekko-want-level')?.title).toBe('Game 0: W4');
+        expect(labels()).toEqual(['W4', null, null, 'W-No', 'W?']);
+        const titles = [...document.querySelectorAll<HTMLElement>('.ekko-want-level')].map(label => label.title);
+        expect(titles).toEqual(['Game 0: W4', 'Game 3: W-No', '對不到 Sheet']);
     });
 
-    it('labels every row with a want level of 1 or more without a picked one', () => {
+    it('draws an unknown want level in grey, apart from the orange above the picked one', () => {
+        document.body.innerHTML = listPage([{ name: 'A' }, { name: 'B' }]);
+        annotate([{ level: 4, text: 'W4' }, null]);
+        show(3);
+        const colors = [...document.querySelectorAll<HTMLElement>('.ekko-want-level')].map(label => label.style.color);
+        expect(colors[0]).not.toBe(colors[1]);
+    });
+
+    it('turns an unknown label into the level once the row is matched', () => {
+        document.body.innerHTML = listPage([{ name: 'A' }]);
+        annotate([null]);
+        show(null);
+        expect(labels()).toEqual(['W?']);
+        annotate([{ level: 4, text: 'W4' }]);
+        show(null);
+        expect(labels()).toEqual(['W4']);
+        expect(document.querySelectorAll('.ekko-want-level')).toHaveLength(1);
+    });
+
+    it('labels every row with a want level of 1 or more, or an unknown one, without a picked one', () => {
         document.body.innerHTML = listPage([{ name: 'A' }, { name: 'B' }, { name: 'C' }]);
         annotate([{ level: 1, text: 'W1' }, { level: 0, text: 'W0' }, { level: null, text: 'W-No' }]);
         show(null);
-        expect(labels()).toEqual(['W1', null, null]);
+        expect(labels()).toEqual(['W1', null, 'W-No']);
     });
 
     it('updates the labels when the picked want level changes', () => {
