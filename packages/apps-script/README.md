@@ -1,6 +1,6 @@
 # @watchlist/apps-script
 
-Sheet 的 Web App（server 端），負責查詢與寫入遊戲追蹤 Sheet，綁定在 Sheet 上。請求 / 回應的型別、錯誤碼、傾印列規則都定義在 `@watchlist/sheet-api`，這裡只實作；userscript 透過同一個 package 的 client 呼叫。
+Sheet 的 Web App（server 端），負責查詢與寫入遊戲追蹤 Sheet，綁定在 Sheet 上；另外在 Sheet 上加一個選單，把遊戲從 `STEAM` 搬到 `歷史`。請求 / 回應的型別、錯誤碼、傾印列規則都定義在 `@watchlist/sheet-api`，這裡只實作；userscript 透過同一個 package 的 client 呼叫。
 
 ## 行為
 
@@ -25,6 +25,31 @@ Sheet 的 Web App（server 端），負責查詢與寫入遊戲追蹤 Sheet，�
   - **標籤規則**（`tagRules:v1`）：標籤規則分頁的顯示值（沒有分頁時也記下 `null`）。
   - 手動編輯 Sheet（任何分頁）時由 `onEdit` 三份都清掉；插入、刪除、排序整列不會觸發 `onEdit`，由 `onChange` 清掉（要手動設定觸發條件，見下方）。
 - `WantToOwned`：Sheet 自訂函式，沿用原專案。
+
+## 選單：搬到「歷史」
+
+`onOpen` 在 Sheet 上方選單列（「說明」右邊）加一個「Ekko」選單，裡面的「搬到「歷史」」把買了的遊戲從 `STEAM` 搬到 `歷史`。選單執行的是線上 HEAD，不經過 web app 部署，也不用 token。
+
+用法：在 `STEAM` 選取那款遊戲那一列的任一格，按「Ekko」→「搬到「歷史」」，在跳出的輸入框填期待（框裡只顯示 STEAM 的 `購買/期待度：<值>` 供參考），按確定。
+
+1. 只接受 `STEAM` 工作表的單一一列，名稱必須是連到 Steam 商店頁的 HYPERLINK；其他情況跳出說明，不會問期待。
+2. 輸入框按取消或關掉，什麼都不改。期待填數字就寫數字；留空的話寫 `期待度<購買/期待度>`（例如 `期待度2`），提醒之後自己改。
+3. 拿 script lock 後再確認一次那一列的名稱還連到同一個 AppID：輸入框開著時可能有 web app `append` 插入了列；不符就拒絕，請重新選取。
+4. 在 `歷史` 第 31 列前插入一列空白列（原本第 31 列起往下移一列），依 `歷史` 第 1 列的標題寫入下表的欄，其他欄留空；兩個工作表缺任何一欄時，插入前就拒絕。
+5. 刪掉 `STEAM` 那一列，清掉傾印與 AppID 索引快取（script 的修改不會觸發 `onEdit`、`onChange`），右下角顯示「已把「名稱」搬到「歷史」第 31 列。」。
+
+| `歷史` 欄 | 來源（`STEAM` 欄） |
+|---|---|
+| 名稱 | 名稱的 HYPERLINK 公式原樣複製 |
+| 類別 | 模式 |
+| 期待 | 輸入框 |
+| Owned | `O`；已有序號有值時接在後面，例如 `O, Ep` |
+| 註記 | 評價度、特、備註，跳過空白的，以 `，` 連接 |
+| 年份 | 上市的年份（日期格依試算表時區；文字取第一個 4 位數，沒有就留空） |
+
+不讀 ToCopyTitle、ToCopyDesc、ToCopyType：這些欄是以前手動複製用的，之後可以刪掉。還不檢查 `歷史` 是否已經有這款遊戲。
+
+第一次用這個選單時 Google 會要求授權：`appsscript.json` 為了跳出輸入框和選單加了 `script.container.ui` 權限。
 
 部署設定在 `appsscript.json`：以部署者身分執行（`USER_DEPLOYING`）、匿名存取（`ANYONE_ANONYMOUS`），由 token 把關。
 

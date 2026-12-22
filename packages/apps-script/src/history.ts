@@ -1,0 +1,108 @@
+/**
+ * Moving a game from `STEAM` to the `歷史` worksheet: the cells of its new row, from the old one.
+ * Both worksheets locate columns by their header names, never by letter.
+ */
+import { Column } from '@watchlist/game-record-writer';
+
+import type { CellValue } from './dump';
+
+export const historyWorksheetName = '歷史';
+/** A moved game goes in a blank row inserted here; the rows from here move down one. */
+export const historyInsertRow = 31;
+
+/** `STEAM` column that only the move reads: the stores the game is owned on besides Steam, e.g. `Ep`. */
+export const ownedStoresColumn = '已有序號';
+
+/** `歷史` header names the move writes; the others stay blank. */
+export const HistoryColumn = {
+    /** The same `=HYPERLINK(...)` formula as in `STEAM`. */
+    name: '名稱',
+    category: '類別',
+    expectation: '期待',
+    owned: 'Owned',
+    note: '註記',
+    year: '年份',
+} as const;
+
+/** Every moved game is owned on Steam; other stores follow it, e.g. `O, Ep`. */
+const steamOwnedMark = 'O';
+/** 期待 left for the user to fill in later: this, then `STEAM`'s want level, e.g. `期待度2`. */
+export const expectationTodoPrefix = '期待度';
+
+/** A `歷史` cell to write, by header name; `formula` only for the name. */
+export type HistoryWrite =
+    | { header: string; value: string | number }
+    | { header: string; formula: string };
+
+/** A refusal shown to the user as it is. */
+export class MoveError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'MoveError';
+    }
+}
+
+/** The 0-based column of `header`, refusing a worksheet without it. */
+export function requireColumn(columns: ReadonlyMap<string, number>, header: string, worksheet: string): number {
+    const index = columns.get(header);
+    if (index === undefined) {
+        throw new MoveError(`「${worksheet}」工作表沒有「${header}」欄。`);
+    }
+    return index;
+}
+
+function text(cell: CellValue | undefined): string {
+    return cell === undefined || cell instanceof Date ? '' : String(cell).trim();
+}
+
+/**
+ * The year of 上市: a date cell in the spreadsheet's time zone, else the first 4-digit year in its text.
+ *
+ * @param formatYear Formats a date cell's year in the spreadsheet's time zone.
+ * @returns `''` when there is no year, e.g. for `Coming soon`.
+ */
+export function releaseYear(cell: CellValue | undefined, formatYear: (date: Date) => string): number | '' {
+    const yearText = cell instanceof Date ? formatYear(cell) : /\d{4}/.exec(text(cell))?.[0];
+    return yearText ? Number(yearText) : '';
+}
+
+/**
+ * 期待 from what the user typed: a number stays a number; blank leaves a marker to fill in later.
+ *
+ * @param wantLevel `STEAM`'s 購買/期待度1~5, shown in the prompt and kept in the marker.
+ */
+export function parseExpectation(input: string, wantLevel: CellValue | undefined): string | number {
+    const trimmed = input.trim();
+    if (!trimmed) {
+        return `${expectationTodoPrefix}${text(wantLevel)}`;
+    }
+    return Number.isFinite(Number(trimmed)) ? Number(trimmed) : trimmed;
+}
+
+/**
+ * The cells of the game's `歷史` row.
+ *
+ * @param columns `STEAM` header names to 0-based columns.
+ * @param cells The `STEAM` row's values (`Range.getValues()`).
+ * @param nameFormula The `STEAM` row's name formula, copied as it is so the link goes along.
+ */
+export function planHistoryRow(
+    columns: ReadonlyMap<string, number>,
+    cells: readonly CellValue[],
+    nameFormula: string,
+    expectation: string | number,
+    formatYear: (date: Date) => string,
+): HistoryWrite[] {
+    const cell = (header: string) => cells[requireColumn(columns, header, 'STEAM')];
+    const ownedStores = text(cell(ownedStoresColumn));
+    // 評價度，特，備註, skipping blanks; ToCopyDesc's formula without the year, which 年份 holds.
+    const note = [Column.reviewScore, Column.special, Column.detail].map(header => text(cell(header))).filter(Boolean);
+    return [
+        { header: HistoryColumn.name, formula: nameFormula },
+        { header: HistoryColumn.category, value: text(cell(Column.mode)) },
+        { header: HistoryColumn.expectation, value: expectation },
+        { header: HistoryColumn.owned, value: ownedStores ? `${steamOwnedMark}, ${ownedStores}` : steamOwnedMark },
+        { header: HistoryColumn.note, value: note.join('，') },
+        { header: HistoryColumn.year, value: releaseYear(cell(Column.releaseDate), formatYear) },
+    ];
+}

@@ -15,7 +15,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 | [`tampermonkey-requests`](packages/tampermonkey-requests/) | library | 給 userscript 用：`GM_xmlhttpRequest` 的 fetch 函式，以及 token 存在 Tampermonkey 的 `sheet-api` client |
 | [`game-record-writer`](packages/game-record-writer/) | library | 新增 / 更新 Sheet 遊戲列的所有規則與流程；欄位對照表在它的 [`COLUMNS.md`](packages/game-record-writer/COLUMNS.md) |
 | [`price-lookup`](packages/price-lookup/) | library | 用 AppID 讀 Sheet 的史低價（最低$）與想要的價格（目標價），回傳數字給 caller 組字 |
-| [`apps-script`](packages/apps-script/) | Apps Script | Sheet Web App 本身（server）：實作 `sheet-api` 定義的協定，綁在 Sheet 上，用 clasp 部署 |
+| [`apps-script`](packages/apps-script/) | Apps Script | Sheet Web App 本身（server）：實作 `sheet-api` 定義的協定，綁在 Sheet 上，用 clasp 部署；也提供 Sheet 上的「Ekko」選單（把遊戲從 `STEAM` 搬到 `歷史`） |
 | [`userscript-steam`](packages/userscript-steam/) | userscript | Steam 商店頁：把遊戲新增到 Sheet，或更新它那一列 |
 | [`userscript-steamgifts`](packages/userscript-steamgifts/) | userscript | SteamGifts：想要程度標註、查價、區域限制計數、資料刷新、列表篩選、快速參加改良 |
 | [`userscript-itad-mail`](packages/userscript-itad-mail/) | userscript | Gmail 的 ITAD 通知信：Waitlist 遊戲旁顯示 Sheet 的購買/期待度與價格，bundle 旁顯示最低一級的每款價格 |

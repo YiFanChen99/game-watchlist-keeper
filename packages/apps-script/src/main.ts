@@ -18,6 +18,14 @@ import {
 import { createChunkedCache, type ChunkedCache } from './chunkedCache';
 import { buildDump, firstColumn, lastColumn, worksheetName, type CellValue } from './dump';
 import {
+    historyInsertRow,
+    historyWorksheetName,
+    MoveError,
+    parseExpectation,
+    planHistoryRow,
+    requireColumn,
+} from './history';
+import {
     appendRow,
     columnIndex,
     firstDataRow,
@@ -402,6 +410,109 @@ export function onEdit(): void {
  */
 export function onChange(): void {
     invalidateCaches();
+}
+
+/** Simple trigger: the Ekko menu, right of 說明. Menu items run the online HEAD, not a web app deployment. */
+export function onOpen(): void {
+    SpreadsheetApp.getUi()
+        .createMenu('Ekko')
+        .addItem('搬到「歷史」', 'moveToHistory')
+        .addToUi();
+}
+
+/** The `STEAM` row selected, refusing anything but one row of a game there. */
+function selectedGameRow(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): number {
+    const sheet = spreadsheet.getActiveSheet();
+    if (sheet.getName() !== worksheetName) {
+        throw new MoveError(`請在「${worksheetName}」工作表選取要搬的遊戲。`);
+    }
+    const ranges = spreadsheet.getActiveRangeList()?.getRanges() ?? [];
+    const range = ranges[0];
+    if (ranges.length !== 1 || range?.getNumRows() !== 1) {
+        throw new MoveError('一次只能搬一列，請只選取那款遊戲那一列的格子。');
+    }
+    const row = range.getRow();
+    if (row < firstDataRow) {
+        throw new MoveError(`第 ${row} 列不是遊戲。`);
+    }
+    return row;
+}
+
+/** The game's app id, refusing a row whose name links none. */
+function requireGameAppId(context: SheetContext, row: number): number {
+    const appId = rowAppId(context, row);
+    if (appId === null) {
+        throw new MoveError(`第 ${row} 列的名稱沒有連到 Steam 商店頁。`);
+    }
+    return appId;
+}
+
+/**
+ * Menu item: move the selected `STEAM` game to a new row of `歷史` (`planHistoryRow`), then delete its row.
+ * Asks for 期待 first, outside the lock, and checks the row again under the lock: rows may move while the
+ * prompt is open, e.g. by a web app `append`.
+ */
+export function moveToHistory(): void {
+    const ui = SpreadsheetApp.getUi();
+    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    try {
+        const row = selectedGameRow(spreadsheet);
+        const context = openSheet();
+        const appId = requireGameAppId(context, row);
+        const cell = (header: string) => context.sheet.getRange(row, requireColumn(context.columns, header, worksheetName) + 1);
+        const name = cell(Column.name).getDisplayValue();
+        const wantLevel = cell(Column.wantLevel).getDisplayValue();
+
+        const answer = ui.prompt(
+            `把「${name}」搬到「${historyWorksheetName}」`,
+            `購買/期待度：${wantLevel}`,
+            ui.ButtonSet.OK_CANCEL,
+        );
+        if (answer.getSelectedButton() !== ui.Button.OK) {
+            return;
+        }
+        const expectation = parseExpectation(answer.getResponseText(), wantLevel);
+
+        const lock = LockService.getScriptLock();
+        lock.waitLock(20_000);
+        try {
+            if (rowAppId(context, row) !== appId) {
+                throw new MoveError(`第 ${row} 列已經不是「${name}」（可能剛插入或刪除了列），沒有搬移。請重新選取再搬一次。`);
+            }
+            const history = spreadsheet.getSheetByName(historyWorksheetName);
+            if (!history) {
+                throw new MoveError(`找不到「${historyWorksheetName}」工作表。`);
+            }
+            const historyColumns = indexHeader(history.getRange(headerRow, 1, 1, history.getLastColumn()).getValues()[0] as CellValue[]);
+            const cells = context.sheet.getRange(row, 1, 1, context.lastColumn).getValues()[0] as CellValue[];
+            const timeZone = spreadsheet.getSpreadsheetTimeZone();
+            const writes = planHistoryRow(context.columns, cells, cell(Column.name).getFormula(), expectation, date =>
+                Utilities.formatDate(date, timeZone, 'yyyy'));
+            // Every header is checked before the insert, so a refusal leaves no blank row behind.
+            const targets = writes.map(write => ({ write, column: requireColumn(historyColumns, write.header, historyWorksheetName) }));
+
+            history.insertRowBefore(historyInsertRow);
+            for (const { write, column } of targets) {
+                const target = history.getRange(historyInsertRow, column + 1);
+                if ('formula' in write) {
+                    target.setFormula(write.formula);
+                } else {
+                    target.setValue(write.value);
+                }
+            }
+            context.sheet.deleteRow(row);
+            SpreadsheetApp.flush();
+            // Script edits fire neither onEdit nor onChange, and the rows below the deleted one moved up.
+            dumpCache().invalidate();
+            appIdIndexCache().invalidate();
+        } finally {
+            lock.releaseLock();
+        }
+        spreadsheet.toast(`已把「${name}」搬到「${historyWorksheetName}」第 ${historyInsertRow} 列。`, 'Ekko', 10);
+    } catch (error) {
+        const message = error instanceof MoveError ? error.message : `搬移失敗：${error instanceof Error ? error.message : String(error)}`;
+        ui.alert(message);
+    }
 }
 
 /**

@@ -20,6 +20,8 @@
 - **Web App 匿名部署 + token**，不用 `MYSELF` 部署：`MYSELF` 每次請求多約 6 秒，兩個帳號還要各自部署。
 - **userscript 依網站拆分**：工作電腦只需裝 SteamGifts 那支。SteamGifts 的 ⭳ 只在安裝層併進標註腳本，邏輯層分開，`userscript-sheet` 才不用拉進標註程式碼。
 - **同一網站的不同意圖，在同一支 userscript 裡分功能資料夾，不拆成另一支**：SteamGifts 的篩選放在 `userscript-steamgifts` 的 `filter/`，跟 `annotate/` 互不 import，只共用 `page/`（selector 與寫在列上的期待度 `data-ekko-want`），由 `main.ts` 接起來；ESLint 的 `no-restricted-imports` 擋住反方向。否決拆成另一支：篩選要用標註比對出的期待度，拆開就得重抓 Sheet、重做比對，或跨腳本等對方寫好 DOM 再監看變化；還要多裝一支、多一份 dev build。只有一個網站用到，所以不抽成 library。
+- **搬到「歷史」做成 Apps Script 的選單（`onOpen`），不做成 userscript 按鈕**：Sheets 的格子畫在 canvas 上，userscript 動不了列，一定要由 Apps Script 搬；選單直接在 server 端讀選取範圍，不用 token、不用 web app 請求，期待也能用 Sheet 原生的輸入框問。代價是要按兩下、手機 App 沒有選單，使用頻率比 ⭳ 低，可以接受。放在本 repo 而不是 WebHelpers：綁定的 Apps Script 專案由本 repo 用 `clasp push` 整包覆蓋，程式碼只能放在這裡。
+- **期待在拿 lock 之前問，拿到 lock 後再確認一次列的 AppID**：輸入框等使用者時不能卡住 web app 的寫入；這段時間 `append` 可能插入了列，再確認才不會刪錯列。
 - **兩個帳號共用同一張 Sheet**，不做帳號切換。
 - **AppID 從名稱欄的 HYPERLINK 讀**，不另外加欄。
 - **API 形狀**：整表傾印 + server 快取，再依需要加單列查詢 / 寫入。批次查詢沒有速度優勢：瓶頸是每次請求約 1 秒的固定開銷，不是回傳大小。
@@ -101,6 +103,7 @@
 ### Sheet / Apps Script
 - H 欄的 `UPDATE_DIFF` 是 Sheet 的「已命名函式」；`WantToOwned` 是 Apps Script 的自訂函式，跑線上 HEAD，所以每次 `clasp push` 都要包含它。
 - clasp 沒有全域安裝，一律 `pnpm dlx @google/clasp`。`onChange` 觸發條件已手動設好。
+- 選單和自訂函式一樣跑線上 HEAD，只要 `clasp push` 就生效，不用 `deploy`。`appsscript.json` 明列 `oauthScopes`，所以選單和輸入框要另外列 `script.container.ui`。
 - 每次請求約 1–1.5 秒固定開銷，server 端只花 0.15–0.25 秒；client 偶爾等到數十秒，慢在 redirect 之後，程式控制不了。
 - 讀名稱欄整欄的公式約 0.7 秒。整表傾印約 159KB，超過 CacheService 單一值的 100KB，所以要 gzip（約 73KB）後分塊存。
 
