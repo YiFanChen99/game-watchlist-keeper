@@ -38,7 +38,15 @@ class FakeSheet {
         this.rows[row - 1]![column - 1] = cell;
     }
 
-    getRange(row: number, column: number, numRows = 1, numColumns = 1) {
+    /** By numbers, or by A1 notation only to select it, which also switches to this worksheet. */
+    getRange(row: number | string, column = 1, numRows = 1, numColumns = 1) {
+        if (typeof row === 'string') {
+            return {
+                activate: () => {
+                    activeRange = `${this.name}!${row}`;
+                },
+            };
+        }
         const block = () => Array.from({ length: numRows }, (_, r) =>
             Array.from({ length: numColumns }, (_, c) => this.cell(row + r, column + c)));
         return {
@@ -67,6 +75,8 @@ const historyHeader = plain('', '日期', '系列', '名稱', '進度', '類別'
 let steam: FakeSheet;
 let history: FakeSheet;
 let activeSheet: FakeSheet;
+/** What `Range.activate` selected last, with its worksheet, e.g. `歷史!31:31`. */
+let activeRange: string | null;
 /** The selected ranges, as `[row, numRows]`. */
 let selection: [number, number][];
 let promptAnswer: { button: string; text: string; during?: () => void };
@@ -88,6 +98,7 @@ beforeEach(() => {
         plain('', '', '', '第 31 列原本的遊戲'),
     ]);
     activeSheet = steam;
+    activeRange = null;
     selection = [[8, 1]];
     promptAnswer = { button: 'ok', text: '3' };
     alert.mockReset();
@@ -150,6 +161,7 @@ describe('moveToHistory', () => {
         expect(steamNames()[7]).toBe('KarmaZoo');
         expect(removedCacheKeys).toEqual(['dump:v2:n', 'appIds:v1:n']);
         expect(toast).toHaveBeenCalledWith('已把「Party Hard 2」搬到「歷史」第 31 列。', 'Ekko', 10);
+        expect(activeRange).toBe('歷史!31:31');
         expect(alert).not.toHaveBeenCalled();
     });
 
@@ -169,6 +181,7 @@ describe('moveToHistory', () => {
 
         expect(history.getLastRow()).toBe(31);
         expect(steamNames()[7]).toBe('Party Hard 2');
+        expect(activeRange).toBeNull();
         expect(toast).not.toHaveBeenCalled();
         expect(alert).not.toHaveBeenCalled();
     });

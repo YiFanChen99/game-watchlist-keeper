@@ -505,6 +505,8 @@ export function moveToHistory(): void {
             // Script edits fire neither onEdit nor onChange, and the rows below the deleted one moved up.
             dumpCache().invalidate();
             appIdIndexCache().invalidate();
+            // Show the new row: selecting a range of another worksheet switches to that worksheet.
+            history.getRange(`${historyInsertRow}:${historyInsertRow}`).activate();
         } finally {
             lock.releaseLock();
         }
