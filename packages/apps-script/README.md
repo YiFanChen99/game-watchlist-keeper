@@ -48,8 +48,6 @@ Sheet 的 Web App（server 端），負責查詢與寫入遊戲追蹤 Sheet，�
 | 註記 | 評價度、特、備註，跳過空白的，以 `，` 連接 |
 | 年份 | 上市的年份（日期格依試算表時區；文字取第一個 4 位數，沒有就留空） |
 
-不讀 ToCopyTitle、ToCopyDesc、ToCopyType：這些欄是以前手動複製用的，之後可以刪掉。
-
 ### 找重複
 
 拿 `STEAM` 的名稱（顯示的文字）跟 `歷史` 名稱欄的每一列比，分三級（`src/history.ts` 的 `findInHistory`）：

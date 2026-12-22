@@ -5,10 +5,10 @@ import { indexHeader } from '../src/rows';
 
 const formatYear = (date: Date) => String(date.getFullYear());
 
-/** `STEAM` headers as in the sheet, B through U, with ToCopy* in between. */
+/** `STEAM` headers as in the sheet, B through Q. */
 const steamColumns = indexHeader([
     '', '名稱', '原價', '最低off', '上市', '評價度', '更新日', '更新距離', '', '最低$', '購買/期待度1~5', 'AnyDeal', '',
-    'ToCopyTitle', 'ToCopyDesc', 'ToCopyType', '', '模式', '特', '備註', '已有序號',
+    '模式', '特', '備註', '已有序號',
 ]);
 const nameFormula = '=HYPERLINK("https://store.steampowered.com/app/572430/","Party Hard 2")';
 
@@ -16,7 +16,6 @@ const nameFormula = '=HYPERLINK("https://store.steampowered.com/app/572430/","Pa
 function partyHard2(changes: Record<number, string | number | Date> = {}): (string | number | Date)[] {
     const row: (string | number | Date)[] = [
         '', 'Party Hard 2', 328, 80, new Date(2018, 9, 26), 77, new Date(2026, 11, 22), 0, '', 66, 2, '', '',
-        'ToCopyTitle', '77，簡，想辦法殺光派對仔，不要被抓。工作坊。中位9H，PR84 37H。2018', '模擬 潛行 多人', '',
         '模擬 潛行 多人', '簡', '想辦法殺光派對仔，不要被抓。工作坊。中位9H，PR84 37H。', '',
     ];
     for (const [index, value] of Object.entries(changes)) {
@@ -38,7 +37,7 @@ describe('planHistoryRow', () => {
     });
 
     it('puts the other stores after O, and skips blank parts of 註記', () => {
-        const writes = planHistoryRow(steamColumns, partyHard2({ 18: '', 20: 'o07, Ep' }), nameFormula, 3, formatYear);
+        const writes = planHistoryRow(steamColumns, partyHard2({ 14: '', 16: 'o07, Ep' }), nameFormula, 3, formatYear);
 
         expect(writes).toContainEqual({ header: 'Owned', value: 'O, o07, Ep' });
         expect(writes).toContainEqual({ header: '註記', value: '77，想辦法殺光派對仔，不要被抓。工作坊。中位9H，PR84 37H。' });

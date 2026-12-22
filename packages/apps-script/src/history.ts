@@ -193,7 +193,7 @@ export function planHistoryRow(
 ): HistoryWrite[] {
     const cell = (header: string) => cells[requireColumn(columns, header, 'STEAM')];
     const ownedStores = text(cell(ownedStoresColumn));
-    // 評價度，特，備註, skipping blanks; ToCopyDesc's formula without the year, which 年份 holds.
+    // 評價度，特，備註, skipping blanks; the year goes in 年份.
     const note = [Column.reviewScore, Column.special, Column.detail].map(header => text(cell(header))).filter(Boolean);
     return [
         { header: HistoryColumn.name, formula: nameFormula },
