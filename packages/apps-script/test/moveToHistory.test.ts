@@ -51,6 +51,8 @@ class FakeSheet {
             Array.from({ length: numColumns }, (_, c) => this.cell(row + r, column + c)));
         return {
             getValues: () => block().map(cells => cells.map(cell => cell.value)),
+            getDisplayValues: () => block().map(cells => cells.map(cell => String(cell.value))),
+            getFormulas: () => block().map(cells => cells.map(cell => cell.formula ?? '')),
             getFormula: () => this.cell(row, column).formula ?? '',
             getDisplayValue: () => String(this.cell(row, column).value),
             setValue: (value: string | number) => this.put(row, column, { value }),
@@ -174,6 +176,44 @@ describe('moveToHistory', () => {
         expect(historyRow(31).slice(8, 10)).toEqual(['期待度4', 'O, Ep']);
     });
 
+    it('inserts above the topmost earlier record of the game, and says so in the prompt', () => {
+        history.rows[11] = [...plain('', '', ''), { value: 'PH2', formula: '=HYPERLINK("https://store.steampowered.com/app/572430/","PH2")' }];
+        history.rows[4] = plain('', '', '', 'Party Hard 2 / 派對殺手2');
+        history.rows[2] = plain('', '', '', 'Party Hard');
+
+        moveToHistory();
+
+        expect(prompt.mock.calls[0]?.[1]).toBe(
+            '購買/期待度：2\n歷史已有：第 12 列「PH2」（同一個 AppID），插在它上面\n另外也有：第 5 列「Party Hard 2 / 派對殺手2」（名稱相同）、第 3 列「Party Hard」（名稱相似）',
+        );
+        expect(historyRow(12)[3]).toBe('=HYPERLINK("https://store.steampowered.com/app/572430/","Party Hard 2")');
+        expect(historyRow(13)[3]).toBe('=HYPERLINK("https://store.steampowered.com/app/572430/","PH2")');
+        expect(history.getLastRow()).toBe(32);
+        expect(activeRange).toBe('歷史!12:12');
+        expect(toast).toHaveBeenCalledWith('已把「Party Hard 2」搬到「歷史」第 12 列。', 'Ekko', 10);
+    });
+
+    it('keeps row 31 for a similar name only', () => {
+        history.rows[2] = plain('', '', '', 'Party Hard');
+
+        moveToHistory();
+
+        expect(prompt.mock.calls[0]?.[1]).toBe('購買/期待度：2\n插在第 31 列；也有：第 3 列「Party Hard」（名稱相似）');
+        expect(historyRow(31)[3]).toBe('=HYPERLINK("https://store.steampowered.com/app/572430/","Party Hard 2")');
+    });
+
+    it('refuses when the insert row changed while the prompt was open', () => {
+        promptAnswer.during = () => {
+            history.rows[9] = plain('', '', '', 'Party Hard 2');
+        };
+
+        moveToHistory();
+
+        expect(alert).toHaveBeenCalledWith(expect.stringContaining('「歷史」在填期待時變了'));
+        expect(history.getLastRow()).toBe(31);
+        expect(steamNames()[7]).toBe('Party Hard 2');
+    });
+
     it('changes nothing when the prompt is cancelled', () => {
         promptAnswer = { button: 'cancel', text: '3' };
 
@@ -212,7 +252,7 @@ describe('moveToHistory', () => {
     });
 
     it('inserts no row when 歷史 lacks a column it writes', () => {
-        history.rows[0] = plain('', '日期', '名稱', '類別', '期待', 'Owned', '註記');
+        history.rows[0] = plain('', '日期', '系列', '名稱', '類別', '期待', 'Owned', '註記');
 
         moveToHistory();
 

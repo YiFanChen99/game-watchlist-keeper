@@ -18,12 +18,16 @@ import {
 import { createChunkedCache, type ChunkedCache } from './chunkedCache';
 import { buildDump, firstColumn, lastColumn, worksheetName, type CellValue } from './dump';
 import {
+    describeMove,
+    findInHistory,
+    HistoryColumn,
     historyInsertRow,
     historyWorksheetName,
     MoveError,
     parseExpectation,
     planHistoryRow,
     requireColumn,
+    type HistoryEntry,
 } from './history';
 import {
     appendRow,
@@ -447,10 +451,34 @@ function requireGameAppId(context: SheetContext, row: number): number {
     return appId;
 }
 
+/** The `歷史` worksheet, its header names and its games. */
+interface HistoryContext {
+    sheet: GoogleAppsScript.Spreadsheet.Sheet;
+    columns: Map<string, number>;
+    entries: HistoryEntry[];
+}
+
+function openHistory(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): HistoryContext {
+    const sheet = spreadsheet.getSheetByName(historyWorksheetName);
+    if (!sheet) {
+        throw new MoveError(`找不到「${historyWorksheetName}」工作表。`);
+    }
+    const columns = indexHeader(sheet.getRange(headerRow, 1, 1, sheet.getLastColumn()).getValues()[0] as CellValue[]);
+    const count = sheet.getLastRow() - headerRow;
+    const names = count < 1 ? null : sheet.getRange(headerRow + 1, requireColumn(columns, HistoryColumn.name, historyWorksheetName) + 1, count, 1);
+    const shown = names?.getDisplayValues() ?? [];
+    const formulas = names?.getFormulas() ?? [];
+    const entries = shown.flatMap(([name], offset) => (name?.trim()
+        ? [{ row: headerRow + 1 + offset, name, appId: extractAppId(formulas[offset]?.[0] ?? '') }]
+        : []));
+    return { sheet, columns, entries };
+}
+
 /**
  * Menu item: move the selected `STEAM` game to a new row of `歷史` (`planHistoryRow`), then delete its row.
- * Asks for 期待 first, outside the lock, and checks the row again under the lock: rows may move while the
- * prompt is open, e.g. by a web app `append`.
+ * The new row goes above the game's earlier record in `歷史` (`findInHistory`), else at row 31.
+ * Asks for 期待 first, outside the lock, and checks both worksheets again under the lock: rows may move
+ * while the prompt is open, e.g. by a web app `append` or a hand edit.
  */
 export function moveToHistory(): void {
     const ui = SpreadsheetApp.getUi();
@@ -462,10 +490,11 @@ export function moveToHistory(): void {
         const cell = (header: string) => context.sheet.getRange(row, requireColumn(context.columns, header, worksheetName) + 1);
         const name = cell(Column.name).getDisplayValue();
         const wantLevel = cell(Column.wantLevel).getDisplayValue();
+        const shownTarget = findInHistory(name, appId, openHistory(spreadsheet).entries);
 
         const answer = ui.prompt(
             `把「${name}」搬到「${historyWorksheetName}」`,
-            `購買/期待度：${wantLevel}`,
+            describeMove(wantLevel, shownTarget),
             ui.ButtonSet.OK_CANCEL,
         );
         if (answer.getSelectedButton() !== ui.Button.OK) {
@@ -475,25 +504,27 @@ export function moveToHistory(): void {
 
         const lock = LockService.getScriptLock();
         lock.waitLock(20_000);
+        let insertRow: number;
         try {
             if (rowAppId(context, row) !== appId) {
                 throw new MoveError(`第 ${row} 列已經不是「${name}」（可能剛插入或刪除了列），沒有搬移。請重新選取再搬一次。`);
             }
-            const history = spreadsheet.getSheetByName(historyWorksheetName);
-            if (!history) {
-                throw new MoveError(`找不到「${historyWorksheetName}」工作表。`);
+            const history = openHistory(spreadsheet);
+            const { target } = findInHistory(name, appId, history.entries);
+            if (target?.row !== shownTarget.target?.row) {
+                throw new MoveError(`「${historyWorksheetName}」在填期待時變了，要插入的位置跟剛才顯示的不同，沒有搬移。請再搬一次。`);
             }
-            const historyColumns = indexHeader(history.getRange(headerRow, 1, 1, history.getLastColumn()).getValues()[0] as CellValue[]);
+            insertRow = target?.row ?? historyInsertRow;
             const cells = context.sheet.getRange(row, 1, 1, context.lastColumn).getValues()[0] as CellValue[];
             const timeZone = spreadsheet.getSpreadsheetTimeZone();
             const writes = planHistoryRow(context.columns, cells, cell(Column.name).getFormula(), expectation, date =>
                 Utilities.formatDate(date, timeZone, 'yyyy'));
             // Every header is checked before the insert, so a refusal leaves no blank row behind.
-            const targets = writes.map(write => ({ write, column: requireColumn(historyColumns, write.header, historyWorksheetName) }));
+            const targets = writes.map(write => ({ write, column: requireColumn(history.columns, write.header, historyWorksheetName) }));
 
-            history.insertRowBefore(historyInsertRow);
+            history.sheet.insertRowBefore(insertRow);
             for (const { write, column } of targets) {
-                const target = history.getRange(historyInsertRow, column + 1);
+                const target = history.sheet.getRange(insertRow, column + 1);
                 if ('formula' in write) {
                     target.setFormula(write.formula);
                 } else {
@@ -506,11 +537,11 @@ export function moveToHistory(): void {
             dumpCache().invalidate();
             appIdIndexCache().invalidate();
             // Show the new row: selecting a range of another worksheet switches to that worksheet.
-            history.getRange(`${historyInsertRow}:${historyInsertRow}`).activate();
+            history.sheet.getRange(`${insertRow}:${insertRow}`).activate();
         } finally {
             lock.releaseLock();
         }
-        spreadsheet.toast(`已把「${name}」搬到「${historyWorksheetName}」第 ${historyInsertRow} 列。`, 'Ekko', 10);
+        spreadsheet.toast(`已把「${name}」搬到「${historyWorksheetName}」第 ${insertRow} 列。`, 'Ekko', 10);
     } catch (error) {
         const message = error instanceof MoveError ? error.message : `搬移失敗：${error instanceof Error ? error.message : String(error)}`;
         ui.alert(message);

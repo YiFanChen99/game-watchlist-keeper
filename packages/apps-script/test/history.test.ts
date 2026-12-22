@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MoveError, parseExpectation, planHistoryRow, releaseYear } from '../src/history';
+import { describeMove, findInHistory, MoveError, parseExpectation, planHistoryRow, releaseYear } from '../src/history';
 import { indexHeader } from '../src/rows';
 
 const formatYear = (date: Date) => String(date.getFullYear());
@@ -75,5 +75,63 @@ describe('parseExpectation', () => {
     it('leaves 期待度 and the want level to fill in later when blank', () => {
         expect(parseExpectation('  ', 2)).toBe('期待度2');
         expect(parseExpectation('', '')).toBe('期待度');
+    });
+});
+
+describe('findInHistory', () => {
+    const entries = [
+        { row: 20, name: '浮島防線 / Islets Defense', appId: 1 },
+        { row: 59, name: 'Monster Train 2 / 怪物火車2', appId: 2 },
+        { row: 64, name: 'Monster Train / 怪物火車', appId: null },
+        { row: 346, name: 'Lost', appId: 4 },
+        { row: 700, name: 'monster  train 2', appId: null },
+        { row: 710, name: 'Horizon Chase Turbo', appId: 5 },
+    ];
+
+    it('targets the row linking the same app id before same names', () => {
+        const { target, others } = findInHistory('Monster Train 2 / 怪物火車2', 3, [...entries, { row: 800, name: 'MT2', appId: 3 }]);
+
+        expect(target).toMatchObject({ row: 800, kind: 'appId' });
+        expect(others.map(match => [match.row, match.kind])).toEqual([[59, 'name'], [700, 'name'], [64, 'similar']]);
+    });
+
+    it('targets the topmost row with a same name part, ignoring case, full-width letters and spaces', () => {
+        expect(findInHistory('ＭＯＮＳＴＥＲ Train 2', 9, entries).target).toMatchObject({ row: 59, kind: 'name' });
+    });
+
+    it('only lists names holding the other as whole words, and never targets them', () => {
+        const { target, others } = findInHistory('Prince of Persia The Lost Crown / 波斯王子', 9, entries);
+
+        expect(target).toBeNull();
+        expect(others).toEqual([{ row: 346, name: 'Lost', appId: 4, kind: 'similar' }]);
+    });
+
+    it('does not match inside a longer word', () => {
+        expect(findInHistory('浮城 / URBO', 9, entries).others).toEqual([]);
+    });
+
+    it('finds nothing in an empty 歷史', () => {
+        expect(findInHistory('Lost', 4, [])).toEqual({ target: null, others: [] });
+    });
+});
+
+describe('describeMove', () => {
+    const match = (row: number, name: string, kind: 'appId' | 'name' | 'similar') => ({ row, name, appId: null, kind });
+
+    it('shows only the want level without matches', () => {
+        expect(describeMove('2', { target: null, others: [] })).toBe('購買/期待度：2');
+    });
+
+    it('says which row the move goes above, and the other matches', () => {
+        expect(describeMove('2', { target: match(59, 'Monster Train 2', 'appId'), others: [match(64, 'Monster Train', 'similar')] }))
+            .toBe('購買/期待度：2\n歷史已有：第 59 列「Monster Train 2」（同一個 AppID），插在它上面\n另外也有：第 64 列「Monster Train」（名稱相似）');
+    });
+
+    it('keeps row 31 for similar names, listing three and counting the rest', () => {
+        const others = [1, 2, 3, 4].map(row => match(row, `Valley ${row}`, 'similar'));
+
+        expect(describeMove('?', { target: null, others })).toBe(
+            '購買/期待度：?\n插在第 31 列；也有：第 1 列「Valley 1」（名稱相似）、第 2 列「Valley 2」（名稱相似）、第 3 列「Valley 3」（名稱相似）等 4 筆',
+        );
     });
 });

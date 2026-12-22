@@ -21,7 +21,8 @@
 - **userscript 依網站拆分**：工作電腦只需裝 SteamGifts 那支。SteamGifts 的 ⭳ 只在安裝層併進標註腳本，邏輯層分開，`userscript-sheet` 才不用拉進標註程式碼。
 - **同一網站的不同意圖，在同一支 userscript 裡分功能資料夾，不拆成另一支**：SteamGifts 的篩選放在 `userscript-steamgifts` 的 `filter/`，跟 `annotate/` 互不 import，只共用 `page/`（selector 與寫在列上的期待度 `data-ekko-want`），由 `main.ts` 接起來；ESLint 的 `no-restricted-imports` 擋住反方向。否決拆成另一支：篩選要用標註比對出的期待度，拆開就得重抓 Sheet、重做比對，或跨腳本等對方寫好 DOM 再監看變化；還要多裝一支、多一份 dev build。只有一個網站用到，所以不抽成 library。
 - **搬到「歷史」做成 Apps Script 的選單（`onOpen`），不做成 userscript 按鈕**：Sheets 的格子畫在 canvas 上，userscript 動不了列，一定要由 Apps Script 搬；選單直接在 server 端讀選取範圍，不用 token、不用 web app 請求，期待也能用 Sheet 原生的輸入框問。代價是要按兩下、手機 App 沒有選單，使用頻率比 ⭳ 低，可以接受。放在本 repo 而不是 WebHelpers：綁定的 Apps Script 專案由本 repo 用 `clasp push` 整包覆蓋，程式碼只能放在這裡。
-- **期待在拿 lock 之前問，拿到 lock 後再確認一次列的 AppID**：輸入框等使用者時不能卡住 web app 的寫入；這段時間 `append` 可能插入了列，再確認才不會刪錯列。
+- **期待在拿 lock 之前問，拿到 lock 後再確認一次列的 AppID 和要插的列**：輸入框等使用者時不能卡住 web app 的寫入；這段時間 `append` 可能插入了列、`歷史` 可能被手動改了，再確認才不會刪錯列，或插到跟輸入框顯示的不同的地方。
+- **找重複分三級，「名稱相似」只列出、不決定插入位置**：2026-12 拿整張 `STEAM`（2946 款）對 `歷史`（1003 列）試算，同一個 AppID 168 款、名稱相同 16 款，都是同一款遊戲；「名稱相似」117 款約一半是別款（`Space Haven` 對到 `Haven`、`波斯王子 The Lost Crown` 對到 `Lost`、`Valley` 對到 4 款）。否決純子字串比對：`URBO` 對到 `Turbo`、`Rust` 對到 `Rusted Warfare`，需要整字邊界。否決讓使用者在輸入框選要插哪一列：多筆時插在最強一級最上面那列、其他列在框裡，不對就取消，夠用。
 - **兩個帳號共用同一張 Sheet**，不做帳號切換。
 - **AppID 從名稱欄的 HYPERLINK 讀**，不另外加欄。
 - **API 形狀**：整表傾印 + server 快取，再依需要加單列查詢 / 寫入。批次查詢沒有速度優勢：瓶頸是每次請求約 1 秒的固定開銷，不是回傳大小。
