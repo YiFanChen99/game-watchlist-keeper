@@ -101,7 +101,7 @@
 ## 參考事實
 
 ### Sheet / Apps Script
-- H 欄的 `UPDATE_DIFF` 是 Sheet 的「已命名函式」；`WantToOwned` 是 Apps Script 的自訂函式，跑線上 HEAD，所以每次 `clasp push` 都要包含它。
+- H 欄的 `UPDATE_DIFF` 是 Sheet 的「已命名函式」，不在 Apps Script 裡。
 - clasp 沒有全域安裝，一律 `pnpm dlx @google/clasp`。`onChange` 觸發條件已手動設好。
 - 選單和自訂函式一樣跑線上 HEAD，只要 `clasp push` 就生效，不用 `deploy`。`appsscript.json` 明列 `oauthScopes`，所以選單和輸入框要另外列 `script.container.ui`。
 - 每次請求約 1–1.5 秒固定開銷，server 端只花 0.15–0.25 秒；client 偶爾等到數十秒，慢在 redirect 之後，程式控制不了。

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { doGet, doPost, isAuthorized, onEdit, WantToOwned } from '../src/main';
+import { doGet, doPost, isAuthorized, onEdit } from '../src/main';
 
 describe('isAuthorized', () => {
     it('accepts only the exact token', () => {
@@ -165,15 +165,5 @@ describe('find', () => {
 
     it('refuses a bad app id', () => {
         expect(post({ token, action: 'find', appId: 'x' })).toMatchObject({ error: 'invalid' });
-    });
-});
-
-describe('WantToOwned', () => {
-    it('keeps the original output layout', () => {
-        const record = ['=HYPERLINK(...)', 1, 2, 3, '2020/1/2', 5, 6, 7, 8, 9, 10, 'AnyDeal', 'Spec', 'Note'];
-
-        expect(WantToOwned([record])).toEqual([[
-            '=HYPERLINK(...)', undefined, 'AnyDeal', undefined, undefined, undefined, 'O', '2020/1/2，Spec，Note',
-        ]]);
     });
 });

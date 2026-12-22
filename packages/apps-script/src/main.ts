@@ -514,15 +514,3 @@ export function moveToHistory(): void {
         ui.alert(message);
     }
 }
-
-/**
- * Sheet custom function kept from the original project: turns a row of the wishlist
- * into a row for the owned list.
- */
-export function WantToOwned(records: unknown[][]): unknown[][] {
-    const record = records[0] ?? [];
-    return [[
-        record[0], undefined, record[11], undefined, undefined, undefined, 'O',
-        `${String(record[4])}，${String(record[12])}，${String(record[13])}`,
-    ]];
-}
