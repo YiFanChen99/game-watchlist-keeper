@@ -1,0 +1,76 @@
+# Ekko ITAD Waitlist Rule Writer
+
+從 Sheet 的連結打開 IsThereAnyDeal（ITAD）的遊戲頁時，把這款遊戲在 Waitlist 的專屬規則改成連結帶的價格上限和折扣，並按 Save。ITAD 的公開 API 改不了通知規則，所以操作的是頁面上的規則編輯框。
+
+## Installation
+
+1. 安裝 [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)。
+2. 打開 <https://raw.githubusercontent.com/YiFanChen99/game-watchlist-keeper/dist/itad/Script.user.js>，按 `Install`。
+
+這支不讀 Sheet、不發請求，所以不用輸入 token。
+
+## Sheet 的連結
+
+連結是 `https://isthereanydeal.com/steam/app/<AppID>/#ekko-rule=<價格>,<折扣>`，例如 `…/steam/app/2589500/#ekko-rule=161,35`。ITAD 把 `/steam/app/<AppID>/` 轉到遊戲頁時，`#ekko-rule=…` 會跟著留下來。
+
+- **價格**：目標價四捨五入到整數，單位 TWD。
+- **折扣**：AnyDeal 減 5，最小 0。
+
+連結由 Sheet 上 AnyDeal 後面那欄的公式產生（第 2 列，AnyDeal 在 L、目標價在 U）：
+
+```
+=IF(AND(ISNUMBER(L2), ISNUMBER(U2)),
+  IFERROR(HYPERLINK("https://isthereanydeal.com/steam/app/"
+    & REGEXEXTRACT(FORMULATEXT(B2), "/app/(\d+)")
+    & "/#ekko-rule=" & ROUND(U2) & "," & MAX(0, L2 - 5), "ITAD"), ""),
+  "")
+```
+
+- AppID 從名稱欄的 HYPERLINK 用 `FORMULATEXT` 取出來。AnyDeal 不是數字（例如 `已有`）、目標價是空的，或名稱不是 HYPERLINK 時，這格留空。
+- 選取這格按 `Alt+Enter`，或點格子上跳出的網址，就會開新分頁。
+
+## Usage
+
+網址的 hash 是 `#ekko-rule=<價格>,<折扣>` 才動作，其他 ITAD 頁面什麼都不做。
+
+1. 讀出價格和折扣；格式不對（價格不大於 0、折扣不是 0–100 的整數）就顯示錯誤。
+2. 先把網址的 hash 拿掉，所以重新整理頁面，或中途失敗後，都不會再套一次。要重試就從 Sheet 再點一次。
+3. 等 `Wait` 按鈕出現（最多 15 秒），讀它旁邊的規則。規則已經是這個價格和折扣時，不開編輯框，只顯示「規則已經是 …」。
+4. 點規則開編輯框，填價格和 Price Cut，按 Save。
+5. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」。
+
+右下角的訊息框，成功的 1 分鐘後消失，失敗的保留到點掉。
+
+不改、只顯示原因的情況（編輯框開了的話，不存直接關掉）：
+
+- 不在 Waitlist，或沒登入（找不到 `Wait` 按鈕）。
+- 沒有專屬規則（文字以 `specific` 開頭的那條），只套用預設分類的規則：分類的規則也套用在其他遊戲上。也不自動建立專屬規則。
+- 專屬規則超過一條。
+- 價格上限不是「Price less than」（例如 3 month store low），或幣別不是 TWD。
+- 點了規則 15 秒內沒出現編輯框、按 Save 後 10 秒內沒關閉，或規則沒變成新的值。
+
+### 怎麼找到頁面上的元素
+
+ITAD 是 Svelte 寫的，class 帶建置雜湊（`svelte-a5co1a`），每次 ITAD 改版都可能變，所以只用沒有雜湊的 class（`wait`、`active`、`rule`、`modal-close`）、元素種類和英文標籤找：
+
+- 規則：`button.rule`，文字像 `specific ≤$188 price less than $188.00 cut at least 5% shop any`，沒設折扣時沒有 `cut` 那段。價格的 `$` 是 ITAD 顯示的符號，實際幣別看編輯框。
+- 編輯框：開著的 `dialog`，專屬規則的有 `.box.specific`。價格是文字以「Price less than」開頭的 `label` 裡的 radio、輸入框和幣別按鈕；折扣是標題「Price Cut」的 `h3` 下一個元素裡的輸入框；Save 是 `footer` 裡文字是 `Save` 的按鈕。
+- 填值時設 `value`，再送 `input`、`change`、`blur`，Svelte 讀的是 `input` 事件。
+
+頁面先由 server 畫好，Svelte 稍後才接上點擊處理，剛載入時點規則沒有反應。所以每 2 秒再點一次，直到編輯框出現；萬一點出好幾個編輯框，多的不存直接關掉。
+
+編輯框要等 `requestAnimationFrame`，分頁在背景時不會跑，所以要在前景的分頁才開得出來。從 Sheet 點連結開的分頁本來就在前景。
+
+## Development
+
+在 monorepo 根目錄執行：
+
+```sh
+pnpm --filter @watchlist/userscript-itad check   # tsc --noEmit + ESLint
+pnpm --filter @watchlist/userscript-itad test    # vitest + happy-dom
+pnpm --filter @watchlist/userscript-itad build   # 產出 dist/Script.user.js
+```
+
+`test/fixtures/` 是 2026-12 從 Whisper of the House 的 ITAD 頁面擷取的規則（`rule-container.html`）和它的編輯框（`rule-dialog.html`，拿掉了 `open`），圖示的 SVG 內容已清空。欄位的值是 property、不在 HTML 裡，由測試填入；`Wait` 按鈕是測試手寫的。
+
+`dist/` 不進版控。push 到 `main` 後由根目錄的 `.github/workflows/pages.yml` 發佈到 GitHub Pages 的 `/itad/`。版本號照根目錄的 `version-bump` skill 調整。

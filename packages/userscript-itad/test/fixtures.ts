@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+function load(name: string): string {
+    return readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
+}
+
+/**
+ * The rule beside the Waitlist button on Whisper of the House's ITAD page, a custom rule of
+ * `≤$161`, cut at least 35%.
+ */
+export function loadRuleContainer(): string {
+    return load('rule-container.html');
+}
+
+/**
+ * The editor that clicking that rule opens, without `open`. Field values are properties, not
+ * attributes, so the page's 161 and 35 are not in it: tests fill them in.
+ */
+export function loadRuleDialog(): string {
+    return load('rule-dialog.html');
+}

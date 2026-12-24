@@ -1,0 +1,17 @@
+{
+  "name": "@watchlist/userscript-itad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "On an IsThereAnyDeal game page opened from the sheet's link, set the game's Waitlist rule to the price limit and price cut the link carries, and press Save",
+  "author": "YiFanChen99",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit && eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

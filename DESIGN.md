@@ -79,6 +79,14 @@
 - **Steam 的折扣放第一，其他商店取最低價那家、加 `!`**：使用者訂的格式。比價格不比折扣，因為各家原價不同。
 - **防重複寫用本機紀錄檔，不看格子內容**：連續兩次特價折扣相同很常見，從格子看不出是不是同一張通知已經寫過。紀錄檔一款一行，中途失敗後重跑會從沒寫的款繼續。
 
+### ITAD Waitlist 規則
+做法見 [userscript-itad README](packages/userscript-itad/README.md)，這裡只記理由。
+- **價格上限是目標價，折扣是 AnyDeal 減 5**：使用者訂的規則。
+- **Sheet 用公式產生連結、在網址帶值，ITAD 端的 userscript 只照網址填**：從 Sheet 的一列點一下就套用，ITAD 那支不用讀 Sheet、不用 token，也不用從 ITAD 頁面找 AppID。否決：在 Sheet 的 userscript 加按鈕（使用者怕擋到頁面）；Apps Script 選單（跟它無關，要按兩下，開網址還要繞過 HTML 對話框）；把連結包進目標價那欄（`HYPERLINK` 包住之後讀到的值還要不要是數字得先驗證，`price-lookup` 和兩支標註都讀這欄）；ITAD 頁面上放按鈕、自己讀 Sheet（要存 token、找 AppID，等有「逛 ITAD 時順手套用」的需求再做）；本機 CLI 透過 Brave 遠端除錯批次改（Brave 要開遠端除錯、每次連線要按允許，只能在這台電腦用；要一次改很多款時再加）。
+- **連結欄插在 AnyDeal（L）和它後面的空白欄之間**：整表傾印照欄字母讀 B–L，`月包組包` 的 `OFFSET(STEAM!$B$2, …, 欄數)` 用數字取欄、插欄不會跟著調整，最遠取到 L，插在 L 後面兩者都不受影響。web app 新增列時複製上一列每一格的公式，新欄不用改程式。否決直接用空白的 M 欄：使用者選插新欄。
+- **只改專屬規則的「Price less than」，不自動建立規則**：分類的規則也套用在其他遊戲；其他價格上限（store low、historical low）不是目標價的意思；幣別不是 TWD 時數字的意思不同。這些都只顯示原因、不改。
+- **一開始就拿掉網址的 hash**：重新整理或中途失敗都不會再套一次，要重試就從 Sheet 再點。規則已經是這個值時不按 Save。
+
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 
@@ -131,6 +139,10 @@
 - `found: true` 不代表有價格紀錄（IDLE DEVILS 2226700 是空陣列）。
 - 一個 app 有好幾個 sub 時，ITAD 追蹤本體（DREDGE 749，不是 Deluxe 799）。
 - 只有 AppID 時，`https://isthereanydeal.com/steam/app/<appid>/` 會轉到遊戲頁。
+- 公開 API 改不了 Waitlist 的通知規則，只能操作網頁上的規則編輯框（使用者確認）。
+- `/steam/app/<appid>/` 轉到遊戲頁時保留網址的 hash（2026-12 實測）。
+- 遊戲頁先由 server 畫好再由 Svelte 接手：剛載入時點規則沒有反應。規則編輯框要等 `requestAnimationFrame`，背景分頁不會跑，所以只在前景開得出來（2026-12 透過 Brave 遠端除錯實測）。
+- 規則編輯框的欄位與文字格式見 [userscript-itad README](packages/userscript-itad/README.md#怎麼找到頁面上的元素)。
 
 ### SteamGifts
 - 列表頁每一列右邊有原生的快速參加按鈕組 `.giveaway__quick-entry-wrap`：≡ 說明、⊕ 參加、⊖ 退出，⊕/⊖ 在同一個帶 `xsrf_token`、`code` 的 form 裡，送到 `ajax.php`。

@@ -110,6 +110,12 @@ importers:
         specifier: ^5.0.4
         version: 5.5.0
 
+  packages/userscript-itad:
+    devDependencies:
+      esbuild:
+        specifier: ^0.25.0
+        version: 0.25.12
+
   packages/userscript-itad-mail:
     dependencies:
       '@watchlist/bundle-price-scraper':
