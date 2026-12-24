@@ -34,7 +34,8 @@ function code(item: Element): string {
 /**
  * The ITAD game page: the Waitlist button, then the rule from the fixture. Clicking the rule opens
  * the fixture's editor filled with the rule; its currency button opens the fixture's currency
- * picker, where a click selects a currency and Select applies it. Save stores the fields, shows
+ * picker, where a click selects a currency and Select applies it. The cut is taken a moment after
+ * its input event, as the slider shows. Save stores the price, the taken cut and the currency, shows
  * them on the rule and closes the editor, as ITAD does.
  */
 class FakePage {
@@ -119,9 +120,24 @@ class FakePage {
         });
         const cut = dialog.querySelector<HTMLInputElement>('.bounds input')!;
         cut.value = String(this.limits.cut);
+        // The editor takes the cut a moment after its input event, then moves the slider there.
+        let takenCut = this.limits.cut;
+        const slider = [...dialog.querySelectorAll<HTMLElement>('.slider [style]')];
+        const moveSlider = () => {
+            slider.forEach(element => {
+                element.style.left = `${takenCut}%`;
+            });
+        };
+        moveSlider();
+        cut.addEventListener('input', () => {
+            setTimeout(() => {
+                takenCut = Number(cut.value);
+                moveSlider();
+            }, 10);
+        });
 
         dialog.querySelector('footer button.primary')!.addEventListener('click', () => {
-            const saved = { price: Number(price.value), cut: Number(cut.value), currency: currency.textContent.trim() };
+            const saved = { price: Number(price.value), cut: takenCut, currency: currency.textContent.trim() };
             this.saved.push(saved);
             if (this.options.saveCloses === false) {
                 return;

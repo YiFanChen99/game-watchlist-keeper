@@ -143,6 +143,7 @@
 - 公開 API 改不了 Waitlist 的通知規則，只能操作網頁上的規則編輯框（使用者確認）。
 - `/steam/app/<appid>/` 轉到遊戲頁時保留網址的 hash（2026-12 實測）。
 - 遊戲頁先由 server 畫好再由 Svelte 接手：剛載入時點規則沒有反應；server 畫的頁面沒有使用者的 Waitlist，`Wait` 按鈕沒有 `active`、也沒有規則，載入後才補上。規則編輯框要等 `requestAnimationFrame`，背景分頁不會跑，所以只在前景開得出來（2026-12 透過 Brave 遠端除錯實測）。
+- 規則編輯框的 Price Cut 在 `input` 事件後約 50 毫秒才生效（價格立刻生效），填完馬上按 Save 會存成舊的折扣（2026-12 實測）。
 - 規則編輯框的欄位與文字格式見 [userscript-itad README](packages/userscript-itad/README.md#怎麼找到頁面上的元素)。
 
 ### SteamGifts

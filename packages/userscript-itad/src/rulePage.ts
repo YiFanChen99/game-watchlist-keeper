@@ -172,6 +172,8 @@ interface EditorFields {
     /** Shows the price's currency code; clicking it opens the currency picker. */
     currency: HTMLButtonElement;
     cut: HTMLInputElement;
+    /** The cut's slider: its `left: 35%` follows the cut once the editor has taken it. */
+    cutSlider: HTMLElement;
     save: HTMLButtonElement;
 }
 
@@ -182,12 +184,14 @@ function findFields(dialog: HTMLDialogElement): EditorFields {
     const price = priceLabel?.querySelector<HTMLInputElement>('input[type=text]');
     const currency = priceLabel?.querySelector<HTMLButtonElement>('button');
     const cutHeading = [...dialog.querySelectorAll('h3')].find(heading => text(heading) === 'Price Cut');
-    const cut = cutHeading?.nextElementSibling?.querySelector<HTMLInputElement>('input[type=text]');
+    const cutBox = cutHeading?.nextElementSibling;
+    const cut = cutBox?.querySelector<HTMLInputElement>('input[type=text]');
+    const cutSlider = cutBox?.querySelector<HTMLElement>('[style*="left"]');
     const save = [...dialog.querySelectorAll<HTMLButtonElement>('footer button')].find(button => text(button) === 'Save');
-    if (!priceRadio || !price || !currency || !cut || !save) {
-        throw new RulePageError('編輯框裡找不到價格、折扣或 Save，ITAD 可能改版了，沒有改。');
+    if (!priceRadio || !price || !currency || !cut || !cutSlider || !save) {
+        throw new RulePageError('編輯框裡找不到價格、折扣、折扣的滑桿或 Save，ITAD 可能改版了，沒有改。');
     }
-    return { priceRadio, price, currency, cut, save };
+    return { priceRadio, price, currency, cut, cutSlider, save };
 }
 
 /** Empty fields are 0: an unset cut shows only its placeholder. */
@@ -223,6 +227,12 @@ async function chooseRuleCurrency(currency: HTMLButtonElement, timing: Timing): 
     }
 }
 
+/** The cut the slider shows, e.g. 35 for `left: 35%; right: 0%;`. */
+function sliderCut(slider: HTMLElement): number | null {
+    const left = /\bleft:\s*(\d+(?:\.\d+)?)%/.exec(slider.getAttribute('style') ?? '')?.[1];
+    return left === undefined ? null : Number(left);
+}
+
 /** Svelte reads an input's value on its input event; the change and blur round it off as a user's edit would. */
 function enter(input: HTMLInputElement, value: string): void {
     input.value = value;
@@ -254,6 +264,11 @@ async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: T
     }
     enter(fields.price, String(limits.price));
     enter(fields.cut, String(limits.cut));
+    // The editor takes the cut a moment after its input event (the price at once): saving before
+    // that would keep the old cut, so wait for the slider to move there.
+    if (!await waitFor(() => sliderCut(fields.cutSlider) === limits.cut, timing.dialogMs, timing.pollMs)) {
+        throw new RulePageError(`填了折扣 ${limits.cut}%，但編輯框沒有接受，沒有存。`);
+    }
     fields.save.click();
     if (!await waitFor(() => isClosed(dialog), timing.saveMs, timing.pollMs)) {
         throw new RulePageError('按了 Save，但編輯框沒有關閉，請看一下編輯框裡的訊息。');
