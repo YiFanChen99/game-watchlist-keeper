@@ -14,19 +14,22 @@
 連結是 `https://isthereanydeal.com/steam/app/<AppID>/#ekko-rule=<價格>,<折扣>`，例如 `…/steam/app/2589500/#ekko-rule=161,35`。ITAD 把 `/steam/app/<AppID>/` 轉到遊戲頁時，`#ekko-rule=…` 會跟著留下來。
 
 - **價格**：目標價四捨五入到整數，單位 TWD。
-- **折扣**：AnyDeal 減 5，最小 0。
+- **折扣**：AnyDeal 減 5 再四捨五入到整數，最小 0。
 
-連結由 Sheet 上 AnyDeal 後面那欄的公式產生（第 2 列，AnyDeal 在 L、目標價在 U）：
+連結在 Sheet 的 ADLink 欄（M），每列是 `=ITAD_LINK(B2, L2, U2)`（名稱、AnyDeal、目標價）。`ITAD_LINK` 是 Sheet 的已命名函式：
 
 ```
-=IF(AND(ISNUMBER(L2), ISNUMBER(U2)),
-  IFERROR(HYPERLINK("https://isthereanydeal.com/steam/app/"
-    & REGEXEXTRACT(FORMULATEXT(B2), "/app/(\d+)")
-    & "/#ekko-rule=" & ROUND(U2) & "," & MAX(0, L2 - 5), "ITAD"), ""),
-  "")
+=LAMBDA(game, any_deal, target_price, LET(
+  app_id, IFERROR(REGEXEXTRACT(FORMULATEXT(game), "/app/(\d+)"), ""),
+  url, "https://isthereanydeal.com/steam/app/" & app_id & "/",
+  IF(app_id = "", "",
+    IF(AND(ISNUMBER(any_deal), ISNUMBER(target_price)),
+      HYPERLINK(url & "#ekko-rule=" & ROUND(target_price) & "," & MAX(0, ROUND(any_deal - 5)), "rule"),
+      HYPERLINK(url, "page")))))
 ```
 
-- AppID 從名稱欄的 HYPERLINK 用 `FORMULATEXT` 取出來。AnyDeal 不是數字（例如 `已有`）、目標價是空的，或名稱不是 HYPERLINK 時，這格留空。
+- AppID 從名稱欄的 HYPERLINK 用 `FORMULATEXT` 取出來；名稱不是 HYPERLINK 時這格留空。
+- AnyDeal 不是數字（例如 `已有`）或目標價是空的時，顯示 `page`，只連到遊戲頁，這支腳本在那裡什麼都不做。
 - 選取這格按 `Alt+Enter`，或點格子上跳出的網址，就會開新分頁。
 
 ## Usage

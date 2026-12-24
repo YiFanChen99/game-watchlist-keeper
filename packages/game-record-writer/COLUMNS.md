@@ -35,18 +35,19 @@
 | J | 最低$ | 公式 | 依原價、最低off 計算 | 必有，公式 | 不動 | 最低off 有 `!` 時算出 `!<價格>`（文字），見 [最低off](#最低off) |
 | K | 購買/期待度1~5 | `1`–`5` 或字串 | 使用者 | 必有，預設 `?` | 不動 | |
 | L | AnyDeal | | 使用者 | 不動 | 不動 | |
-| M |  （空白） | | | 不動 | 不動 | |
-| N | 模式 | 使用者自訂的篩選標籤類別，空格分隔 | 標籤規則分頁對商店頁 User Tags、Categories、Genres 的比對結果 | 必有；沒有規則對到時寫 `TODO` | 空白時照新增寫，回報變動；有值時不動 | [標籤規則](#標籤規則) |
-| O | 特 | 「語言標記」加上選擇性的 `Demo` | 商店頁語言表、Demo | 必有 | 整合；回報變動 | [特](#特) |
-| P | 備註 | 「遊戲特點」敘述，加上「外加結構」。 | 頁面資訊 + 評論 API 時長 | 必有 | 整合；回報變動 | [備註](#備註) |
-| Q | 已有序號 | | 使用者 | 不動 | 不動 | |
-| R |  （空白） | | | 不動 | 不動 | |
-| S | Regular | | 使用者 | 不動 | 不動 | |
-| T | 目標價 | 公式 | 依 AnyDeal、Regular、原價計算 | 必有，公式 | 不動 | |
-| U |  （空白） | | | 不動 | 不動 | |
-| V | 特賣 | 歷次特價的折扣，以 `, ` 分隔 | 使用者；`waitlist-sale-recorder` 接上 ITAD Waitlist 通知的折扣 | 不動 | 不動 | 格式見 [waitlist-sale-recorder](../waitlist-sale-recorder/README.md#寫什麼)；web app 允許 `update` 寫這欄 |
-| W | 標準 | 公式 | 比較特賣與 AnyDeal | 必有，公式 | 不動 | |
-| X | 上次標準 | | 使用者 | 不動 | 不動 | |
+| M | ADLink | 公式：已命名函式 `ITAD_LINK(B, L, U)` | 名稱連結的 AppID、AnyDeal、目標價 | 必有，公式 | 不動 | 連結格式見 [userscript-itad](../userscript-itad/README.md#sheet-的連結) |
+| N |  （空白） | | | 不動 | 不動 | |
+| O | 模式 | 使用者自訂的篩選標籤類別，空格分隔 | 標籤規則分頁對商店頁 User Tags、Categories、Genres 的比對結果 | 必有；沒有規則對到時寫 `TODO` | 空白時照新增寫，回報變動；有值時不動 | [標籤規則](#標籤規則) |
+| P | 特 | 「語言標記」加上選擇性的 `Demo` | 商店頁語言表、Demo | 必有 | 整合；回報變動 | [特](#特) |
+| Q | 備註 | 「遊戲特點」敘述，加上「外加結構」。 | 頁面資訊 + 評論 API 時長 | 必有 | 整合；回報變動 | [備註](#備註) |
+| R | 已有序號 | | 使用者 | 不動 | 不動 | |
+| S |  （空白） | | | 不動 | 不動 | |
+| T | Regular | | 使用者 | 不動 | 不動 | |
+| U | 目標價 | 公式 | 依 AnyDeal、Regular、原價計算 | 必有，公式 | 不動 | |
+| V |  （空白） | | | 不動 | 不動 | |
+| W | 特賣 | 歷次特價的折扣，以 `, ` 分隔 | 使用者；`waitlist-sale-recorder` 接上 ITAD Waitlist 通知的折扣 | 不動 | 不動 | 格式見 [waitlist-sale-recorder](../waitlist-sale-recorder/README.md#寫什麼)；web app 允許 `update` 寫這欄 |
+| X | 標準 | 公式 | 比較特賣與 AnyDeal | 必有，公式 | 不動 | |
+| Y | 上次標準 | | 使用者 | 不動 | 不動 | |
 
 表中的 `<SteamUrl>`＝`https://store.steampowered.com/app/<AppID>/`。
 
