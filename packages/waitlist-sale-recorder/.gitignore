@@ -1,0 +1,3 @@
+dist/
+# What each Waitlist notification wrote, so running it again skips those games (src/appliedLog.ts).
+applied-sales.log

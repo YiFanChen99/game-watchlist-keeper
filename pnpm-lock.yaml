@@ -207,6 +207,28 @@ importers:
         specifier: ^0.25.0
         version: 0.25.12
 
+  packages/waitlist-sale-recorder:
+    dependencies:
+      '@watchlist/core':
+        specifier: workspace:*
+        version: link:../core
+      '@watchlist/game-record-writer':
+        specifier: workspace:*
+        version: link:../game-record-writer
+      '@watchlist/sheet-api':
+        specifier: workspace:*
+        version: link:../sheet-api
+      '@watchlist/steam-info-scraper':
+        specifier: workspace:*
+        version: link:../steam-info-scraper
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
+      esbuild:
+        specifier: ^0.25.0
+        version: 0.25.12
+
 packages:
 
   '@cacheable/memory@2.2.0':

@@ -70,6 +70,15 @@
 - **全退不超過 400 點上限**：超過的點數會浪費。預估時算一次，每筆按之前再用 `.nav__points` 檢查一次，因為點數會隨時間增加；放不下就停。
 - **超過 5 筆才先確認，遇到第一筆失敗就停**：確認框列出筆數、點數變化與前後點數；5 筆以下直接執行，算的是實際會處理的筆數，不含放不下的。失敗多半是點數或狀態跟預期不同，繼續按下去結果難預料。
 
+### 記錄 Waitlist 通知的折扣
+做法見 [waitlist-sale-recorder README](packages/waitlist-sale-recorder/README.md)，這裡只記理由。
+- **本機 CLI，先預覽、`--apply` 才寫**：大約半年跑一次，寫入前要能逐款看過。否決 userscript 按鈕（使用次數少，做 UI 不划算，預覽也不好呈現）；否決 Apps Script 選單（ITAD key 要另存在 script properties，HTML 要在 Apps Script 裡解析，預覽只能塞進輸入框）；否決每次請 Claude 臨時處理（格式和規則每次可能不同）。
+- **讀通知的網頁版，不讀 Gmail**：網頁版不用登入、跟信是同一份 HTML，在 Node 上直接抓得到。
+- **用 banner 裡的 ITAD game id 換 Steam AppID，不比名稱**：ITAD 的名稱跟 Sheet 常不同（Sheet 有 `/` 別名、中文名），比名稱會對錯或對不到；2026-12 一張 69 款的通知，68 款 ITAD 直接給 app，1 款（长梦）只給 package，用 Steam 的 `packagedetails` 換到 app。ITAD 給好幾個 app 時每個都試：Wander Hero 排第一的是已下架的舊商店頁。
+- **用現有 web app 的 `row` / `update`，不加批次 action**：只把特賣加進 `update` 的白名單；69 款一款一款讀寫約 2–3 分鐘，半年一次可以接受。
+- **Steam 的折扣放第一，其他商店取最低價那家、加 `!`**：使用者訂的格式。比價格不比折扣，因為各家原價不同。
+- **防重複寫用本機紀錄檔，不看格子內容**：連續兩次特價折扣相同很常見，從格子看不出是不是同一張通知已經寫過。紀錄檔一款一行，中途失敗後重跑會從沒寫的款繼續。
+
 ### 憑證
 - 否決：web app 發 ITAD key（token 仍要各自輸入）；合併成一支腳本；設定頁網址帶 `#token=…`（會留在瀏覽紀錄）。
 

@@ -24,6 +24,8 @@ export const Column = {
     special: '特',
     /** `<features>。[<date>EA。]中位<n>H，PR84 <n>H。` plus any hand-written notes. */
     detail: '備註',
+    /** The cuts of past sales, `, `-separated; waitlist-sale-recorder appends a Waitlist notification's. */
+    sale: '特賣',
 } as const;
 
 export type ColumnName = (typeof Column)[keyof typeof Column];
@@ -37,8 +39,9 @@ export const todoPlaceholder = 'TODO';
 export type SheetRowValues = Partial<Record<ColumnName, CellValue>>;
 
 /**
- * Columns the web app lets an update write (COLUMNS.md: 覆蓋 / 整合). The name only on append:
- * it is how a row is found again. Formula and hand-kept columns are never written.
+ * Columns the web app lets an update write (COLUMNS.md: 覆蓋 / 整合), plus 特賣, which
+ * waitlist-sale-recorder appends to. The name only on append: it is how a row is found again.
+ * Formula and the other hand-kept columns are never written.
  */
 export const updatableColumns: ReadonlySet<ColumnName> = new Set([
     Column.originalPrice,
@@ -50,4 +53,5 @@ export const updatableColumns: ReadonlySet<ColumnName> = new Set([
     Column.mode,
     Column.special,
     Column.detail,
+    Column.sale,
 ]);

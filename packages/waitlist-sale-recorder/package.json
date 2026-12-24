@@ -1,0 +1,23 @@
+{
+  "name": "@watchlist/waitlist-sale-recorder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command line tool that appends the sale cuts of an IsThereAnyDeal Waitlist notification to the 特賣 column of the watchlist sheet",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit && eslint .",
+    "test": "vitest run",
+    "record": "esbuild src/cli.ts --bundle --platform=node --format=esm --outfile=dist/cli.mjs --log-level=warning && node --env-file-if-exists=../../.env.local dist/cli.mjs"
+  },
+  "dependencies": {
+    "@watchlist/core": "workspace:*",
+    "@watchlist/game-record-writer": "workspace:*",
+    "@watchlist/sheet-api": "workspace:*",
+    "@watchlist/steam-info-scraper": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "esbuild": "^0.25.0"
+  }
+}

@@ -61,6 +61,11 @@ describe('planUpdate', () => {
         ]);
     });
 
+    it('writes 特賣, which waitlist-sale-recorder appends to', () => {
+        const withSale = indexHeader(['', '名稱', '特賣']);
+        expect(planUpdate(withSale, { [Column.sale]: '60, 90, !92' }, [])).toEqual([{ column: 2, value: '60, 90, !92' }]);
+    });
+
     it('refuses the name, computed and unknown columns', () => {
         expect(refusal(() => planUpdate(columns, { [Column.name]: 'x' }, [])).code).toBe('invalid');
         expect(refusal(() => planUpdate(columns, { [Column.lowestPrice]: 1 }, [])).code).toBe('invalid');
