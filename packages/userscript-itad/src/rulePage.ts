@@ -33,12 +33,14 @@ export const ruleCurrency = 'TWD';
 export interface EditorRule {
     limits: RuleLimits;
     currency: string;
+    /** Whether `Use default shop selection` is checked, rather than a shop selection of its own. */
+    defaultShops: boolean;
 }
 
 /** What `setRule` did. */
 export interface SetRuleResult {
     before: EditorRule;
-    /** False when the rule already had the limits in TWD, so nothing was saved. */
+    /** False when the rule already had the limits in TWD with the default shops, so nothing was saved. */
     changed: boolean;
 }
 
@@ -174,6 +176,10 @@ interface EditorFields {
     cut: HTMLInputElement;
     /** The cut's slider: its `left: 35%` follows the cut once the editor has taken it. */
     cutSlider: HTMLElement;
+    /** `Use default shop selection`. */
+    defaultShops: HTMLInputElement;
+    /** The shops section, which shows `Select shops` while the rule has a shop selection of its own. */
+    shops: Element;
     save: HTMLButtonElement;
 }
 
@@ -187,11 +193,14 @@ function findFields(dialog: HTMLDialogElement): EditorFields {
     const cutBox = cutHeading?.nextElementSibling;
     const cut = cutBox?.querySelector<HTMLInputElement>('input[type=text]');
     const cutSlider = cutBox?.querySelector<HTMLElement>('[style*="left"]');
+    const shops = dialog.querySelector('.shops');
+    const defaultShops = [...shops?.querySelectorAll('label') ?? []]
+        .find(label => text(label) === 'Use default shop selection')?.querySelector<HTMLInputElement>('input[type=checkbox]');
     const save = [...dialog.querySelectorAll<HTMLButtonElement>('footer button')].find(button => text(button) === 'Save');
-    if (!priceRadio || !price || !currency || !cut || !cutSlider || !save) {
-        throw new RulePageError('編輯框裡找不到價格、折扣、折扣的滑桿或 Save，ITAD 可能改版了，沒有改。');
+    if (!priceRadio || !price || !currency || !cut || !cutSlider || !shops || !defaultShops || !save) {
+        throw new RulePageError('編輯框裡找不到價格、折扣、折扣的滑桿、Use default shop selection 或 Save，ITAD 可能改版了，沒有改。');
     }
-    return { priceRadio, price, currency, cut, cutSlider, save };
+    return { priceRadio, price, currency, cut, cutSlider, defaultShops, shops, save };
 }
 
 /** Empty fields are 0: an unset cut shows only its placeholder. */
@@ -199,7 +208,14 @@ function readEditor(fields: EditorFields): EditorRule {
     return {
         limits: { price: Number(fields.price.value || 0), cut: Number(fields.cut.value || 0) },
         currency: text(fields.currency),
+        defaultShops: fields.defaultShops.checked,
     };
+}
+
+/** Whether the editor has taken `Use default shop selection`: checked, and its own shop selection gone. */
+function takesDefaultShops(fields: EditorFields): boolean {
+    return fields.defaultShops.checked
+        && ![...fields.shops.querySelectorAll('button')].some(button => text(button) === 'Select shops');
 }
 
 /**
@@ -244,7 +260,8 @@ function enter(input: HTMLInputElement, value: string): void {
 /**
  * Edit the open editor: refuse a price limit other than `Price less than` (store lows and
  * historical lows are not what the sheet's price means), close it unsaved when it already has the
- * limits in TWD, else switch the currency to TWD if needed, fill the limits, and save.
+ * limits in TWD with the default shops, else switch the currency to TWD if needed, fill the limits,
+ * check `Use default shop selection` if needed, and save.
  */
 async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: Timing): Promise<SetRuleResult> {
     const fields = findFields(dialog);
@@ -252,7 +269,7 @@ async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: T
         throw new RulePageError('這款的規則不是「Price less than」，沒有改。');
     }
     const before = readEditor(fields);
-    if (sameLimits(before.limits, limits) && before.currency === ruleCurrency) {
+    if (sameLimits(before.limits, limits) && before.currency === ruleCurrency && before.defaultShops) {
         closeDialog(dialog);
         if (!await waitFor(() => isClosed(dialog), timing.dialogMs, timing.pollMs)) {
             throw new RulePageError('規則已經是這個值，但編輯框關不掉，請手動關閉（沒有存）。');
@@ -264,6 +281,13 @@ async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: T
     }
     enter(fields.price, String(limits.price));
     enter(fields.cut, String(limits.cut));
+    if (!fields.defaultShops.checked) {
+        fields.defaultShops.click();
+    }
+    // Like the cut below, the checkbox is taken a moment later: its shop selection goes then.
+    if (!await waitFor(() => takesDefaultShops(fields), timing.dialogMs, timing.pollMs)) {
+        throw new RulePageError('勾了 Use default shop selection，但編輯框沒有接受，沒有存。');
+    }
     // The editor takes the cut a moment after its input event (the price at once): saving before
     // that would keep the old cut, so wait for the slider to move there.
     if (!await waitFor(() => sliderCut(fields.cutSlider) === limits.cut, timing.dialogMs, timing.pollMs)) {
@@ -277,7 +301,7 @@ async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: T
 }
 
 /**
- * Set the game's custom rule to `limits` in TWD: wait for the page, open the editor, and edit it;
+ * Set the game's custom rule to `limits` in TWD with the default shops: wait for the page, open the editor, and edit it;
  * after a save, wait until the rule button shows the new limits.
  *
  * The page is rendered on the server without the user's Waitlist: the Waitlist button turns

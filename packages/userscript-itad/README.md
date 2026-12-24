@@ -1,6 +1,6 @@
 # Ekko ITAD Waitlist Rule Writer
 
-從 Sheet 的連結打開 IsThereAnyDeal（ITAD）的遊戲頁時，把這款遊戲在 Waitlist 的專屬規則改成連結帶的價格上限和折扣，並按 Save。ITAD 的公開 API 改不了通知規則，所以操作的是頁面上的規則編輯框。
+從 Sheet 的連結打開 IsThereAnyDeal（ITAD）的遊戲頁時，把這款遊戲在 Waitlist 的專屬規則改成連結帶的價格上限和折扣（TWD）、勾選 `Use default shop selection`，並按 Save。ITAD 的公開 API 改不了通知規則，所以操作的是頁面上的規則編輯框。
 
 ## Installation
 
@@ -39,10 +39,10 @@
 1. 讀出價格和折扣；格式不對（價格不大於 0、折扣不是 0–100 的整數）就顯示錯誤。
 2. 先把網址的 hash 拿掉，所以重新整理頁面，或中途失敗後，都不會再套一次。要重試就從 Sheet 再點一次。
 3. 等 `Wait` 按鈕變成 active、旁邊出現這款的專屬規則（最多 15 秒）。server 先畫的頁面沒有使用者的 Waitlist，這兩樣都是載入後才補上的。
-4. 點規則開編輯框，讀它的價格、折扣和幣別。三者都已經是這個值（幣別 TWD）時，不存直接關掉，只顯示「規則已經是 …」。頁面上的規則文字不論幣別都顯示 `$`，所以一律開編輯框看。
+4. 點規則開編輯框，讀它的價格、折扣、幣別和 `Use default shop selection`。價格和折扣已經是這個值、幣別是 TWD、也勾了 `Use default shop selection` 時，不存直接關掉，只顯示「規則已經是 …」。頁面上的規則文字不論幣別都顯示 `$`，所以一律開編輯框看。
 5. 幣別不是 TWD 時先換成 TWD：點幣別按鈕，在幣別選單點 TWD，按 Select。不論原本是哪個幣別，數字都直接當成 TWD，不換算。
-6. 填價格和 Price Cut，等折扣的滑桿移到新的折扣，再按 Save。編輯框收到 `input` 事件後，價格立刻生效，折扣要過一下（實測約 50 毫秒）才生效，馬上按 Save 會存成舊的折扣。
-7. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」；原本不是 TWD 時寫成 `≤2 USD、90%`。
+6. 填價格和 Price Cut，沒勾 `Use default shop selection` 的話勾起來，等折扣的滑桿移到新的折扣、規則自己的商店選擇（`Select shops`）消失，再按 Save。勾選框也跟折扣一樣，勾下去要過一下才生效。編輯框收到 `input` 事件後，價格立刻生效，折扣要過一下（實測約 50 毫秒）才生效，馬上按 Save 會存成舊的折扣。
+7. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」；原本不是 TWD 時寫成 `≤2 USD、90%`，原本沒勾 `Use default shop selection` 時加上 `、指定商店`。
 
 右下角的訊息框，成功的 1 分鐘後消失，失敗的保留到點掉。
 
@@ -52,7 +52,7 @@
 - 沒有專屬規則（文字以 `specific` 開頭的那條），只套用預設分類的規則：分類的規則也套用在其他遊戲上。也不自動建立專屬規則。
 - 專屬規則超過一條。
 - 價格上限不是「Price less than」（例如 3 month store low）。
-- 點了規則或幣別 15 秒內沒出現編輯框或幣別選單、幣別選單裡選不到 TWD、填了折扣 15 秒內滑桿沒移過去、按 Save 後 10 秒內沒關閉，或規則沒變成新的值。
+- 點了規則或幣別 15 秒內沒出現編輯框或幣別選單、幣別選單裡選不到 TWD、填了折扣或勾了 `Use default shop selection` 15 秒內編輯框沒接受、按 Save 後 10 秒內沒關閉，或規則沒變成新的值。
 
 ### 怎麼找到頁面上的元素
 
@@ -61,6 +61,7 @@ ITAD 是 Svelte 寫的，class 帶建置雜湊（`svelte-a5co1a`），每次 ITA
 - 規則：`button.rule`，文字像 `specific ≤$188 price less than $188.00 cut at least 5% shop any`，沒設折扣時沒有 `cut` 那段。價格的 `$` 是 ITAD 顯示的符號，實際幣別看編輯框。
 - 編輯框：開著的 `dialog`，專屬規則的有 `.box.specific`。價格是文字以「Price less than」開頭的 `label` 裡的 radio、輸入框和幣別按鈕；折扣是標題「Price Cut」的 `h3` 下一個元素裡的輸入框，同一處有 `style` 帶 `left: 35%` 的滑桿元素，位置跟著編輯框收下的折扣；Save 是 `footer` 裡文字是 `Save` 的按鈕。
 - 幣別選單：另一個開著的 `dialog`，`h2` 是 `Currency`。每個幣別是一顆 `button.item`，代碼在 `.code`（`TWD`），選中的有 `is-selected`；點一下只是選中，要再按 `footer` 裡的 `Select` 才會套用並關閉。上面的篩選框不用：常用的 13 個和全部 143 個幣別的按鈕一開始就都在頁面上，直接點就好。
+- 商店：`.shops` 裡文字是 `Use default shop selection` 的 `label` 裡的勾選框。沒勾時，下面多一塊規則自己的商店選擇，裡面有 `Select shops` 按鈕。頁面上的規則文字不論勾不勾都可能顯示 `shop any`，要看編輯框。
 - 填值時設 `value`，再送 `input`、`change`、`blur`，Svelte 讀的是 `input` 事件。
 
 頁面先由 server 畫好，Svelte 稍後才接上點擊處理，剛載入時點規則沒有反應；幣別選單剛開時點幣別也可能沒反應。所以每 2 秒再點一次，直到編輯框出現或幣別被選中；萬一點出好幾個編輯框，多的不存直接關掉。中途失敗時，開著的幣別選單和編輯框都不存直接關掉。

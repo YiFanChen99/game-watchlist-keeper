@@ -1,6 +1,11 @@
 import { MessageBox } from './messageBox';
-import { RulePageError, setRule } from './rulePage';
+import { RulePageError, setRule, type EditorRule } from './rulePage';
 import { formatLimits, parseRuleRequest, RuleRequestError } from './ruleRequest';
+
+/** e.g. `≤188、5%`, `≤2 USD、90%`, or `≤188、5%、指定商店` for a rule with its own shop selection. */
+function formatRule({ limits, currency, defaultShops }: EditorRule): string {
+    return `${formatLimits(limits, currency)}${defaultShops ? '' : '、指定商店'}`;
+}
 
 /**
  * Apply the rule request in the page's hash (`#ekko-rule=161,35`, from the sheet's link): set the
@@ -28,7 +33,7 @@ async function applyRuleRequest(messageBox: () => MessageBox): Promise<void> {
     try {
         const { before, changed } = await setRule(document, limits);
         messageBox().show(changed
-            ? `已把規則改成 ${formatLimits(limits)}（原本 ${formatLimits(before.limits, before.currency)}）。`
+            ? `已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}）。`
             : `規則已經是 ${formatLimits(limits)}，沒有變更。`, false);
     } catch (error) {
         if (!(error instanceof RulePageError)) {
