@@ -38,9 +38,11 @@
 
 1. 讀出價格和折扣；格式不對（價格不大於 0、折扣不是 0–100 的整數）就顯示錯誤。
 2. 先把網址的 hash 拿掉，所以重新整理頁面，或中途失敗後，都不會再套一次。要重試就從 Sheet 再點一次。
-3. 等 `Wait` 按鈕出現（最多 15 秒），讀它旁邊的規則。規則已經是這個價格和折扣時，不開編輯框，只顯示「規則已經是 …」。
-4. 點規則開編輯框，填價格和 Price Cut，按 Save。
-5. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」。
+3. 等 `Wait` 按鈕變成 active、旁邊出現這款的專屬規則（最多 15 秒）。server 先畫的頁面沒有使用者的 Waitlist，這兩樣都是載入後才補上的。
+4. 點規則開編輯框，讀它的價格、折扣和幣別。三者都已經是這個值（幣別 TWD）時，不存直接關掉，只顯示「規則已經是 …」。頁面上的規則文字不論幣別都顯示 `$`，所以一律開編輯框看。
+5. 幣別不是 TWD 時先換成 TWD：點幣別按鈕，在幣別選單點 TWD，按 Select。不論原本是哪個幣別，數字都直接當成 TWD，不換算。
+6. 填價格和 Price Cut，按 Save。
+7. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」；原本不是 TWD 時寫成 `≤2 USD、90%`。
 
 右下角的訊息框，成功的 1 分鐘後消失，失敗的保留到點掉。
 
@@ -49,18 +51,19 @@
 - 不在 Waitlist，或沒登入（找不到 `Wait` 按鈕）。
 - 沒有專屬規則（文字以 `specific` 開頭的那條），只套用預設分類的規則：分類的規則也套用在其他遊戲上。也不自動建立專屬規則。
 - 專屬規則超過一條。
-- 價格上限不是「Price less than」（例如 3 month store low），或幣別不是 TWD。
-- 點了規則 15 秒內沒出現編輯框、按 Save 後 10 秒內沒關閉，或規則沒變成新的值。
+- 價格上限不是「Price less than」（例如 3 month store low）。
+- 點了規則或幣別 15 秒內沒出現編輯框或幣別選單、幣別選單裡選不到 TWD、按 Save 後 10 秒內沒關閉，或規則沒變成新的值。
 
 ### 怎麼找到頁面上的元素
 
-ITAD 是 Svelte 寫的，class 帶建置雜湊（`svelte-a5co1a`），每次 ITAD 改版都可能變，所以只用沒有雜湊的 class（`wait`、`active`、`rule`、`modal-close`）、元素種類和英文標籤找：
+ITAD 是 Svelte 寫的，class 帶建置雜湊（`svelte-a5co1a`），每次 ITAD 改版都可能變，所以只用沒有雜湊的 class（`wait`、`active`、`rule`、`item`、`is-selected`、`modal-close`）、元素種類和英文標籤找：
 
 - 規則：`button.rule`，文字像 `specific ≤$188 price less than $188.00 cut at least 5% shop any`，沒設折扣時沒有 `cut` 那段。價格的 `$` 是 ITAD 顯示的符號，實際幣別看編輯框。
 - 編輯框：開著的 `dialog`，專屬規則的有 `.box.specific`。價格是文字以「Price less than」開頭的 `label` 裡的 radio、輸入框和幣別按鈕；折扣是標題「Price Cut」的 `h3` 下一個元素裡的輸入框；Save 是 `footer` 裡文字是 `Save` 的按鈕。
+- 幣別選單：另一個開著的 `dialog`，`h2` 是 `Currency`。每個幣別是一顆 `button.item`，代碼在 `.code`（`TWD`），選中的有 `is-selected`；點一下只是選中，要再按 `footer` 裡的 `Select` 才會套用並關閉。上面的篩選框不用：常用的 13 個和全部 143 個幣別的按鈕一開始就都在頁面上，直接點就好。
 - 填值時設 `value`，再送 `input`、`change`、`blur`，Svelte 讀的是 `input` 事件。
 
-頁面先由 server 畫好，Svelte 稍後才接上點擊處理，剛載入時點規則沒有反應。所以每 2 秒再點一次，直到編輯框出現；萬一點出好幾個編輯框，多的不存直接關掉。
+頁面先由 server 畫好，Svelte 稍後才接上點擊處理，剛載入時點規則沒有反應；幣別選單剛開時點幣別也可能沒反應。所以每 2 秒再點一次，直到編輯框出現或幣別被選中；萬一點出好幾個編輯框，多的不存直接關掉。中途失敗時，開著的幣別選單和編輯框都不存直接關掉。
 
 編輯框要等 `requestAnimationFrame`，分頁在背景時不會跑，所以要在前景的分頁才開得出來。從 Sheet 點連結開的分頁本來就在前景。
 
@@ -74,6 +77,6 @@ pnpm --filter @watchlist/userscript-itad test    # vitest + happy-dom
 pnpm --filter @watchlist/userscript-itad build   # 產出 dist/Script.user.js
 ```
 
-`test/fixtures/` 是 2026-12 從 Whisper of the House 的 ITAD 頁面擷取的規則（`rule-container.html`）和它的編輯框（`rule-dialog.html`，拿掉了 `open`），圖示的 SVG 內容已清空。欄位的值是 property、不在 HTML 裡，由測試填入；`Wait` 按鈕是測試手寫的。
+`test/fixtures/` 是 2026-12 從 ITAD 頁面擷取的：Whisper of the House 的規則（`rule-container.html`）和它的編輯框（`rule-dialog.html`），以及 Dragon Age: Origins 的編輯框點幣別開出的幣別選單（`currency-dialog.html`，全部幣別那組只留 AED）。都拿掉了 `open`，圖示的 SVG 內容已清空。欄位的值是 property、不在 HTML 裡，由測試填入；`Wait` 按鈕是測試手寫的。
 
 `dist/` 不進版控。push 到 `main` 後由根目錄的 `.github/workflows/pages.yml` 發佈到 GitHub Pages 的 `/itad/`。版本號照根目錄的 `version-bump` skill 調整。

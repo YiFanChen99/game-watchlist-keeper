@@ -20,3 +20,11 @@ export function loadRuleContainer(): string {
 export function loadRuleDialog(): string {
     return load('rule-dialog.html');
 }
+
+/**
+ * The currency picker that the editor's currency button opens, from Dragon Age: Origins' rule in
+ * USD, without `open`. Its second group, every other currency, is cut down to AED alone of its 143.
+ */
+export function loadCurrencyDialog(): string {
+    return load('currency-dialog.html');
+}

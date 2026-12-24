@@ -37,4 +37,9 @@ describe('formatLimits', () => {
         expect(formatLimits({ price: 161, cut: 35 })).toBe('≤161、35%');
         expect(formatLimits({ price: 161.5, cut: 35 })).toBe('≤161.50、35%');
     });
+
+    it('names a currency other than TWD', () => {
+        expect(formatLimits({ price: 2, cut: 90 }, 'USD')).toBe('≤2 USD、90%');
+        expect(formatLimits({ price: 161, cut: 35 }, 'TWD')).toBe('≤161、35%');
+    });
 });

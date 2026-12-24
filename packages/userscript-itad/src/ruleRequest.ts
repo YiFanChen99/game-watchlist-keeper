@@ -36,8 +36,11 @@ export function sameLimits(a: RuleLimits, b: RuleLimits): boolean {
     return Math.abs(a.price - b.price) < 0.005 && a.cut === b.cut;
 }
 
-/** e.g. `≤161、35%`; the price without decimals when it is whole. */
-export function formatLimits({ price, cut }: RuleLimits): string {
+/**
+ * e.g. `≤161、35%`, or `≤2 USD、90%` for a currency other than TWD; the price without decimals when
+ * it is whole.
+ */
+export function formatLimits({ price, cut }: RuleLimits, currency = 'TWD'): string {
     const priceText = Number.isInteger(price) ? String(price) : price.toFixed(2);
-    return `≤${priceText}、${cut}%`;
+    return `≤${priceText}${currency === 'TWD' ? '' : ` ${currency}`}、${cut}%`;
 }

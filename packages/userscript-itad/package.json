@@ -1,6 +1,6 @@
 {
   "name": "@watchlist/userscript-itad",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "On an IsThereAnyDeal game page opened from the sheet's link, set the game's Waitlist rule to the price limit and price cut the link carries, and press Save",
   "author": "YiFanChen99",

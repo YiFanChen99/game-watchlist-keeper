@@ -4,7 +4,7 @@ import { sameLimits, type RuleLimits } from './ruleRequest';
  * Reading and editing the game's custom Waitlist rule on an ITAD game page.
  *
  * ITAD is a Svelte app whose classes carry a build hash (`svelte-a5co1a`), so elements are found by
- * the plain classes (`rule`, `wait`, `modal-close`), the element types and the English labels.
+ * the plain classes (`rule`, `wait`, `item`, `modal-close`), the element types and the English labels.
  */
 
 /** Something on the page stops the rule from being set; the message is shown to the user. */
@@ -14,22 +14,32 @@ export class RulePageError extends Error {}
 export interface Timing {
     /** Polling interval of every wait. */
     pollMs: number;
-    /** How long the page may take to show the Waitlist button. */
+    /** How long the page may take to show the game in the Waitlist with its custom rule. */
     pageMs: number;
-    /** How long one click on the rule may take to open the editor before clicking again. */
+    /** How long one click may take to take effect before clicking again. */
     clickMs: number;
-    /** How long the editor may take to open, all clicks together. */
-    editorMs: number;
+    /** How long a dialog (the editor, the currency picker) may take to open or close, all clicks together. */
+    dialogMs: number;
     /** How long saving may take: the editor closing and the page showing the new limits. */
     saveMs: number;
 }
 
-export const defaultTiming: Timing = { pollMs: 100, pageMs: 15_000, clickMs: 2_000, editorMs: 15_000, saveMs: 10_000 };
+export const defaultTiming: Timing = { pollMs: 100, pageMs: 15_000, clickMs: 2_000, dialogMs: 15_000, saveMs: 10_000 };
 
-/** The game's custom rule, as the rule button beside the Waitlist button shows it. */
-export interface GameRule {
-    button: HTMLButtonElement;
+/** The sheet's prices are in TWD. */
+export const ruleCurrency = 'TWD';
+
+/** A rule as its editor shows it. */
+export interface EditorRule {
     limits: RuleLimits;
+    currency: string;
+}
+
+/** What `setRule` did. */
+export interface SetRuleResult {
+    before: EditorRule;
+    /** False when the rule already had the limits in TWD, so nothing was saved. */
+    changed: boolean;
 }
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -37,7 +47,7 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /**
  * @returns The first truthy value of `read`, polled every `pollMs`, or null after `timeoutMs`.
  */
-export async function waitFor<T>(read: () => T | null | undefined, timeoutMs: number, pollMs: number): Promise<T | null> {
+export async function waitFor<T>(read: () => T | null | undefined | false, timeoutMs: number, pollMs: number): Promise<T | null> {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
         const value = read();
@@ -51,8 +61,23 @@ export async function waitFor<T>(read: () => T | null | undefined, timeoutMs: nu
     }
 }
 
-function text(element: Element): string {
-    return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+/**
+ * Click `target` every `clickMs` until `done` holds, for at most `timeoutMs`. Svelte attaches its
+ * handlers after the page or a dialog is rendered, so an early click may do nothing.
+ *
+ * @returns Whether `done` held.
+ */
+async function clickUntil(target: HTMLElement, done: () => boolean, timeoutMs: number, timing: Timing): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    while (!done() && Date.now() < deadline) {
+        target.click();
+        await waitFor(done, Math.min(timing.clickMs, Math.max(0, deadline - Date.now())), timing.pollMs);
+    }
+    return done();
+}
+
+function text(element: Element | null | undefined): string {
+    return (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /** The Waitlist button: `Wait <count>`, with `active` while the game is in the Waitlist. */
@@ -62,7 +87,7 @@ export function findWaitButton(document: Document): HTMLButtonElement | null {
 
 /**
  * Read a rule button's limits, e.g. `specific ≤$188 price less than $188.00 cut at least 5% shop any`.
- * A rule without a cut shows none, which is a cut of 0.
+ * A rule without a cut shows none, which is a cut of 0. The `$` is whatever currency the rule is in.
  */
 export function parseRuleText(ruleText: string): RuleLimits {
     const price = /\bprice less than\D*?(\d[\d,]*(?:\.\d+)?)/i.exec(ruleText)?.[1];
@@ -73,19 +98,24 @@ export function parseRuleText(ruleText: string): RuleLimits {
     return { price: Number(price.replace(/,/g, '')), cut: cut === undefined ? 0 : Number(cut) };
 }
 
+/** Rule buttons whose text starts with `specific`: the game's own rules, not its category's. */
+function findCustomRules(document: Document): HTMLButtonElement[] {
+    return [...document.querySelectorAll<HTMLButtonElement>('button.rule')].filter(button => /^specific\b/i.test(text(button)));
+}
+
 /**
- * The game's custom rule: the one rule button whose text starts with `specific`. Rules of the
- * default category apply to other games too, so they are never edited.
+ * The game's custom rule button, refusing anything else: rules of the default category apply to
+ * other games too, so they are never edited.
  */
-export function readGameRule(document: Document): GameRule {
+export function findGameRule(document: Document): HTMLButtonElement {
     const wait = findWaitButton(document);
     if (!wait) {
-        throw new RulePageError('頁面上找不到 Wait 按鈕，ITAD 可能改版了。');
+        throw new RulePageError('頁面上找不到 Wait 按鈕：可能還沒登入 ITAD，或 ITAD 改版了。');
     }
     if (!wait.classList.contains('active')) {
         throw new RulePageError('這款不在 Waitlist，沒有改。');
     }
-    const custom = [...document.querySelectorAll<HTMLButtonElement>('button.rule')].filter(button => /^specific\b/i.test(text(button)));
+    const custom = findCustomRules(document);
     const [button] = custom;
     if (!button) {
         throw new RulePageError('這款沒有專屬規則（只套用預設規則），沒有改。請先在 ITAD 為它建立規則。');
@@ -93,46 +123,104 @@ export function readGameRule(document: Document): GameRule {
     if (custom.length > 1) {
         throw new RulePageError(`這款有 ${custom.length} 條專屬規則，不知道要改哪一條，沒有改。`);
     }
-    return { button, limits: parseRuleText(text(button)) };
+    parseRuleText(text(button));
+    return button;
 }
 
 function openDialogs(document: Document): HTMLDialogElement[] {
     return [...document.querySelectorAll('dialog')].filter(dialog => dialog.open);
 }
 
+function isClosed(dialog: HTMLDialogElement): boolean {
+    return !dialog.open || !dialog.isConnected;
+}
+
+/** Close a dialog without saving. */
+export function closeDialog(dialog: HTMLDialogElement): void {
+    dialog.querySelector<HTMLButtonElement>('button.modal-close')?.click();
+}
+
+/** Close every open dialog unsaved, the last opened (the currency picker over the editor) first. */
+function closeOpenDialogs(document: Document): void {
+    openDialogs(document).reverse().forEach(closeDialog);
+}
+
 /**
- * Open the rule's editor. The page is rendered on the server and Svelte attaches the click handlers
- * later, so a click right after loading does nothing: click again every `clickMs` until the editor
- * opens. Should a slow click open a second editor, the extras are closed unsaved.
+ * Open the rule's editor. Should a slow click open a second editor, the extras are closed unsaved.
  *
  * @returns The open editor, a custom rule's.
  */
-export async function openEditor(rule: GameRule, timing: Timing = defaultTiming): Promise<HTMLDialogElement> {
-    const document = rule.button.ownerDocument;
-    const deadline = Date.now() + timing.editorMs;
-    let dialogs: HTMLDialogElement[] = [];
-    while (!dialogs.length && Date.now() < deadline) {
-        rule.button.click();
-        dialogs = await waitFor(() => {
-            const open = openDialogs(document);
-            return open.length ? open : null;
-        }, Math.min(timing.clickMs, Math.max(0, deadline - Date.now())), timing.pollMs) ?? [];
-    }
-    const [dialog, ...extras] = dialogs;
+export async function openEditor(rule: HTMLButtonElement, timing: Timing = defaultTiming): Promise<HTMLDialogElement> {
+    const document = rule.ownerDocument;
+    await clickUntil(rule, () => openDialogs(document).length > 0, timing.dialogMs, timing);
+    const [dialog, ...extras] = openDialogs(document);
     if (!dialog) {
         throw new RulePageError('點了規則，但編輯框沒有出現。');
     }
-    extras.forEach(closeEditor);
+    extras.forEach(closeDialog);
     if (!dialog.querySelector('.box.specific')) {
-        closeEditor(dialog);
+        closeDialog(dialog);
         throw new RulePageError('開出來的編輯框不是這款的專屬規則，沒有改。');
     }
     return dialog;
 }
 
-/** Close the editor without saving. */
-export function closeEditor(dialog: HTMLDialogElement): void {
-    dialog.querySelector<HTMLButtonElement>('button.modal-close')?.click();
+/** The editor's fields this script reads and fills. */
+interface EditorFields {
+    priceRadio: HTMLInputElement;
+    price: HTMLInputElement;
+    /** Shows the price's currency code; clicking it opens the currency picker. */
+    currency: HTMLButtonElement;
+    cut: HTMLInputElement;
+    save: HTMLButtonElement;
+}
+
+function findFields(dialog: HTMLDialogElement): EditorFields {
+    const priceLabel = [...dialog.querySelectorAll('label')]
+        .find(label => label.querySelector('input[type=radio]') && /^Price less than\b/i.test(text(label)));
+    const priceRadio = priceLabel?.querySelector<HTMLInputElement>('input[type=radio]');
+    const price = priceLabel?.querySelector<HTMLInputElement>('input[type=text]');
+    const currency = priceLabel?.querySelector<HTMLButtonElement>('button');
+    const cutHeading = [...dialog.querySelectorAll('h3')].find(heading => text(heading) === 'Price Cut');
+    const cut = cutHeading?.nextElementSibling?.querySelector<HTMLInputElement>('input[type=text]');
+    const save = [...dialog.querySelectorAll<HTMLButtonElement>('footer button')].find(button => text(button) === 'Save');
+    if (!priceRadio || !price || !currency || !cut || !save) {
+        throw new RulePageError('編輯框裡找不到價格、折扣或 Save，ITAD 可能改版了，沒有改。');
+    }
+    return { priceRadio, price, currency, cut, save };
+}
+
+/** Empty fields are 0: an unset cut shows only its placeholder. */
+function readEditor(fields: EditorFields): EditorRule {
+    return {
+        limits: { price: Number(fields.price.value || 0), cut: Number(fields.cut.value || 0) },
+        currency: text(fields.currency),
+    };
+}
+
+/**
+ * Switch the price's currency to TWD: open the currency picker, pick TWD, and press Select.
+ */
+async function chooseRuleCurrency(currency: HTMLButtonElement, timing: Timing): Promise<void> {
+    const document = currency.ownerDocument;
+    const findPicker = () => openDialogs(document).find(dialog => text(dialog.querySelector('h2')) === 'Currency');
+    await clickUntil(currency, () => !!findPicker(), timing.dialogMs, timing);
+    const picker = findPicker();
+    if (!picker) {
+        throw new RulePageError(`規則的幣別是 ${text(currency)}，點了幣別，但幣別選單沒有出現，沒有改。`);
+    }
+    const item = [...picker.querySelectorAll<HTMLButtonElement>('button.item')].find(button => text(button.querySelector('.code')) === ruleCurrency);
+    if (!item || !await clickUntil(item, () => item.classList.contains('is-selected'), timing.dialogMs, timing)) {
+        throw new RulePageError(`幣別選單裡選不到 ${ruleCurrency}，沒有改。`);
+    }
+    const select = [...picker.querySelectorAll<HTMLButtonElement>('footer button')].find(button => text(button) === 'Select');
+    if (!select) {
+        throw new RulePageError('幣別選單裡找不到 Select，ITAD 可能改版了，沒有改。');
+    }
+    select.click();
+    if (!await waitFor(() => isClosed(picker) && text(currency) === ruleCurrency, timing.dialogMs, timing.pollMs)) {
+        throw new RulePageError(`按了 Select，但幣別沒有變成 ${ruleCurrency}，沒有改。`);
+    }
 }
 
 /** Svelte reads an input's value on its input event; the change and blur round it off as a user's edit would. */
@@ -143,86 +231,60 @@ function enter(input: HTMLInputElement, value: string): void {
     input.dispatchEvent(new Event('blur'));
 }
 
-/** The editor's fields this script fills. */
-interface EditorFields {
-    price: HTMLInputElement;
-    cut: HTMLInputElement;
-    save: HTMLButtonElement;
-}
-
 /**
- * Find the fields, refusing a rule whose price limit is not `Price less than` in TWD: the other
- * limits (store lows, historical lows) are not what the sheet's price means.
+ * Edit the open editor: refuse a price limit other than `Price less than` (store lows and
+ * historical lows are not what the sheet's price means), close it unsaved when it already has the
+ * limits in TWD, else switch the currency to TWD if needed, fill the limits, and save.
  */
-function findFields(dialog: HTMLDialogElement): EditorFields {
-    const priceLabel = [...dialog.querySelectorAll('label')]
-        .find(label => label.querySelector('input[type=radio]') && /^Price less than\b/i.test(text(label)));
-    const priceRadio = priceLabel?.querySelector<HTMLInputElement>('input[type=radio]');
-    const price = priceLabel?.querySelector<HTMLInputElement>('input[type=text]');
-    const currency = priceLabel?.querySelector('button');
-    const cutHeading = [...dialog.querySelectorAll('h3')].find(heading => text(heading) === 'Price Cut');
-    const cut = cutHeading?.nextElementSibling?.querySelector<HTMLInputElement>('input[type=text]');
-    const save = [...dialog.querySelectorAll<HTMLButtonElement>('footer button')].find(button => text(button) === 'Save');
-    if (!priceRadio || !price || !currency || !cut || !save) {
-        throw new RulePageError('編輯框裡找不到價格、折扣或 Save，ITAD 可能改版了，沒有改。');
-    }
-    if (!priceRadio.checked) {
+async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: Timing): Promise<SetRuleResult> {
+    const fields = findFields(dialog);
+    if (!fields.priceRadio.checked) {
         throw new RulePageError('這款的規則不是「Price less than」，沒有改。');
     }
-    if (text(currency) !== 'TWD') {
-        throw new RulePageError(`規則的幣別是 ${text(currency)}，不是 TWD，沒有改。`);
+    const before = readEditor(fields);
+    if (sameLimits(before.limits, limits) && before.currency === ruleCurrency) {
+        closeDialog(dialog);
+        if (!await waitFor(() => isClosed(dialog), timing.dialogMs, timing.pollMs)) {
+            throw new RulePageError('規則已經是這個值，但編輯框關不掉，請手動關閉（沒有存）。');
+        }
+        return { before, changed: false };
     }
-    return { price, cut, save };
-}
-
-/**
- * Fill the editor with `limits` and press Save, then wait for the editor to close. The editor stays
- * open unsaved when the rule cannot be filled.
- */
-export async function fillAndSave(dialog: HTMLDialogElement, limits: RuleLimits, timing: Timing = defaultTiming): Promise<void> {
-    let fields: EditorFields;
-    try {
-        fields = findFields(dialog);
-    } catch (error) {
-        closeEditor(dialog);
-        throw error;
+    if (before.currency !== ruleCurrency) {
+        await chooseRuleCurrency(fields.currency, timing);
     }
     enter(fields.price, String(limits.price));
     enter(fields.cut, String(limits.cut));
     fields.save.click();
-    if (!await waitFor(() => !dialog.open || !dialog.isConnected, timing.saveMs, timing.pollMs)) {
+    if (!await waitFor(() => isClosed(dialog), timing.saveMs, timing.pollMs)) {
         throw new RulePageError('按了 Save，但編輯框沒有關閉，請看一下編輯框裡的訊息。');
     }
-}
-
-/** What `setRule` did. */
-export interface SetRuleResult {
-    before: RuleLimits;
-    /** False when the rule already had the limits, so nothing was saved. */
-    changed: boolean;
+    return { before, changed: true };
 }
 
 /**
- * Set the game's custom rule to `limits`: wait for the page, open the editor, fill it, save, and wait
- * until the rule button shows the new limits.
+ * Set the game's custom rule to `limits` in TWD: wait for the page, open the editor, and edit it;
+ * after a save, wait until the rule button shows the new limits.
+ *
+ * The page is rendered on the server without the user's Waitlist: the Waitlist button turns
+ * `active` and the rule appears only once that has loaded, so wait for both before reading. The
+ * editor is always opened, since the rule button shows every currency as `$`. Whatever stops the
+ * edit leaves the dialogs closed unsaved.
  */
 export async function setRule(document: Document, limits: RuleLimits, timing: Timing = defaultTiming): Promise<SetRuleResult> {
-    if (!await waitFor(() => findWaitButton(document), timing.pageMs, timing.pollMs)) {
-        throw new RulePageError('頁面上找不到 Wait 按鈕：可能還沒登入 ITAD，或 ITAD 改版了。');
+    await waitFor(() => findWaitButton(document)?.classList.contains('active') && findCustomRules(document).length > 0, timing.pageMs, timing.pollMs);
+    const dialog = await openEditor(findGameRule(document), timing);
+    let result: SetRuleResult;
+    try {
+        result = await editRule(dialog, limits, timing);
+    } catch (error) {
+        closeOpenDialogs(document);
+        throw error;
     }
-    const rule = readGameRule(document);
-    const before = rule.limits;
-    if (sameLimits(before, limits)) {
-        return { before, changed: false };
-    }
-    const dialog = await openEditor(rule, timing);
-    await fillAndSave(dialog, limits, timing);
-    const shown = await waitFor(() => {
-        const now = readGameRule(document).limits;
-        return sameLimits(now, limits) ? now : null;
-    }, timing.saveMs, timing.pollMs);
-    if (!shown) {
+    if (result.changed && !await waitFor(() => {
+        const rule = findCustomRules(document)[0];
+        return rule && sameLimits(parseRuleText(text(rule)), limits);
+    }, timing.saveMs, timing.pollMs)) {
         throw new RulePageError('按了 Save，但頁面上的規則沒有變成新的值，請重新整理確認。');
     }
-    return { before, changed: true };
+    return result;
 }

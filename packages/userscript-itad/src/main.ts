@@ -28,7 +28,7 @@ async function applyRuleRequest(messageBox: () => MessageBox): Promise<void> {
     try {
         const { before, changed } = await setRule(document, limits);
         messageBox().show(changed
-            ? `已把規則改成 ${formatLimits(limits)}（原本 ${formatLimits(before)}）。`
+            ? `已把規則改成 ${formatLimits(limits)}（原本 ${formatLimits(before.limits, before.currency)}）。`
             : `規則已經是 ${formatLimits(limits)}，沒有變更。`, false);
     } catch (error) {
         if (!(error instanceof RulePageError)) {

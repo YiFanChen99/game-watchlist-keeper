@@ -1,39 +1,60 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { parseRuleText, RulePageError, setRule, type Timing } from '../src/rulePage';
+import { parseRuleText, setRule, RulePageError, type Timing } from '../src/rulePage';
 import type { RuleLimits } from '../src/ruleRequest';
-import { loadRuleContainer, loadRuleDialog } from './fixtures';
+import { loadCurrencyDialog, loadRuleContainer, loadRuleDialog } from './fixtures';
 
-const timing: Timing = { pollMs: 1, pageMs: 50, clickMs: 20, editorMs: 200, saveMs: 50 };
+const timing: Timing = { pollMs: 1, pageMs: 50, clickMs: 20, dialogMs: 200, saveMs: 50 };
 
 interface PageOptions {
     limits?: RuleLimits;
+    currency?: string;
     inWaitlist?: boolean;
+    /** How long after loading the user's Waitlist arrives: the Waitlist button turns `active` and the rule appears. */
+    waitlistAfterMs?: number;
     /** Clicks on the rule before Svelte attaches its handler, which do nothing. */
     clicksBeforeHydration?: number;
+    /** Clicks on a currency in the picker before its handler is attached, which do nothing. */
+    currencyClicksBeforeHydration?: number;
     /** Editors one click opens. */
     editorsPerClick?: number;
-    currency?: string;
     /** The rule's price limit radio: `1` is `Price less than`, `6` a 3 month store low. */
     priceLimit?: string;
     saveCloses?: boolean;
 }
 
+interface SavedRule extends RuleLimits {
+    currency: string;
+}
+
+function code(item: Element): string {
+    return item.querySelector('.code')!.textContent;
+}
+
 /**
  * The ITAD game page: the Waitlist button, then the rule from the fixture. Clicking the rule opens
- * the fixture's editor filled with the rule's limits; Save stores the fields' values, shows them on
- * the rule and closes the editor, as ITAD does.
+ * the fixture's editor filled with the rule; its currency button opens the fixture's currency
+ * picker, where a click selects a currency and Select applies it. Save stores the fields, shows
+ * them on the rule and closes the editor, as ITAD does.
  */
 class FakePage {
-    readonly saved: RuleLimits[] = [];
+    readonly saved: SavedRule[] = [];
     clicks = 0;
+    pickers = 0;
     private limits: RuleLimits;
+    private currency: string;
+    private readonly wait: HTMLButtonElement;
+    private readonly container: Element;
     private readonly rule: HTMLButtonElement;
+    private currencyClicks = 0;
 
     constructor(private readonly options: PageOptions = {}) {
         this.limits = options.limits ?? { price: 188, cut: 5 };
-        document.body.innerHTML = `<button type="submit" class="wait${options.inWaitlist === false ? '' : ' active'} svelte-5mr43k">Wait 4982</button>\n${loadRuleContainer()}`;
-        this.rule = document.querySelector<HTMLButtonElement>('button.rule')!;
+        this.currency = options.currency ?? 'TWD';
+        document.body.innerHTML = `<button type="submit" class="wait svelte-5mr43k">Wait 4982</button>\n${loadRuleContainer()}`;
+        this.wait = document.querySelector<HTMLButtonElement>('button.wait')!;
+        this.container = document.querySelector('.container')!;
+        this.rule = this.container.querySelector<HTMLButtonElement>('button.rule')!;
         this.showLimits();
         this.rule.addEventListener('click', () => {
             this.clicks += 1;
@@ -44,9 +65,22 @@ class FakePage {
                 this.openEditor();
             }
         });
+        // Like the server's page, without the user's Waitlist until it loads.
+        this.container.remove();
+        const loadWaitlist = () => {
+            if (options.inWaitlist !== false) {
+                this.wait.classList.add('active');
+                document.body.append(this.container);
+            }
+        };
+        if (options.waitlistAfterMs === undefined) {
+            loadWaitlist();
+        } else {
+            setTimeout(loadWaitlist, options.waitlistAfterMs);
+        }
     }
 
-    /** Rewrite the rule's text nodes, e.g. ` specific ≤$161` and ` at least 35%`. */
+    /** Rewrite the rule's text nodes, e.g. ` specific ≤$161` and ` at least 35%`; every currency shows as `$`. */
     private showLimits(): void {
         const [title, detail] = this.rule.querySelectorAll(':scope > span');
         title!.lastChild!.textContent = ` specific ≤$${this.limits.price}`;
@@ -62,31 +96,60 @@ class FakePage {
         return [...document.querySelectorAll('dialog')].filter(dialog => dialog.open);
     }
 
-    private openEditor(): void {
-        document.body.insertAdjacentHTML('beforeend', loadRuleDialog());
+    private addDialog(html: string): HTMLDialogElement {
+        document.body.insertAdjacentHTML('beforeend', html);
         const dialog = [...document.querySelectorAll('dialog')].at(-1)!;
         dialog.setAttribute('open', '');
-        const radio = dialog.querySelector<HTMLInputElement>(`input[type=radio][value="${this.options.priceLimit ?? '1'}"]`)!;
-        radio.checked = true;
-        const priceLabel = dialog.querySelector('input[type=radio][value="1"]')!.closest('label')!;
-        const price = priceLabel.querySelector<HTMLInputElement>('input[type=text]')!;
-        price.value = String(this.limits.price);
-        priceLabel.querySelector('button')!.firstChild!.textContent = `${this.options.currency ?? 'TWD'} `;
-        const cut = dialog.querySelector<HTMLInputElement>('.bounds input')!;
-        cut.value = String(this.limits.cut);
-
         dialog.querySelector('button.modal-close')!.addEventListener('click', () => {
             dialog.remove();
         });
+        return dialog;
+    }
+
+    private openEditor(): void {
+        const dialog = this.addDialog(loadRuleDialog());
+        dialog.querySelector<HTMLInputElement>(`input[type=radio][value="${this.options.priceLimit ?? '1'}"]`)!.checked = true;
+        const priceLabel = dialog.querySelector('input[type=radio][value="1"]')!.closest('label')!;
+        const price = priceLabel.querySelector<HTMLInputElement>('input[type=text]')!;
+        price.value = String(this.limits.price);
+        const currency = priceLabel.querySelector('button')!;
+        currency.firstChild!.textContent = `${this.currency} `;
+        currency.addEventListener('click', () => {
+            this.openPicker(currency);
+        });
+        const cut = dialog.querySelector<HTMLInputElement>('.bounds input')!;
+        cut.value = String(this.limits.cut);
+
         dialog.querySelector('footer button.primary')!.addEventListener('click', () => {
-            const saved = { price: Number(price.value), cut: Number(cut.value) };
+            const saved = { price: Number(price.value), cut: Number(cut.value), currency: currency.textContent.trim() };
             this.saved.push(saved);
             if (this.options.saveCloses === false) {
                 return;
             }
             this.limits = saved;
+            this.currency = saved.currency;
             this.showLimits();
             dialog.removeAttribute('open');
+        });
+    }
+
+    private openPicker(currency: HTMLButtonElement): void {
+        this.pickers += 1;
+        const picker = this.addDialog(loadCurrencyDialog());
+        const items = [...picker.querySelectorAll('button.item')];
+        items.forEach(item => {
+            item.classList.toggle('is-selected', code(item) === currency.textContent.trim());
+            item.addEventListener('click', () => {
+                this.currencyClicks += 1;
+                if (this.currencyClicks <= (this.options.currencyClicksBeforeHydration ?? 0)) {
+                    return;
+                }
+                items.forEach(other => other.classList.toggle('is-selected', other === item));
+            });
+        });
+        picker.querySelector('footer button.primary')!.addEventListener('click', () => {
+            currency.firstChild!.textContent = `${code(picker.querySelector('button.item.is-selected')!)} `;
+            picker.remove();
         });
     }
 }
@@ -116,10 +179,14 @@ describe('setRule', () => {
         document.body.innerHTML = '';
     });
 
-    it('fills the editor with the limits, saves, and reports the old limits', async () => {
+    it('fills the editor with the limits, saves, and reports the old rule', async () => {
         const page = new FakePage();
-        await expect(setRule(document, { price: 161, cut: 35 }, timing)).resolves.toEqual({ before: { price: 188, cut: 5 }, changed: true });
-        expect(page.saved).toEqual([{ price: 161, cut: 35 }]);
+        await expect(setRule(document, { price: 161, cut: 35 }, timing)).resolves.toEqual({
+            before: { limits: { price: 188, cut: 5 }, currency: 'TWD' },
+            changed: true,
+        });
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
+        expect(page.pickers).toBe(0);
         expect(page.openDialogs()).toHaveLength(0);
     });
 
@@ -133,23 +200,55 @@ describe('setRule', () => {
         expect(seen).toEqual(['161', '35']);
     });
 
-    it('opens nothing when the rule already has the limits', async () => {
+    it('waits for the user\'s Waitlist, which the server\'s page lacks', async () => {
+        const page = new FakePage({ waitlistAfterMs: 20 });
+        await setRule(document, { price: 161, cut: 35 }, timing);
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
+    });
+
+    it('closes the editor unsaved when the rule already has the limits in TWD', async () => {
         const page = new FakePage({ limits: { price: 161, cut: 35 } });
-        await expect(setRule(document, { price: 161, cut: 35 }, timing)).resolves.toEqual({ before: { price: 161, cut: 35 }, changed: false });
-        expect(page.clicks).toBe(0);
+        await expect(setRule(document, { price: 161, cut: 35 }, timing)).resolves.toEqual({
+            before: { limits: { price: 161, cut: 35 }, currency: 'TWD' },
+            changed: false,
+        });
+        expect(page.saved).toEqual([]);
+        expect(page.openDialogs()).toHaveLength(0);
+    });
+
+    it('switches a rule in another currency to TWD before saving', async () => {
+        const page = new FakePage({ limits: { price: 2, cut: 90 }, currency: 'USD' });
+        await expect(setRule(document, { price: 2, cut: 85 }, timing)).resolves.toEqual({
+            before: { limits: { price: 2, cut: 90 }, currency: 'USD' },
+            changed: true,
+        });
+        expect(page.saved).toEqual([{ price: 2, cut: 85, currency: 'TWD' }]);
+        expect(page.openDialogs()).toHaveLength(0);
+    });
+
+    it('saves a rule in another currency even when its numbers already match', async () => {
+        const page = new FakePage({ limits: { price: 161, cut: 35 }, currency: 'USD' });
+        await expect(setRule(document, { price: 161, cut: 35 }, timing)).resolves.toMatchObject({ changed: true });
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
+    });
+
+    it('clicks TWD again until the picker has attached its handler', async () => {
+        const page = new FakePage({ currency: 'USD', currencyClicksBeforeHydration: 2 });
+        await setRule(document, { price: 161, cut: 35 }, timing);
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
     });
 
     it('clicks the rule again until Svelte has attached its handler', async () => {
         const page = new FakePage({ clicksBeforeHydration: 2 });
         await setRule(document, { price: 161, cut: 35 }, timing);
         expect(page.clicks).toBe(3);
-        expect(page.saved).toEqual([{ price: 161, cut: 35 }]);
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
     });
 
     it('closes extra editors unsaved and saves one', async () => {
         const page = new FakePage({ editorsPerClick: 3 });
         await setRule(document, { price: 161, cut: 35 }, timing);
-        expect(page.saved).toEqual([{ price: 161, cut: 35 }]);
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
         expect(page.openDialogs()).toHaveLength(0);
     });
 
@@ -171,16 +270,16 @@ describe('setRule', () => {
         await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('找不到 Wait 按鈕');
     });
 
-    it('closes the editor unsaved when its price is not in TWD', async () => {
-        const page = new FakePage({ currency: 'USD' });
-        await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('不是 TWD');
+    it('closes the editor unsaved when its price limit is not Price less than', async () => {
+        const page = new FakePage({ priceLimit: '6' });
+        await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('不是「Price less than」');
         expect(page.saved).toEqual([]);
         expect(page.openDialogs()).toHaveLength(0);
     });
 
-    it('closes the editor unsaved when its price limit is not Price less than', async () => {
-        const page = new FakePage({ priceLimit: '6' });
-        await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('不是「Price less than」');
+    it('closes the picker and the editor unsaved when TWD cannot be picked', async () => {
+        const page = new FakePage({ currency: 'USD', currencyClicksBeforeHydration: Infinity });
+        await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('選不到 TWD');
         expect(page.saved).toEqual([]);
         expect(page.openDialogs()).toHaveLength(0);
     });
@@ -193,6 +292,6 @@ describe('setRule', () => {
     it('reports an editor that stays open after Save', async () => {
         const page = new FakePage({ saveCloses: false });
         await expect(setRule(document, { price: 161, cut: 35 }, timing)).rejects.toThrow('編輯框沒有關閉');
-        expect(page.saved).toEqual([{ price: 161, cut: 35 }]);
+        expect(page.saved).toEqual([{ price: 161, cut: 35, currency: 'TWD' }]);
     });
 });
