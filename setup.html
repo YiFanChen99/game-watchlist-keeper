@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>game-watchlist-keeper 設定</title>
+</head>
+<body>
+  <h1>設定 token 與 API key</h1>
+  <p>每支已安裝的 userscript 會把這裡輸入的值存進它自己的 Tampermonkey 儲存空間。值不會送到任何地方，這個頁面也沒有自己的程式。留白的欄位不會改動已存的值。</p>
+  <p><label>Sheet API 的 token（Apps Script 的 <code>API_TOKEN</code>）<br>
+    <input type="password" id="sheetApiToken" autocomplete="off" size="50"></label></p>
+  <p><label>IsThereAnyDeal 的 API key（ITAD app 的 API Key，不是 OAuth 的 Client ID / Secret）<br>
+    <input type="password" id="itadApiKey" autocomplete="off" size="50"></label></p>
+  <p><button type="button" id="save">儲存</button></p>
+  <h2>已安裝的腳本</h2>
+  <ul id="scripts">
+    <li id="no-scripts">沒有偵測到腳本：請先安裝 userscript，並在 Tampermonkey 允許它在這個頁面執行。</li>
+  </ul>
+</body>
+</html>
