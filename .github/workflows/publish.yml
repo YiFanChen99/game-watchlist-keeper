@@ -74,6 +74,7 @@ jobs:
       # After the Pages deploy, so a failed push never holds it back. A temporary index keeps the
       # main checkout untouched; the checkout's credentials push to origin.
       - name: Push the site to the dist branch
+        id: dist
         working-directory: main
         env:
           GIT_INDEX_FILE: ${{ runner.temp }}/dist-index
@@ -85,3 +86,19 @@ jobs:
           git --work-tree=_site add -A -f .
           commit=$(git commit-tree "$(git write-tree)" -m "Publish ${{ github.ref_name }} ${{ github.sha }}")
           git push -f origin "$commit:refs/heads/dist"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      # raw.githubusercontent.com may serve the old dist branch for up to 5 minutes after the push
+      # (max-age=300, in the CDN and again in the browser). These URLs name the new dist commit,
+      # which nothing can have cached, for installing a script right away.
+      - name: List install URLs of this dist commit
+        working-directory: main/_site
+        run: |
+          {
+            echo "## Install URLs of this dist commit"
+            echo
+            echo "Fresh right away, unlike the dist branch's URLs, which may stay cached for up to 10 minutes."
+            echo
+            find . -name '*.user.js' | sort | while read -r file; do
+              echo "- https://raw.githubusercontent.com/${{ github.repository }}/${{ steps.dist.outputs.commit }}/${file#./}"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
