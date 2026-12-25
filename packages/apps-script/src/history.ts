@@ -1,5 +1,5 @@
 /**
- * Moving a game from `STEAM` to the `歷史` worksheet: the cells of its new row, from the old one.
+ * Moving or copying a game from `STEAM` to the `歷史` worksheet: the cells of its new row, from the old one.
  * Both worksheets locate columns by their header names, never by letter.
  */
 import { Column } from '@watchlist/game-record-writer';

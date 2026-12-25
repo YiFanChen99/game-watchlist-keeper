@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { moveToHistory, onOpen } from '../src/main';
+import { copyToHistory, moveToHistory, onOpen } from '../src/main';
 
 /** One cell of a fake worksheet: a formula's text, else a plain value. */
 interface FakeCell {
@@ -138,13 +138,14 @@ const historyRow = (row: number) => history.rows[row - 1]!.map(cell => cell.form
 const steamNames = () => steam.rows.map(row => row[1]?.value ?? '');
 
 describe('onOpen', () => {
-    it('adds the Ekko menu with the move', () => {
+    it('adds the Ekko menu with the move and the copy', () => {
         const menu = { addItem: vi.fn(() => menu), addToUi: vi.fn() };
         vi.stubGlobal('SpreadsheetApp', { getUi: () => ({ createMenu: vi.fn(() => menu) }) });
 
         onOpen();
 
         expect(menu.addItem).toHaveBeenCalledWith('搬到「歷史」', 'moveToHistory');
+        expect(menu.addItem).toHaveBeenCalledWith('複製到「歷史」', 'copyToHistory');
         expect(menu.addToUi).toHaveBeenCalled();
     });
 });
@@ -259,5 +260,34 @@ describe('moveToHistory', () => {
         expect(alert).toHaveBeenCalledWith('「歷史」工作表沒有「年份」欄。');
         expect(history.getLastRow()).toBe(31);
         expect(steamNames()[7]).toBe('Party Hard 2');
+    });
+});
+
+describe('copyToHistory', () => {
+    it('inserts the same 歷史 row as the move and keeps STEAM as it is', () => {
+        const steamBefore = structuredClone(steam.rows);
+        copyToHistory();
+        const copied = historyRow(31);
+
+        expect(prompt.mock.calls[0]?.[0]).toBe('把「Party Hard 2」複製到「歷史」');
+        expect(history.getLastRow()).toBe(32);
+        expect(steam.rows).toEqual(steamBefore);
+        expect(removedCacheKeys).toEqual([]);
+        expect(toast).toHaveBeenCalledWith('已把「Party Hard 2」複製到「歷史」第 31 列。', 'Ekko', 10);
+        expect(activeRange).toBe('歷史!31:31');
+        expect(alert).not.toHaveBeenCalled();
+
+        history.rows.splice(30, 1);
+        moveToHistory();
+        expect(historyRow(31)).toEqual(copied);
+    });
+
+    it('says 複製 when it refuses', () => {
+        selection = [[8, 2]];
+
+        copyToHistory();
+
+        expect(alert).toHaveBeenCalledWith('一次只能複製一列，請只選取那款遊戲那一列的格子。');
+        expect(history.getLastRow()).toBe(31);
     });
 });

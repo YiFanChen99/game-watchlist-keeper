@@ -421,19 +421,23 @@ export function onOpen(): void {
     SpreadsheetApp.getUi()
         .createMenu('Ekko')
         .addItem('搬到「歷史」', 'moveToHistory')
+        .addItem('複製到「歷史」', 'copyToHistory')
         .addToUi();
 }
 
+/** What a menu item does with the game, as its messages say it: 複製 keeps the `STEAM` row. */
+type HistoryAction = '搬' | '複製';
+
 /** The `STEAM` row selected, refusing anything but one row of a game there. */
-function selectedGameRow(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): number {
+function selectedGameRow(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet, action: HistoryAction): number {
     const sheet = spreadsheet.getActiveSheet();
     if (sheet.getName() !== worksheetName) {
-        throw new MoveError(`請在「${worksheetName}」工作表選取要搬的遊戲。`);
+        throw new MoveError(`請在「${worksheetName}」工作表選取要${action}的遊戲。`);
     }
     const ranges = spreadsheet.getActiveRangeList()?.getRanges() ?? [];
     const range = ranges[0];
     if (ranges.length !== 1 || range?.getNumRows() !== 1) {
-        throw new MoveError('一次只能搬一列，請只選取那款遊戲那一列的格子。');
+        throw new MoveError(`一次只能${action}一列，請只選取那款遊戲那一列的格子。`);
     }
     const row = range.getRow();
     if (row < firstDataRow) {
@@ -474,17 +478,27 @@ function openHistory(spreadsheet: GoogleAppsScript.Spreadsheet.Spreadsheet): His
     return { sheet, columns, entries };
 }
 
+/** Menu item: put the selected `STEAM` game in `歷史` and delete its `STEAM` row. */
+export function moveToHistory(): void {
+    addToHistory('搬');
+}
+
+/** Menu item: put the selected `STEAM` game in `歷史` and keep its `STEAM` row. */
+export function copyToHistory(): void {
+    addToHistory('複製');
+}
+
 /**
- * Menu item: move the selected `STEAM` game to a new row of `歷史` (`planHistoryRow`), then delete its row.
+ * Write the selected `STEAM` game to a new row of `歷史` (`planHistoryRow`), then delete its row when moving.
  * The new row goes above the game's earlier record in `歷史` (`findInHistory`), else at row 31.
  * Asks for 期待 first, outside the lock, and checks both worksheets again under the lock: rows may move
  * while the prompt is open, e.g. by a web app `append` or a hand edit.
  */
-export function moveToHistory(): void {
+function addToHistory(action: HistoryAction): void {
     const ui = SpreadsheetApp.getUi();
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     try {
-        const row = selectedGameRow(spreadsheet);
+        const row = selectedGameRow(spreadsheet, action);
         const context = openSheet();
         const appId = requireGameAppId(context, row);
         const cell = (header: string) => context.sheet.getRange(row, requireColumn(context.columns, header, worksheetName) + 1);
@@ -493,7 +507,7 @@ export function moveToHistory(): void {
         const shownTarget = findInHistory(name, appId, openHistory(spreadsheet).entries);
 
         const answer = ui.prompt(
-            `把「${name}」搬到「${historyWorksheetName}」`,
+            `把「${name}」${action}到「${historyWorksheetName}」`,
             describeMove(wantLevel, shownTarget),
             ui.ButtonSet.OK_CANCEL,
         );
@@ -507,12 +521,12 @@ export function moveToHistory(): void {
         let insertRow: number;
         try {
             if (rowAppId(context, row) !== appId) {
-                throw new MoveError(`第 ${row} 列已經不是「${name}」（可能剛插入或刪除了列），沒有搬移。請重新選取再搬一次。`);
+                throw new MoveError(`第 ${row} 列已經不是「${name}」（可能剛插入或刪除了列），沒有${action}。請重新選取再${action}一次。`);
             }
             const history = openHistory(spreadsheet);
             const { target } = findInHistory(name, appId, history.entries);
             if (target?.row !== shownTarget.target?.row) {
-                throw new MoveError(`「${historyWorksheetName}」在填期待時變了，要插入的位置跟剛才顯示的不同，沒有搬移。請再搬一次。`);
+                throw new MoveError(`「${historyWorksheetName}」在填期待時變了，要插入的位置跟剛才顯示的不同，沒有${action}。請再${action}一次。`);
             }
             insertRow = target?.row ?? historyInsertRow;
             const cells = context.sheet.getRange(row, 1, 1, context.lastColumn).getValues()[0] as CellValue[];
@@ -531,19 +545,23 @@ export function moveToHistory(): void {
                     target.setValue(write.value);
                 }
             }
-            context.sheet.deleteRow(row);
+            if (action === '搬') {
+                context.sheet.deleteRow(row);
+            }
             SpreadsheetApp.flush();
-            // Script edits fire neither onEdit nor onChange, and the rows below the deleted one moved up.
-            dumpCache().invalidate();
-            appIdIndexCache().invalidate();
+            if (action === '搬') {
+                // Script edits fire neither onEdit nor onChange, and the rows below the deleted one moved up.
+                dumpCache().invalidate();
+                appIdIndexCache().invalidate();
+            }
             // Show the new row: selecting a range of another worksheet switches to that worksheet.
             history.sheet.getRange(`${insertRow}:${insertRow}`).activate();
         } finally {
             lock.releaseLock();
         }
-        spreadsheet.toast(`已把「${name}」搬到「${historyWorksheetName}」第 ${insertRow} 列。`, 'Ekko', 10);
+        spreadsheet.toast(`已把「${name}」${action}到「${historyWorksheetName}」第 ${insertRow} 列。`, 'Ekko', 10);
     } catch (error) {
-        const message = error instanceof MoveError ? error.message : `搬移失敗：${error instanceof Error ? error.message : String(error)}`;
+        const message = error instanceof MoveError ? error.message : `${action}到「${historyWorksheetName}」失敗：${error instanceof Error ? error.message : String(error)}`;
         ui.alert(message);
     }
 }
