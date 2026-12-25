@@ -39,7 +39,7 @@ async function applyRuleRequest(messageBox: () => MessageBox): Promise<void> {
             messageBox().show(`規則已經是 ${formatLimits(limits)}，沒有變更。`, false);
             return;
         }
-        messageBox().show(`已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}），${closeDelayMs / 1000} 秒後關閉分頁。`, true);
+        messageBox().show(`已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}）。`, false);
         // `@grant window.close` lets this close the tab even when its history has more than one entry.
         setTimeout(() => {
             window.close();
