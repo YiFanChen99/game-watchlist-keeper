@@ -28,3 +28,11 @@ export function loadRuleDialog(): string {
 export function loadCurrencyDialog(): string {
     return load('currency-dialog.html');
 }
+
+/**
+ * The `Remove from Waitlist?` dialog that clicking the active Waitlist button opens, from Lost in
+ * Play's page, without `open`.
+ */
+export function loadRemoveDialog(): string {
+    return load('remove-dialog.html');
+}

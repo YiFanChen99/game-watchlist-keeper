@@ -1,25 +1,30 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatLimits, parseRuleRequest, RuleRequestError, sameLimits } from '../src/ruleRequest';
+import { formatLimits, PageRequestError, parsePageRequest, sameLimits } from '../src/pageRequest';
 
-describe('parseRuleRequest', () => {
+describe('parsePageRequest', () => {
     it('reads the price and the cut', () => {
-        expect(parseRuleRequest('#ekko-rule=161,35')).toEqual({ price: 161, cut: 35 });
+        expect(parsePageRequest('#ekko-rule=161,35')).toEqual({ kind: 'rule', limits: { price: 161, cut: 35 } });
     });
 
     it('takes a price with decimals', () => {
-        expect(parseRuleRequest('#ekko-rule=161.35,35')).toEqual({ price: 161.35, cut: 35 });
+        expect(parsePageRequest('#ekko-rule=161.35,35')).toEqual({ kind: 'rule', limits: { price: 161.35, cut: 35 } });
+    });
+
+    it('reads a removal', () => {
+        expect(parsePageRequest('#ekko-remove')).toEqual({ kind: 'remove' });
     });
 
     it('ignores other hashes', () => {
-        expect(parseRuleRequest('')).toBeNull();
-        expect(parseRuleRequest('#reviews')).toBeNull();
+        expect(parsePageRequest('')).toBeNull();
+        expect(parsePageRequest('#reviews')).toBeNull();
+        expect(parsePageRequest('#ekko-remove=1')).toBeNull();
     });
 
     it.each(['#ekko-rule=', '#ekko-rule=161', '#ekko-rule=161,-5', '#ekko-rule=161,101', '#ekko-rule=0,35', '#ekko-rule=161,35.5', '#ekko-rule=abc,35'])(
         'refuses %s',
         hash => {
-            expect(() => parseRuleRequest(hash)).toThrow(RuleRequestError);
+            expect(() => parsePageRequest(hash)).toThrow(PageRequestError);
         },
     );
 });

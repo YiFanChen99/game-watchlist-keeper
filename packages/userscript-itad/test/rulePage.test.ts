@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { parseRuleText, setRule, RulePageError, type Timing } from '../src/rulePage';
-import type { RuleLimits } from '../src/ruleRequest';
+import type { RuleLimits } from '../src/pageRequest';
 import { loadCurrencyDialog, loadRuleContainer, loadRuleDialog } from './fixtures';
 
 const timing: Timing = { pollMs: 1, pageMs: 50, clickMs: 20, dialogMs: 200, saveMs: 50 };

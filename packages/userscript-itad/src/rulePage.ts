@@ -1,4 +1,4 @@
-import { sameLimits, type RuleLimits } from './ruleRequest';
+import { sameLimits, type RuleLimits } from './pageRequest';
 
 /**
  * Reading and editing the game's custom Waitlist rule on an ITAD game page.
@@ -7,7 +7,7 @@ import { sameLimits, type RuleLimits } from './ruleRequest';
  * the plain classes (`rule`, `wait`, `item`, `modal-close`), the element types and the English labels.
  */
 
-/** Something on the page stops the rule from being set; the message is shown to the user. */
+/** Something on the page stops the request (setting the rule, removing the game); the message is shown to the user. */
 export class RulePageError extends Error {}
 
 /** How long each wait may take; tests shorten them. */
@@ -69,7 +69,7 @@ export async function waitFor<T>(read: () => T | null | undefined | false, timeo
  *
  * @returns Whether `done` held.
  */
-async function clickUntil(target: HTMLElement, done: () => boolean, timeoutMs: number, timing: Timing): Promise<boolean> {
+export async function clickUntil(target: HTMLElement, done: () => boolean, timeoutMs: number, timing: Timing): Promise<boolean> {
     const deadline = Date.now() + timeoutMs;
     while (!done() && Date.now() < deadline) {
         target.click();
@@ -78,7 +78,8 @@ async function clickUntil(target: HTMLElement, done: () => boolean, timeoutMs: n
     return done();
 }
 
-function text(element: Element | null | undefined): string {
+/** The element's text with its whitespace collapsed. */
+export function text(element: Element | null | undefined): string {
     return (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
@@ -101,7 +102,7 @@ export function parseRuleText(ruleText: string): RuleLimits {
 }
 
 /** Rule buttons whose text starts with `specific`: the game's own rules, not its category's. */
-function findCustomRules(document: Document): HTMLButtonElement[] {
+export function findCustomRules(document: Document): HTMLButtonElement[] {
     return [...document.querySelectorAll<HTMLButtonElement>('button.rule')].filter(button => /^specific\b/i.test(text(button)));
 }
 
@@ -129,11 +130,11 @@ export function findGameRule(document: Document): HTMLButtonElement {
     return button;
 }
 
-function openDialogs(document: Document): HTMLDialogElement[] {
+export function openDialogs(document: Document): HTMLDialogElement[] {
     return [...document.querySelectorAll('dialog')].filter(dialog => dialog.open);
 }
 
-function isClosed(dialog: HTMLDialogElement): boolean {
+export function isClosed(dialog: HTMLDialogElement): boolean {
     return !dialog.open || !dialog.isConnected;
 }
 

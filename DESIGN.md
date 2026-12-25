@@ -88,6 +88,8 @@
 - **只改專屬規則的「Price less than」，不自動建立規則**：分類的規則也套用在其他遊戲；其他價格上限（store low、historical low）不是目標價的意思。這些都只顯示原因、不改。
 - **幣別一律改成 TWD，數字照連結、不換算**：使用者要所有規則最後都是 TWD。有 Regular 的列（2026-12 有 107 列，Regular 看起來是美金價）目標價也照樣當 TWD；否決讓連結帶幣別、有 Regular 時設成 USD：使用者不要。
 - **一律勾選 `Use default shop selection`**：使用者要每款都用預設的商店；規則自己選了商店時也改掉。
+- **移出 Waitlist 用 AnyDeal 填 `!` 產生的連結，點完再清 L**：L 清掉後連結只剩 `page`，所以要在清除前讓連結變成移除。使用者選 `!` 當標記；整表傾印只認剛好是 `已有` 的 L，`!` 不影響。否決：L 是 `已有` 就給移除（每列 `已有` 都變成移除連結，點舊列也會移除）；L 空白就給移除（新列的 L 也是空的，誤點就移除）；手動在網址補 hash（要打字）；另開一欄放移除連結（一個公式只能有一個連結，多佔一欄）。
+- **移除時直接按 Confirm，不另外問**：點 `remove` 連結本身就是確認，L 填 `!` 又多一步。訊息列出原本的專屬規則，點錯時可以照著手動加回去。移除成功跟改規則一樣算有變更，3 秒後關分頁；本來就不在 Waitlist 時不關。
 - **一開始就拿掉網址的 hash**：重新整理或中途失敗都不會再套一次，要重試就從 Sheet 再點。規則已經是這個值時不按 Save。
 
 ### 憑證
@@ -145,6 +147,7 @@
 - 公開 API 改不了 Waitlist 的通知規則，只能操作網頁上的規則編輯框（使用者確認）。
 - `/steam/app/<appid>/` 轉到遊戲頁時保留網址的 hash（2026-12 實測）。
 - 遊戲頁先由 server 畫好再由 Svelte 接手：剛載入時點規則沒有反應；server 畫的頁面沒有使用者的 Waitlist，`Wait` 按鈕沒有 `active`、也沒有規則，載入後才補上。規則編輯框要等 `requestAnimationFrame`，背景分頁不會跑，所以只在前景開得出來（2026-12 透過 Brave 遠端除錯實測）。
+- 點 `active` 的 `Wait` 按鈕會開頁面自己的 `dialog`（`Remove from Waitlist?`，不是 `window.confirm`），背景分頁也開得出來；按 Cancel 後整個 dialog 從 DOM 移除。按 Confirm 會連同專屬規則一起刪掉（使用者確認）。點沒有 `active` 的 `Wait` 會直接加入 Waitlist（2026-12 實測）。
 - 規則編輯框的 Price Cut 在 `input` 事件後約 50 毫秒才生效（價格立刻生效），填完馬上按 Save 會存成舊的折扣（2026-12 實測）。
 - 規則編輯框的欄位與文字格式見 [userscript-itad README](packages/userscript-itad/README.md#怎麼找到頁面上的元素)。
 
