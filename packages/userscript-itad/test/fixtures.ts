@@ -30,6 +30,22 @@ export function loadCurrencyDialog(): string {
 }
 
 /**
+ * The `Select category` dialog that adding a game opens, its default category selected, without
+ * `open`. Put together from the templates in ITAD's scripts, not captured from the page.
+ */
+export function loadCategoryDialog(): string {
+    return load('category-dialog.html');
+}
+
+/**
+ * The `Rule Selection` dialog that follows, for a game without a custom rule, without `open`. Put
+ * together like the category dialog.
+ */
+export function loadRuleSelectionDialog(): string {
+    return load('rule-selection-dialog.html');
+}
+
+/**
  * The `Remove from Waitlist?` dialog that clicking the active Waitlist button opens, from Lost in
  * Play's page, without `open`.
  */

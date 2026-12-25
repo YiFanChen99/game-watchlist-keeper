@@ -26,7 +26,7 @@ export const metadata = {
     // `/steam/app/<AppID>/` redirects here, keeping the `#ekko-rule=…` or `#ekko-remove` hash.
     match: ['https://isthereanydeal.com/game/*'],
     // Only the page's own DOM is touched: no storage, no requests. `window.close` lets the script
-    // close the tab after a change (a rule set, a game removed), which the browser refuses when the tab's history has more
+    // close the tab after a change (a rule set, a game added or removed), which the browser refuses when the tab's history has more
     // than one entry (e.g. the rule request came by hashchange).
     grant: ['window.close'],
     // ITAD's favicon; the file name carries a content hash, so it changes when ITAD replaces the icon.

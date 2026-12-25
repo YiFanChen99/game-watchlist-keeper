@@ -1,9 +1,10 @@
 import { MessageBox } from './messageBox';
 import { formatLimits, PageRequestError, parsePageRequest, type PageRequest, type RuleLimits } from './pageRequest';
 import { RulePageError, setRule, type EditorRule } from './rulePage';
+import { addToWaitlist, checkInWaitlist } from './waitlistAddition';
 import { removeFromWaitlist } from './waitlistRemoval';
 
-/** How long the tab stays open after a change (a rule set, a game removed), so its message can be read. */
+/** How long the tab stays open after a change (a rule set, a game added or removed), so its message can be read. */
 const closeDelayMs = 3_000;
 
 /** e.g. `≤188、5%`, `≤2 USD、90%`, or `≤188、5%、指定商店` for a rule with its own shop selection. */
@@ -19,6 +20,10 @@ interface Outcome {
 }
 
 async function applyRule(limits: RuleLimits): Promise<Outcome> {
+    if (!await checkInWaitlist(document)) {
+        await addToWaitlist(document, limits);
+        return { message: `已加入 Waitlist，規則是 ${formatLimits(limits)}。`, changed: true };
+    }
     const { before, changed } = await setRule(document, limits);
     return changed
         ? { message: `已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}）。`, changed }
@@ -36,8 +41,8 @@ async function applyRemoval(): Promise<Outcome> {
 
 /**
  * Apply the request in the page's hash (from the sheet's link): `#ekko-rule=161,35` sets the game's
- * custom Waitlist rule to that price limit and cut, `#ekko-remove` removes the game from the
- * Waitlist. Report the result, and close the tab after a change.
+ * custom Waitlist rule to that price limit and cut, adding the game first when it is not in the
+ * Waitlist, `#ekko-remove` removes the game from the Waitlist. Report the result, and close the tab after a change.
  *
  * The hash is dropped first, so reloading the page, or a failure halfway, never applies it again.
  */

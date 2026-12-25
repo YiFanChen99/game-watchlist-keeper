@@ -1,6 +1,6 @@
 import {
-    clickUntil, defaultTiming, findCustomRules, findWaitButton, isClosed, openDialogs, parseRuleText, RulePageError, text,
-    waitFor, type Timing,
+    clickUntil, defaultTiming, findCustomRules, findWaitButton, isClosed, isInWaitlist, openDialogs, parseRuleText,
+    RulePageError, text, waitFor, type Timing,
 } from './rulePage';
 
 /**
@@ -18,10 +18,6 @@ export interface RemoveResult {
 }
 
 const confirmTitle = 'Remove from Waitlist?';
-
-function isInWaitlist(document: Document): boolean {
-    return findWaitButton(document)?.classList.contains('active') ?? false;
-}
 
 function findConfirmDialogs(document: Document): HTMLDialogElement[] {
     return openDialogs(document).filter(dialog => text(dialog.querySelector('h2')) === confirmTitle);

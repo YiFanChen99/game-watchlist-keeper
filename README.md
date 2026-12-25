@@ -20,7 +20,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 | [`userscript-steam`](packages/userscript-steam/) | userscript | Steam 商店頁：把遊戲新增到 Sheet，或更新它那一列 |
 | [`userscript-steamgifts`](packages/userscript-steamgifts/) | userscript | SteamGifts：想要程度標註、查價、區域限制計數、資料刷新、列表篩選、快速參加改良 |
 | [`userscript-itad-mail`](packages/userscript-itad-mail/) | userscript | Gmail 的 ITAD 通知信：Waitlist 遊戲旁顯示 Sheet 的購買/期待度與價格，bundle 旁顯示最低一級的每款價格 |
-| [`userscript-itad`](packages/userscript-itad/) | userscript | ITAD 遊戲頁：從 Sheet 的連結打開時，把這款的 Waitlist 專屬規則改成連結帶的價格上限與折扣並按 Save，或把這款移出 Waitlist |
+| [`userscript-itad`](packages/userscript-itad/) | userscript | ITAD 遊戲頁：從 Sheet 的連結打開時，把這款的 Waitlist 專屬規則改成連結帶的價格上限與折扣並按 Save（不在 Waitlist 的先加進去），或把這款移出 Waitlist |
 | [`userscript-sheet`](packages/userscript-sheet/) | userscript | Google Sheet：用 Steam 的資料刷新選取的那一列遊戲，給 Steam 商店頁與 SteamGifts 的 ⭳ 都用不上時備援 |
 
 Web App 只有一個：協定在 `sheet-api`，實作在 `apps-script`，改協定時兩邊一起改。

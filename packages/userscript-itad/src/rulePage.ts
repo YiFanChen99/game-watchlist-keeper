@@ -88,6 +88,10 @@ export function findWaitButton(document: Document): HTMLButtonElement | null {
     return document.querySelector<HTMLButtonElement>('button.wait');
 }
 
+export function isInWaitlist(document: Document): boolean {
+    return findWaitButton(document)?.classList.contains('active') ?? false;
+}
+
 /**
  * Read a rule button's limits, e.g. `specific ≤$188 price less than $188.00 cut at least 5% shop any`.
  * A rule without a cut shows none, which is a cut of 0. The `$` is whatever currency the rule is in.
@@ -104,6 +108,12 @@ export function parseRuleText(ruleText: string): RuleLimits {
 /** Rule buttons whose text starts with `specific`: the game's own rules, not its category's. */
 export function findCustomRules(document: Document): HTMLButtonElement[] {
     return [...document.querySelectorAll<HTMLButtonElement>('button.rule')].filter(button => /^specific\b/i.test(text(button)));
+}
+
+/** Whether the page shows `limits` on the game's custom rule. */
+export function showsLimits(document: Document, limits: RuleLimits): boolean {
+    const rule = findCustomRules(document)[0];
+    return !!rule && sameLimits(parseRuleText(text(rule)), limits);
 }
 
 /**
@@ -144,7 +154,7 @@ export function closeDialog(dialog: HTMLDialogElement): void {
 }
 
 /** Close every open dialog unsaved, the last opened (the currency picker over the editor) first. */
-function closeOpenDialogs(document: Document): void {
+export function closeOpenDialogs(document: Document): void {
     openDialogs(document).reverse().forEach(closeDialog);
 }
 
@@ -262,10 +272,14 @@ function enter(input: HTMLInputElement, value: string): void {
  * Edit the open editor: refuse a price limit other than `Price less than` (store lows and
  * historical lows are not what the sheet's price means), close it unsaved when it already has the
  * limits in TWD with the default shops, else switch the currency to TWD if needed, fill the limits,
- * check `Use default shop selection` if needed, and save.
+ * check `Use default shop selection` if needed, and save. A new rule (`isNew`) starts as `No price
+ * limit`, so `Price less than` is picked first.
  */
-async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: Timing): Promise<SetRuleResult> {
+export async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: Timing, isNew = false): Promise<SetRuleResult> {
     const fields = findFields(dialog);
+    if (isNew) {
+        await clickUntil(fields.priceRadio, () => fields.priceRadio.checked, timing.dialogMs, timing);
+    }
     if (!fields.priceRadio.checked) {
         throw new RulePageError('這款的規則不是「Price less than」，沒有改。');
     }
@@ -311,7 +325,7 @@ async function editRule(dialog: HTMLDialogElement, limits: RuleLimits, timing: T
  * edit leaves the dialogs closed unsaved.
  */
 export async function setRule(document: Document, limits: RuleLimits, timing: Timing = defaultTiming): Promise<SetRuleResult> {
-    await waitFor(() => findWaitButton(document)?.classList.contains('active') && findCustomRules(document).length > 0, timing.pageMs, timing.pollMs);
+    await waitFor(() => isInWaitlist(document) && findCustomRules(document).length > 0, timing.pageMs, timing.pollMs);
     const dialog = await openEditor(findGameRule(document), timing);
     let result: SetRuleResult;
     try {
@@ -320,10 +334,7 @@ export async function setRule(document: Document, limits: RuleLimits, timing: Ti
         closeOpenDialogs(document);
         throw error;
     }
-    if (result.changed && !await waitFor(() => {
-        const rule = findCustomRules(document)[0];
-        return rule && sameLimits(parseRuleText(text(rule)), limits);
-    }, timing.saveMs, timing.pollMs)) {
+    if (result.changed && !await waitFor(() => showsLimits(document, limits), timing.saveMs, timing.pollMs)) {
         throw new RulePageError('按了 Save，但頁面上的規則沒有變成新的值，請重新整理確認。');
     }
     return result;

@@ -1,8 +1,8 @@
 {
   "name": "@watchlist/userscript-itad",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "On an IsThereAnyDeal game page opened from the sheet's link, set the game's Waitlist rule to the price limit and price cut the link carries, in TWD with the default shops, and press Save, or remove the game from the Waitlist, closing the tab 3 seconds after a change",
+  "description": "On an IsThereAnyDeal game page opened from the sheet's link, set the game's Waitlist rule to the price limit and price cut the link carries, in TWD with the default shops, and press Save, adding the game to the Waitlist first when it is not in it, or remove the game from the Waitlist, closing the tab 3 seconds after a change",
   "author": "YiFanChen99",
   "license": "MIT",
   "type": "module",
