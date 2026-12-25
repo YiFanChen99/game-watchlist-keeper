@@ -13,7 +13,7 @@ export const historyInsertRow = 31;
 /** `STEAM` column that only the move reads: the stores the game is owned on besides Steam, e.g. `Ep`. */
 export const ownedStoresColumn = '已有序號';
 
-/** `歷史` header names the move writes; the others stay blank. */
+/** `歷史` header names the new row gets; the others stay blank. */
 export const HistoryColumn = {
     /** The same `=HYPERLINK(...)` formula as in `STEAM`. */
     name: '名稱',
@@ -24,7 +24,23 @@ export const HistoryColumn = {
     year: '年份',
 } as const;
 
-/** Every moved game is owned on Steam; other stores follow it, e.g. `O, Ep`. */
+/** A menu item that puts a `STEAM` game in `歷史`: everything the items do differently. */
+export interface HistoryAction {
+    /** What the item does, as its messages say it. */
+    verb: string;
+    /** Whether the game is now owned on Steam, so Owned starts with `O`. */
+    ownedOnSteam: boolean;
+    /** The whole 註記, or null to join it from `STEAM`'s 評價度, 特 and 備註. */
+    fixedNote: string | null;
+    /** Whether the `STEAM` row is deleted afterwards. */
+    deletesSource: boolean;
+}
+
+export const moveAction: HistoryAction = { verb: '搬', ownedOnSteam: true, fixedNote: null, deletesSource: true };
+/** The game stays in `STEAM`, with its notes there. */
+export const copyAction: HistoryAction = { verb: '複製', ownedOnSteam: false, fixedNote: '-', deletesSource: false };
+
+/** A moved game is owned on Steam; other stores follow it, e.g. `O, Ep`. */
 const steamOwnedMark = 'O';
 /** 期待 left for the user to fill in later: this, then `STEAM`'s want level, e.g. `期待度2`. */
 export const expectationTodoPrefix = '期待度';
@@ -185,6 +201,7 @@ export function describeMove(wantLevel: string, { target, others }: ReturnType<t
  * @param nameFormula The `STEAM` row's name formula, copied as it is so the link goes along.
  */
 export function planHistoryRow(
+    action: HistoryAction,
     columns: ReadonlyMap<string, number>,
     cells: readonly CellValue[],
     nameFormula: string,
@@ -192,15 +209,15 @@ export function planHistoryRow(
     formatYear: (date: Date) => string,
 ): HistoryWrite[] {
     const cell = (header: string) => cells[requireColumn(columns, header, 'STEAM')];
-    const ownedStores = text(cell(ownedStoresColumn));
+    const owned = [action.ownedOnSteam ? steamOwnedMark : '', text(cell(ownedStoresColumn))].filter(Boolean);
     // 評價度，特，備註, skipping blanks; the year goes in 年份.
     const note = [Column.reviewScore, Column.special, Column.detail].map(header => text(cell(header))).filter(Boolean);
     return [
         { header: HistoryColumn.name, formula: nameFormula },
         { header: HistoryColumn.category, value: text(cell(Column.mode)) },
         { header: HistoryColumn.expectation, value: expectation },
-        { header: HistoryColumn.owned, value: ownedStores ? `${steamOwnedMark}, ${ownedStores}` : steamOwnedMark },
-        { header: HistoryColumn.note, value: note.join('，') },
+        { header: HistoryColumn.owned, value: owned.join(', ') },
+        { header: HistoryColumn.note, value: action.fixedNote ?? note.join('，') },
         { header: HistoryColumn.year, value: releaseYear(cell(Column.releaseDate), formatYear) },
     ];
 }

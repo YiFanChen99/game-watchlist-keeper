@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeMove, findInHistory, MoveError, parseExpectation, planHistoryRow, releaseYear } from '../src/history';
+import { copyAction, describeMove, findInHistory, moveAction, MoveError, parseExpectation, planHistoryRow, releaseYear } from '../src/history';
 import { indexHeader } from '../src/rows';
 
 const formatYear = (date: Date) => String(date.getFullYear());
@@ -26,7 +26,7 @@ function partyHard2(changes: Record<number, string | number | Date> = {}): (stri
 
 describe('planHistoryRow', () => {
     it('makes the example row: 歷史 row 31 from STEAM row 8', () => {
-        expect(planHistoryRow(steamColumns, partyHard2(), nameFormula, 3, formatYear)).toEqual([
+        expect(planHistoryRow(moveAction, steamColumns, partyHard2(), nameFormula, 3, formatYear)).toEqual([
             { header: '名稱', formula: nameFormula },
             { header: '類別', value: '模擬 潛行 多人' },
             { header: '期待', value: 3 },
@@ -37,16 +37,25 @@ describe('planHistoryRow', () => {
     });
 
     it('puts the other stores after O, and skips blank parts of 註記', () => {
-        const writes = planHistoryRow(steamColumns, partyHard2({ 15: '', 17: 'o07, Ep' }), nameFormula, 3, formatYear);
+        const writes = planHistoryRow(moveAction, steamColumns, partyHard2({ 15: '', 17: 'o07, Ep' }), nameFormula, 3, formatYear);
 
         expect(writes).toContainEqual({ header: 'Owned', value: 'O, o07, Ep' });
         expect(writes).toContainEqual({ header: '註記', value: '77，想辦法殺光派對仔，不要被抓。工作坊。中位9H，PR84 37H。' });
     });
 
+    it.each([['', ''], ['o07, Ep', 'o07, Ep']])('copies without O (other stores: "%s") and with - as 註記, the rest as the move', (stores, owned) => {
+        const cells = partyHard2({ 17: stores });
+        const expected = planHistoryRow(moveAction, steamColumns, cells, nameFormula, 3, formatYear).map(write => (
+            write.header === 'Owned' ? { header: 'Owned', value: owned }
+                : write.header === '註記' ? { header: '註記', value: '-' } : write));
+
+        expect(planHistoryRow(copyAction, steamColumns, cells, nameFormula, 3, formatYear)).toEqual(expected);
+    });
+
     it('refuses a STEAM worksheet without a column it reads', () => {
         const columns = indexHeader(['', '名稱', '上市', '評價度', '模式', '特', '備註']);
 
-        expect(() => planHistoryRow(columns, partyHard2(), nameFormula, 3, formatYear))
+        expect(() => planHistoryRow(moveAction, columns, partyHard2(), nameFormula, 3, formatYear))
             .toThrow(new MoveError('「STEAM」工作表沒有「已有序號」欄。'));
     });
 });

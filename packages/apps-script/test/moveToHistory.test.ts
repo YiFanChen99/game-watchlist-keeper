@@ -264,22 +264,21 @@ describe('moveToHistory', () => {
 });
 
 describe('copyToHistory', () => {
-    it('inserts the same 歷史 row as the move and keeps STEAM as it is', () => {
+    it('inserts the game as 歷史 row 31, without O and with - as 註記, and keeps STEAM as it is', () => {
         const steamBefore = structuredClone(steam.rows);
         copyToHistory();
-        const copied = historyRow(31);
 
         expect(prompt.mock.calls[0]?.[0]).toBe('把「Party Hard 2」複製到「歷史」');
+        expect(historyRow(31)).toEqual([
+            '', '', '', '=HYPERLINK("https://store.steampowered.com/app/572430/","Party Hard 2")', '', '模擬 潛行 多人',
+            '', '', 3, '', '-', 2018,
+        ]);
         expect(history.getLastRow()).toBe(32);
         expect(steam.rows).toEqual(steamBefore);
         expect(removedCacheKeys).toEqual([]);
         expect(toast).toHaveBeenCalledWith('已把「Party Hard 2」複製到「歷史」第 31 列。', 'Ekko', 10);
         expect(activeRange).toBe('歷史!31:31');
         expect(alert).not.toHaveBeenCalled();
-
-        history.rows.splice(30, 1);
-        moveToHistory();
-        expect(historyRow(31)).toEqual(copied);
     });
 
     it('says 複製 when it refuses', () => {
