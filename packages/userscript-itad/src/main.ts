@@ -2,6 +2,9 @@ import { MessageBox } from './messageBox';
 import { RulePageError, setRule, type EditorRule } from './rulePage';
 import { formatLimits, parseRuleRequest, RuleRequestError } from './ruleRequest';
 
+/** How long the tab stays open after a rule is changed, so its message can be read. */
+const closeDelayMs = 3_000;
+
 /** e.g. `≤188、5%`, `≤2 USD、90%`, or `≤188、5%、指定商店` for a rule with its own shop selection. */
 function formatRule({ limits, currency, defaultShops }: EditorRule): string {
     return `${formatLimits(limits, currency)}${defaultShops ? '' : '、指定商店'}`;
@@ -32,9 +35,15 @@ async function applyRuleRequest(messageBox: () => MessageBox): Promise<void> {
     messageBox().show(`正在把規則改成 ${formatLimits(limits)}…`, true);
     try {
         const { before, changed } = await setRule(document, limits);
-        messageBox().show(changed
-            ? `已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}）。`
-            : `規則已經是 ${formatLimits(limits)}，沒有變更。`, false);
+        if (!changed) {
+            messageBox().show(`規則已經是 ${formatLimits(limits)}，沒有變更。`, false);
+            return;
+        }
+        messageBox().show(`已把規則改成 ${formatLimits(limits)}（原本 ${formatRule(before)}），${closeDelayMs / 1000} 秒後關閉分頁。`, true);
+        // `@grant window.close` lets this close the tab even when its history has more than one entry.
+        setTimeout(() => {
+            window.close();
+        }, closeDelayMs);
     } catch (error) {
         if (!(error instanceof RulePageError)) {
             console.error(error);

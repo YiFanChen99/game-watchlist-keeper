@@ -25,8 +25,10 @@ export const metadata = {
     author: pkg.author,
     // `/steam/app/<AppID>/` redirects here, keeping the `#ekko-rule=…` hash.
     match: ['https://isthereanydeal.com/game/*'],
-    // Only the page's own DOM is touched: no storage, no requests.
-    grant: ['none'],
+    // Only the page's own DOM is touched: no storage, no requests. `window.close` lets the script
+    // close the tab after changing a rule, which the browser refuses when the tab's history has more
+    // than one entry (e.g. the rule request came by hashchange).
+    grant: ['window.close'],
     // ITAD's favicon; the file name carries a content hash, so it changes when ITAD replaces the icon.
     icon: 'https://isthereanydeal.com/public/icons/favicon-96x96-cf2daf2d.png',
     downloadURL: `${distBaseUrl}/Script.user.js`,

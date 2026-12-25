@@ -1,6 +1,6 @@
 # Ekko ITAD Waitlist Rule Writer
 
-從 Sheet 的連結打開 IsThereAnyDeal（ITAD）的遊戲頁時，把這款遊戲在 Waitlist 的專屬規則改成連結帶的價格上限和折扣（TWD）、勾選 `Use default shop selection`，並按 Save。ITAD 的公開 API 改不了通知規則，所以操作的是頁面上的規則編輯框。
+從 Sheet 的連結打開 IsThereAnyDeal（ITAD）的遊戲頁時，把這款遊戲在 Waitlist 的專屬規則改成連結帶的價格上限和折扣（TWD）、勾選 `Use default shop selection`，並按 Save；改好的 3 秒後關閉分頁。ITAD 的公開 API 改不了通知規則，所以操作的是頁面上的規則編輯框。
 
 ## Installation
 
@@ -42,9 +42,10 @@
 4. 點規則開編輯框，讀它的價格、折扣、幣別和 `Use default shop selection`。價格和折扣已經是這個值、幣別是 TWD、也勾了 `Use default shop selection` 時，不存直接關掉，只顯示「規則已經是 …」。頁面上的規則文字不論幣別都顯示 `$`，所以一律開編輯框看。
 5. 幣別不是 TWD 時先換成 TWD：點幣別按鈕，在幣別選單點 TWD，按 Select。不論原本是哪個幣別，數字都直接當成 TWD，不換算。
 6. 填價格和 Price Cut，沒勾 `Use default shop selection` 的話勾起來，等折扣的滑桿移到新的折扣、規則自己的商店選擇（`Select shops`）消失，再按 Save。勾選框也跟折扣一樣，勾下去要過一下才生效。編輯框收到 `input` 事件後，價格立刻生效，折扣要過一下（實測約 50 毫秒）才生效，馬上按 Save 會存成舊的折扣。
-7. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%）」；原本不是 TWD 時寫成 `≤2 USD、90%`，原本沒勾 `Use default shop selection` 時加上 `、指定商店`。
+7. 等編輯框關閉、規則顯示成新的值，再顯示「已把規則改成 ≤161、35%（原本 ≤188、5%），3 秒後關閉分頁。」；原本不是 TWD 時寫成 `≤2 USD、90%`，原本沒勾 `Use default shop selection` 時加上 `、指定商店`。
+8. 3 秒後關閉這個分頁。瀏覽器只讓腳本關掉 history 只有一筆的分頁（例如在同一個分頁點過別的頁面再來就關不掉），所以腳本要了 `@grant window.close`，Tampermonkey 因此不論 history 都能關。
 
-右下角的訊息框，成功的 1 分鐘後消失，失敗的保留到點掉。
+右下角的訊息框，「規則已經是 …」的 1 分鐘後消失，失敗的保留到點掉，這兩種都不關分頁。
 
 不改、只顯示原因的情況（編輯框開了的話，不存直接關掉）：
 
